@@ -1181,7 +1181,50 @@ window.MapApp = (() => {
       if (!urlCats.includes(c.key)) active[c.key] = false;
     });
   }
+  let openDirectoryCategory = null;
+  function buildCategoryDirectory(directory) {
+    const points = effectiveSpots().sort((a, b) => a.num - b.num);
+    directory.replaceChildren();
+    CATS.forEach((category, index) => {
+      const section = document.createElement('div');
+      const expanded = openDirectoryCategory === category.key;
+      const listId = 'category-directory-' + index;
+      section.className = 'sl-directory-section';
+      section.innerHTML =
+        '<button type="button" class="sl-directory-toggle" aria-expanded="' + expanded + '" aria-controls="' + listId + '">' +
+          '<span>' + esc(category.label) + '</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>' +
+        '<ul class="sl-directory-list" id="' + listId + '"' + (expanded ? '' : ' hidden') + '></ul>';
+      const toggle = section.querySelector('button');
+      toggle.style.setProperty('--directory-color', category.color);
+      const list = section.querySelector('ul');
+      points.filter(point => point.cat === category.key).forEach(point => {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = point.title || String(point.num);
+        button.onclick = () => { emitHook('panelReset'); openPanel(point); revealSpot(point); };
+        item.appendChild(button);
+        list.appendChild(item);
+      });
+      toggle.onclick = () => {
+        const expand = openDirectoryCategory !== category.key;
+        const previous = directory.querySelector('.sl-directory-toggle[aria-expanded="true"]');
+        if (previous) {
+          previous.setAttribute('aria-expanded', 'false');
+          document.getElementById(previous.getAttribute('aria-controls')).hidden = true;
+        }
+        openDirectoryCategory = expand ? category.key : null;
+        if (expand) {
+          toggle.setAttribute('aria-expanded', 'true');
+          list.hidden = false;
+        }
+      };
+      directory.appendChild(section);
+    });
+  }
   function buildLegend() {
+    const directory = document.getElementById('categoryDirectory');
+    if (directory) { buildCategoryDirectory(directory); return; }
     const legend = document.getElementById('legend'); if (!legend) return; legend.innerHTML = '';
     CATS.forEach(c => {
       const el = document.createElement('div'); el.className = 'chip' + (active[c.key] === false ? ' off' : '');

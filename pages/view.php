@@ -306,7 +306,9 @@ if ($pack) {
     <button id="collapseBtn" class="icon-btn" title="<?= $t('collapse') ?>" aria-label="<?= $t('collapse_aria') ?>"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
   </div>
   <div class="ctl-body" id="ctlBody">
-    <?php if ($mod('categoryLegend')): ?>
+    <?php if (!$bare && $mod('categoryDirectory')): ?>
+    <div class="legend" id="categoryDirectory"></div>
+    <?php elseif ($mod('categoryLegend')): ?>
     <div class="legend" id="legend"></div>
     <?php endif; ?>
     <?php if ($mod('contribBrowse')): ?>
