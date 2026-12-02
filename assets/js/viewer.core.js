@@ -2252,7 +2252,13 @@ window.MapApp = (() => {
   /* ---------- data loading ---------- */
   async function loadContributions() {
     try {
-      const res = await fetch(apiUrl('list') + '&project=' + encodeURIComponent(PROJECT));
+      const url = apiUrl('list') + '&project=' + encodeURIComponent(PROJECT);
+      let res = await fetch(url, { headers: { Accept: 'application/json' } });
+      const isJson = response => (response.headers.get('Content-Type') || '').toLowerCase().includes('application/json');
+      if (!isJson(res)) {
+        res = await fetch(url, { cache: 'reload', headers: { Accept: 'application/json' } });
+      }
+      if (!isJson(res)) throw new Error('HTTP ' + res.status + ' · Content-Type');
       const j = await res.json();
       if (j.error) throw new Error(j.error + (j.detail ? '：' + j.detail : ''));
       // 點位的版本紀錄是稀疏的：沒帶 lat／lon 的 edit_of 紀錄要維持「沒有這個 key」，補成 null 會被
@@ -2394,6 +2400,23 @@ window.MapApp = (() => {
       : savedCollapsed !== null ? savedCollapsed === '1'
       : window.matchMedia(MOBILE_MQ).matches;
     if (startCollapsed) { controls.classList.add('collapsed'); document.getElementById('collapseBtn').innerHTML = chevron(true); }
+    const htmlDirectory = document.querySelector('#categoryDirectory.sl-exhibit-html');
+    if (htmlDirectory) {
+      htmlDirectory.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('a[href]');
+        if (!link) return;
+        const match = /^\?spot=([a-z0-9_-]+)$/i.exec(link.getAttribute('href'));
+        if (!match) return;
+        const key = match[1];
+        const spot = effectiveSpots().find(point => point.id === key || (/^\d{1,9}$/.test(key) && point.num === +key));
+        if (!spot) return;
+        event.preventDefault();
+        emitHook('panelReset');
+        openPanel(spot);
+        revealSpot(spot);
+      });
+    }
     const directoryExpand = document.getElementById('directoryExpandBtn');
     const setDirectoryExpanded = expanded => {
       if (!directoryExpand) return;

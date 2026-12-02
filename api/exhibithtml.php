@@ -39,6 +39,9 @@ function souliong_exhibit_html(mixed $source): string
         if ($classes) {
             $attrs['class'] = implode(' ', $classes);
         }
+        if ($tag === 'details' && preg_match('/^exhibit-[a-z0-9_-]{1,40}$/D', $node->getAttribute('name'))) {
+            $attrs['name'] = $node->getAttribute('name');
+        }
         if ($tag === 'a') {
             $href = $url($node->getAttribute('href'));
             if ($href !== '') {
