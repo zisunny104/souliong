@@ -26,6 +26,7 @@ require_once __DIR__ . '/../api/features.php';
 require_once __DIR__ . '/../api/pinicons.php';
 require_once __DIR__ . '/../api/licenses.php';
 require_once __DIR__ . '/../api/markdown.php';
+require_once __DIR__ . '/../api/exhibithtml.php';
 require_once __DIR__ . '/../api/packs.php';
 require_once __DIR__ . '/../api/layers.php';
 require_once __DIR__ . '/../api/navlinks.php';
@@ -67,6 +68,7 @@ $t = fn(string $key, array $vars = []): string => htmlspecialchars(i18n_t($DICT,
 $mod = fn(string $key): bool => !$bare && souliong_module_on($meta, $key);   // bare 一律不載入選用模組
 // 每個模組解析後（含未來的相依關係）的開關結果，前端 MOD() 直接讀這份、不再自己重算預設值邏輯，
 // 避免 PHP 端 $mod() 與 JS 端各自判斷、日後模組間有相依時兩邊算出不同答案。
+$exhibitHtml = !$bare && $mod('categoryDirectory') ? souliong_exhibit_html($meta['categoryDirectoryHtml'] ?? null) : '';
 $moduleState = array_combine(array_keys(souliong_modules()), array_map($mod, array_keys(souliong_modules())));
 $pack = souliong_pack_for($apiCfg, $meta, $proj);
 // 這張地圖由下往上要疊哪幾層圖磚／插畫。跟 $pack 同樣是「用哪一包」而非布林開關，差別只在
@@ -305,13 +307,13 @@ if ($pack) {
     <span id="brandShape" class="brand-shape" aria-hidden="true"></span>
     <span class="spacer"></span>
     <?php if (!$bare && $mod('categoryDirectory')): ?>
-    <button type="button" id="directoryExpandBtn" class="icon-btn" title="<?= $t('directory_expand') ?>" aria-label="<?= $t('directory_expand') ?>" aria-pressed="false" aria-controls="categoryDirectory"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+    <button type="button" id="directoryExpandBtn" class="icon-btn" data-default-expanded="<?= !empty($meta['categoryDirectoryExpanded']) ? '1' : '0' ?>" title="<?= $t('directory_expand') ?>" aria-label="<?= $t('directory_expand') ?>" aria-pressed="false" aria-controls="categoryDirectory"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
     <?php endif; ?>
     <button id="collapseBtn" class="icon-btn" title="<?= $t('collapse') ?>" aria-label="<?= $t('collapse_aria') ?>"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
   </div>
   <div class="ctl-body" id="ctlBody">
     <?php if (!$bare && $mod('categoryDirectory')): ?>
-    <div class="legend" id="categoryDirectory"></div>
+    <div class="legend<?= $exhibitHtml !== '' ? ' sl-exhibit-html' : '' ?>" id="categoryDirectory"><?php echo $exhibitHtml; ?></div>
     <?php elseif ($mod('categoryLegend')): ?>
     <div class="legend" id="legend"></div>
     <?php endif; ?>

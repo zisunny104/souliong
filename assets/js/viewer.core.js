@@ -1253,7 +1253,10 @@ window.MapApp = (() => {
   }
   function buildLegend() {
     const directory = document.getElementById('categoryDirectory');
-    if (directory) { buildCategoryDirectory(directory); return; }
+    if (directory) {
+      if (!directory.classList.contains('sl-exhibit-html')) buildCategoryDirectory(directory);
+      return;
+    }
     const legend = document.getElementById('legend'); if (!legend) return; legend.innerHTML = '';
     CATS.forEach(c => {
       const el = document.createElement('div'); el.className = 'chip' + (active[c.key] === false ? ' off' : '');
@@ -2400,7 +2403,13 @@ window.MapApp = (() => {
       directoryExpand.firstElementChild.classList.toggle('fa-compress', expanded);
     };
     if (directoryExpand) {
-      directoryExpand.onclick = () => setDirectoryExpanded(directoryExpand.getAttribute('aria-pressed') !== 'true');
+      if (!startCollapsed && !window.matchMedia(MOBILE_MQ).matches && directoryExpand.dataset.defaultExpanded === '1') {
+        setDirectoryExpanded(true);
+      }
+      directoryExpand.onclick = () => {
+        controls.classList.add('sl-directory-resizable');
+        setDirectoryExpanded(directoryExpand.getAttribute('aria-pressed') !== 'true');
+      };
     }
     document.getElementById('collapseBtn').onclick = function () {
       const c = controls.classList.toggle('collapsed');
