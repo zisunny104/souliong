@@ -1189,23 +1189,52 @@ window.MapApp = (() => {
       const section = document.createElement('div');
       const expanded = openDirectoryCategory === category.key;
       const listId = 'category-directory-' + index;
+      const config = APP.categoryDirectory?.[category.key];
+      const label = typeof config?.label === 'string' && config.label.trim() ? config.label : category.label;
       section.className = 'sl-directory-section';
       section.innerHTML =
         '<button type="button" class="sl-directory-toggle" aria-expanded="' + expanded + '" aria-controls="' + listId + '">' +
-          '<span>' + esc(category.label) + '</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>' +
-        '<ul class="sl-directory-list" id="' + listId + '"' + (expanded ? '' : ' hidden') + '></ul>';
+          '<span>' + esc(label) + '</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>' +
+        '<div class="sl-directory-content" id="' + listId + '"' + (expanded ? '' : ' hidden') + '></div>';
       const toggle = section.querySelector('button');
       toggle.style.setProperty('--directory-color', category.color);
-      const list = section.querySelector('ul');
-      points.filter(point => point.cat === category.key).forEach(point => {
-        const item = document.createElement('li');
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = point.title || String(point.num);
-        button.onclick = () => { emitHook('panelReset'); openPanel(point); revealSpot(point); };
-        item.appendChild(button);
-        list.appendChild(item);
+      const list = section.querySelector('.sl-directory-content');
+      const appendText = (tag, text) => {
+        if (typeof text !== 'string' || !text.trim()) return;
+        const element = document.createElement(tag);
+        element.textContent = text;
+        list.appendChild(element);
+      };
+      const appendPoints = groupPoints => {
+        if (!groupPoints.length) return;
+        const items = document.createElement('ul');
+        items.className = 'sl-directory-list';
+        groupPoints.forEach(point => {
+          const item = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = spotName(point);
+          button.onclick = () => { emitHook('panelReset'); openPanel(point); revealSpot(point); };
+          item.appendChild(button);
+          items.appendChild(item);
+        });
+        list.appendChild(items);
+      };
+      appendText('p', config?.description);
+      const remaining = new Map(points.filter(point => point.cat === category.key).map(point => [point.num, point]));
+      (Array.isArray(config?.groups) ? config.groups : []).forEach(group => {
+        const groupPoints = (Array.isArray(group?.spots) ? group.spots : []).flatMap(num => {
+          const point = remaining.get(num);
+          if (!point) return [];
+          remaining.delete(num);
+          return [point];
+        });
+        if (!groupPoints.length) return;
+        appendText('h3', group.title);
+        appendText('p', group.description);
+        appendPoints(groupPoints);
       });
+      appendPoints([...remaining.values()]);
       toggle.onclick = () => {
         const expand = openDirectoryCategory !== category.key;
         const previous = directory.querySelector('.sl-directory-toggle[aria-expanded="true"]');

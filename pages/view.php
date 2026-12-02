@@ -135,6 +135,7 @@ $APP = [
     // 點位版本紀錄裡可被覆寫的欄位（前端疊加點位版本時的欄位清單，跟 spot_effective() 同一份）
     'spotFields'  => spot_overridable_fields(),
     'moduleState' => $moduleState,
+    'categoryDirectory' => $mod('categoryDirectory') ? ($meta['categoryDirectory'] ?? null) : null,
     'bylineFormats' => souliong_byline_formats($meta),
     'pinIcons' => ($meta['pinMark'] ?? '') === 'icon' ? souliong_marker_icons() : [],
     'contrib'     => $contribCfg,

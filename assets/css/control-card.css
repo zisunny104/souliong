@@ -308,6 +308,23 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   transform: rotate(180deg);
 }
 
+.sl-directory-content > h3,
+.sl-directory-content > p {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--fg-base);
+}
+
+.sl-directory-content > h3 {
+  font-size: 0.9rem;
+}
+
+.sl-directory-content > p {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
 .sl-directory-list {
   margin: 0;
   padding: 0;
