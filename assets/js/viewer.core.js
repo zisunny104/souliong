@@ -2362,8 +2362,20 @@ window.MapApp = (() => {
       : savedCollapsed !== null ? savedCollapsed === '1'
       : window.matchMedia(MOBILE_MQ).matches;
     if (startCollapsed) { controls.classList.add('collapsed'); document.getElementById('collapseBtn').innerHTML = chevron(true); }
+    const directoryExpand = document.getElementById('directoryExpandBtn');
+    const setDirectoryExpanded = expanded => {
+      if (!directoryExpand) return;
+      controls.classList.toggle('sl-directory-expanded', expanded);
+      directoryExpand.setAttribute('aria-pressed', String(expanded));
+      directoryExpand.firstElementChild.classList.toggle('fa-expand', !expanded);
+      directoryExpand.firstElementChild.classList.toggle('fa-compress', expanded);
+    };
+    if (directoryExpand) {
+      directoryExpand.onclick = () => setDirectoryExpanded(directoryExpand.getAttribute('aria-pressed') !== 'true');
+    }
     document.getElementById('collapseBtn').onclick = function () {
       const c = controls.classList.toggle('collapsed');
+      if (c) setDirectoryExpanded(false);
       this.innerHTML = chevron(c);
       lsSet('ctlCollapsed', c ? '1' : '0');
     };

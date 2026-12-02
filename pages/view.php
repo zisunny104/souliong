@@ -303,6 +303,9 @@ if ($pack) {
     <span class="brand" id="title" title="<?= $t('brand_hint') ?>" role="button" tabindex="0"><span class="brand-txt" id="titleTxt"><?= $t('app_title') ?></span><span class="brand-sub" id="titleSub"></span></span>
     <span id="brandShape" class="brand-shape" aria-hidden="true"></span>
     <span class="spacer"></span>
+    <?php if (!$bare && $mod('categoryDirectory')): ?>
+    <button type="button" id="directoryExpandBtn" class="icon-btn" title="<?= $t('directory_expand') ?>" aria-label="<?= $t('directory_expand') ?>" aria-pressed="false" aria-controls="categoryDirectory"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+    <?php endif; ?>
     <button id="collapseBtn" class="icon-btn" title="<?= $t('collapse') ?>" aria-label="<?= $t('collapse_aria') ?>"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
   </div>
   <div class="ctl-body" id="ctlBody">

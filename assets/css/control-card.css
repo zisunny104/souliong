@@ -262,6 +262,21 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   text-decoration: line-through
 }
 
+#controls.collapsed #directoryExpandBtn {
+  display: none;
+}
+
+#controls.sl-directory-expanded {
+  width: min(540px, 49vw);
+}
+
+@media (max-width: 640px) {
+  #controls.sl-directory-expanded {
+    width: calc(100vw - 28px);
+    max-height: min(70dvh, calc(100dvh - 28px));
+  }
+}
+
 .sl-directory-section {
   border: 1px solid var(--line);
   border-radius: var(--r-md);
