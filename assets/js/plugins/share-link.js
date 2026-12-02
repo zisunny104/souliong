@@ -11,6 +11,33 @@
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
+  // 圓點 QR：資料格畫成圓點，三個定位角畫成圓角框加圓角實心方塊；其餘規格與一般 QR 相同，仍可掃描。
+  // 定位角以外的格子（含對齊圖樣）一律畫成圓點，半徑為半格，相鄰的點剛好相接。
+  const roundedQrSvg = (qr, cellSize, margin) => {
+    const n = qr.getModuleCount();
+    const size = (n + margin * 2) * cellSize;
+    const inFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+    const rr = (x, y, w, h, r) => 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (h - 2 * r)
+      + 'a' + r + ' ' + r + ' 0 0 1 -' + r + ' ' + r + 'h-' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 -' + r + ' -' + r + 'v-' + (h - 2 * r)
+      + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' -' + r + 'z';
+    const finder = (r, c) => {
+      const x = (margin + c) * cellSize, y = (margin + r) * cellSize, u = cellSize;
+      // 外框（7 格、外圓角 2 格）挖掉內側 5 格，再放中心 3 格的圓角方塊
+      return '<path fill-rule="evenodd" d="' + rr(x, y, 7 * u, 7 * u, 2.2 * u) + rr(x + u, y + u, 5 * u, 5 * u, 1.3 * u) + '"/>'
+        + '<path d="' + rr(x + 2 * u, y + 2 * u, 3 * u, 3 * u, 0.9 * u) + '"/>';
+    };
+    let body = finder(0, 0) + finder(0, n - 7) + finder(n - 7, 0);
+    const rad = cellSize * 0.5;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (inFinder(r, c) || !qr.isDark(r, c)) continue;
+        body += '<circle cx="' + ((margin + c + 0.5) * cellSize) + '" cy="' + ((margin + r + 0.5) * cellSize) + '" r="' + rad + '"/>';
+      }
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" role="img">'
+      + '<rect width="' + size + '" height="' + size + '" fill="#fff"/><g fill="#000">' + body + '</g></svg>';
+  };
+
   class ShareLinkPlugin extends MapApp.Plugin {
     constructor() { super('share'); }
 
@@ -99,7 +126,7 @@
       document.getElementById('shareSub').textContent = meta.subtitle || t('app_tagline');
       document.getElementById('shareUrl').textContent = url;
       const box = document.getElementById('shareQr'); box.innerHTML = '';
-      try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); box.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }
+      try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); box.innerHTML = roundedQrSvg(qr, 5, 2); }
       catch (e) { box.textContent = t('qr_generate_failed'); }
       this.returnFocus = document.activeElement;
       const scr = document.getElementById('shareScreen');
