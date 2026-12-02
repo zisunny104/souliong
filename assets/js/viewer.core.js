@@ -1254,7 +1254,15 @@ window.MapApp = (() => {
   function buildLegend() {
     const directory = document.getElementById('categoryDirectory');
     if (directory) {
-      if (!directory.classList.contains('sl-exhibit-html')) buildCategoryDirectory(directory);
+      if (directory.classList.contains('sl-exhibit-html')) {
+        const labels = new Map(CATS.map(category => [category.key, category.label]));
+        directory.querySelectorAll('[data-exhibit-category]').forEach(element => {
+          const label = labels.get(element.dataset.exhibitCategory);
+          if (label !== undefined) element.textContent = label;
+        });
+      } else {
+        buildCategoryDirectory(directory);
+      }
       return;
     }
     const legend = document.getElementById('legend'); if (!legend) return; legend.innerHTML = '';
