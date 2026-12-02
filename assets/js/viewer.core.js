@@ -2271,6 +2271,7 @@ window.MapApp = (() => {
       });
       // 投稿裡可能含 kind:'newspot'（訪客建立的點位），分類與圖例得重算一次才看得到那些點
       refreshMapAndFilters(); emitHook('stateChange');
+      if (current && document.querySelector('#categoryDirectory.sl-exhibit-html')) refreshCurrentSpot(current.num);
       // 注意：這裡不因為 filterPerson 記得先前篩選就把地圖對焦過去——那樣專案層級的進站縮放
       // 會被投稿者自己散落各地的投稿位置拉開，核心點位範圍反而被壓縮成一小塊。進站永遠維持
       // boot() 那份只看 SPOTS 的縮放；使用者自己從下拉選單「重新選取」投稿者時（見下方
