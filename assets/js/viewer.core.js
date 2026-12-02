@@ -2415,15 +2415,7 @@ window.MapApp = (() => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target.closest('a[href]');
         if (!link) return;
-        const match = /^\?spot=([a-z0-9_-]+)$/i.exec(link.getAttribute('href'));
-        if (!match) return;
-        const key = match[1];
-        const spot = effectiveSpots().find(point => point.id === key || (/^\d{1,9}$/.test(key) && point.num === +key));
-        if (!spot) return;
-        event.preventDefault();
-        emitHook('panelReset');
-        openPanel(spot);
-        revealSpot(spot);
+        if (navigateInSite(link.getAttribute('href'))) event.preventDefault();
       });
     }
     const directoryExpand = document.getElementById('directoryExpandBtn');
@@ -2627,6 +2619,43 @@ window.MapApp = (() => {
     if (!BARE) statVisit();      // 匿名累加瀏覽 / 工作階段 / 裝置別
     hideSkeleton();
     emitHook('bootDone');
+  }
+  // 站內連結通道：以「?」開頭的 href 在站內處理，不重新載入頁面。
+  //   ?spot=<id|編號>                 開啟該點位卡片並平移過去
+  //   ?spot=<id|編號>&block=<區塊id>   同上，並捲到那個說明區塊（聲音就邀請點擊播放）
+  //   ?entry=<投稿id>                 開啟它所屬點位的卡片並捲到那則投稿
+  // 其他參數插件自己認：先發 'internalLink' 掛鉤，傳入 ctx = { href, params, handled }，
+  // 插件處理了就把 ctx.handled 設為 true，核心便不再做預設處理。
+  // 回傳 true 表示已在站內處理（呼叫端應 preventDefault）；回傳 false 就讓瀏覽器照一般連結跑。
+  function navigateInSite(href) {
+    if (typeof href !== 'string' || href.charAt(0) !== '?') return false;
+    let params;
+    try { params = new URLSearchParams(href.slice(1)); } catch (err) { return false; }
+    const ctx = { href, params, handled: false };
+    emitHook('internalLink', ctx);
+    if (ctx.handled) return true;
+    const key = params.get('spot');
+    if (key && /^[a-z0-9_-]+$/i.test(key)) {
+      const spot = effectiveSpots().find(point => point.id === key || (/^\d{1,9}$/.test(key) && point.num === +key));
+      if (!spot) return false;
+      emitHook('panelReset');
+      openPanel(spot);
+      revealSpot(spot);
+      const block = params.get('block');
+      if (block) focusBlock(block);
+      return true;
+    }
+    const entryId = params.get('entry');
+    if (entryId && !key) {
+      const hit = effectiveEntries().find(e => e.id === entryId);
+      if (!hit) return false;
+      emitHook('panelReset');
+      if (!openEntryCard(hit, { deepLink: true, highlightMs: DEEPLINK_PULSE_MS })) return false;
+      const hitSpot = effectiveSpots().find(p => p.num === hit.item_num);
+      startDeepPulse(hitSpot && hitSpot.id, hit.id);
+      return true;
+    }
+    return false;
   }
   // ?block=<id>：捲到該說明區塊，聲音就邀請點擊播放（播放後由播放器自己拿掉脈衝）
   function focusBlock(id) {
