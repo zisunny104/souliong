@@ -277,6 +277,63 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  #directoryExpandBtn,
+  .sl-directory-toggle,
+  .sl-directory-list button {
+    transition: filter 140ms ease-out, background-color 140ms ease-out;
+  }
+
+  .sl-directory-toggle i,
+  .sl-directory-list button::after {
+    transition: transform 180ms cubic-bezier(.2, .75, .3, 1);
+  }
+
+  .sl-directory-content:not([hidden]),
+  .sl-exhibit-html details[open] > :not(summary) {
+    animation: sl-directory-reveal 180ms cubic-bezier(.2, .75, .3, 1) both;
+  }
+
+  @keyframes sl-directory-reveal {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+  #controls.sl-directory-resizable {
+    transition: width 240ms cubic-bezier(.2, .75, .3, 1);
+  }
+}
+
+@media (hover: hover) {
+  .sl-directory-toggle:hover {
+    filter: brightness(1.1);
+  }
+
+  .sl-directory-list button:hover::after {
+    transform: translateX(2px) rotate(45deg);
+  }
+}
+
+.sl-directory-toggle:active {
+  filter: brightness(.92);
+}
+
+.sl-exhibit-html img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.sl-exhibit-html summary {
+  cursor: pointer;
+}
+
+.sl-exhibit-html a {
+  overflow-wrap: anywhere;
+}
+
 .sl-directory-section {
   border: 1px solid var(--line);
   border-radius: var(--r-md);

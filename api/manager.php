@@ -19,6 +19,7 @@ require_once __DIR__ . '/regions3d.php';  // 3D 自訂模型區域註冊表，�
 require_once __DIR__ . '/coverlib.php';   // 封面／地圖快照的存檔邏輯，與 api/cover.php 共用
 require_once __DIR__ . '/routes.php';    // 網址表：後台網址只有這一份定義，不在各處黏字串
 require_once __DIR__ . '/metawrite.php';
+require_once __DIR__ . '/exhibithtml.php';
 require_once __DIR__ . '/settings.php';   // packs.php 內部也會載它，兩邊都用 require_once 才不會重複宣告
 require __DIR__ . '/../pages/error.php';
 require_once __DIR__ . '/i18n.php';
@@ -848,6 +849,17 @@ if (!$authed) {
           $metaRaw = is_file($mf) ? (string)file_get_contents($mf) : '';
           $meta = json_decode($metaRaw, true);
           if (!is_array($meta)) $meta = [];
+          if (isset($_POST['category_directory_submitted'])) {
+            $meta['categoryDirectoryExpanded'] = isset($_POST['categoryDirectoryExpanded']);
+          }
+          if (isset($_POST['categoryDirectoryHtml'])) {
+            $source = $_POST['categoryDirectoryHtml'];
+            if (!is_string($source) || strlen($source) > 24000 || (trim($source) !== '' && souliong_exhibit_html($source) === '')) {
+              error_page(400, $t('project_settings_btn'), $t('exhibit_html_invalid'), Route::manager($scopeProject));
+            }
+            if (trim($source) === '') unset($meta['categoryDirectoryHtml']);
+            else $meta['categoryDirectoryHtml'] = $source;
+          }
           foreach (['title', 'subtitle', 'desc', 'source', 'credit'] as $k) {
             $raw = trim((string)($_POST[$k] ?? ''));
             $v = preg_replace('/^(.{0,300}).*$/su', '$1', $raw);   // UTF-8 安全截斷
@@ -3929,6 +3941,16 @@ if (!$authed) {
                   <label><?= $t('field_desc_label') ?><textarea name="desc" rows="2" maxlength="300" placeholder="<?= $t('desc_optional_placeholder') ?>"><?= $esc($meta['desc'] ?? '') ?></textarea></label>
                   <label><?= $t('field_source_label') ?><input name="source" maxlength="300" value="<?= $esc($meta['source'] ?? '') ?>" placeholder="<?= $t('source_placeholder') ?>"></label>
                   <label><?= $t('field_credit_label') ?><input name="credit" maxlength="300" value="<?= $esc($meta['credit'] ?? '') ?>" placeholder="<?= $t('credit_placeholder') ?>"></label>
+                </div>
+              </details>
+
+              <details class="metasec">
+                <summary><span class="metasec-title"><?= $t('exhibit_html_title') ?> <i class="fa-solid fa-chevron-down metasec-chevron" aria-hidden="true"></i></span></summary>
+                <div class="metasec-body">
+                  <input type="hidden" name="category_directory_submitted" value="1">
+                  <label class="modrow"><input type="checkbox" name="categoryDirectoryExpanded" value="1" <?= !empty($meta['categoryDirectoryExpanded']) ? 'checked' : '' ?>> <span><?= $t('exhibit_default_expanded') ?></span></label>
+                  <label><?= $t('exhibit_html_label') ?><textarea name="categoryDirectoryHtml" rows="10" maxlength="24000" class="mono" spellcheck="false"><?= $esc($meta['categoryDirectoryHtml'] ?? '') ?></textarea></label>
+                  <div class="hint"><?= $t('exhibit_html_hint') ?></div>
                 </div>
               </details>
 
