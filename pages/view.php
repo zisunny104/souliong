@@ -135,6 +135,7 @@ $APP = [
     // 點位版本紀錄裡可被覆寫的欄位（前端疊加點位版本時的欄位清單，跟 spot_effective() 同一份）
     'spotFields'  => spot_overridable_fields(),
     'moduleState' => $moduleState,
+    'categoryDirectory' => $mod('categoryDirectory') ? ($meta['categoryDirectory'] ?? null) : null,
     'bylineFormats' => souliong_byline_formats($meta),
     'pinIcons' => ($meta['pinMark'] ?? '') === 'icon' ? souliong_marker_icons() : [],
     'contrib'     => $contribCfg,
@@ -303,10 +304,15 @@ if ($pack) {
     <span class="brand" id="title" title="<?= $t('brand_hint') ?>" role="button" tabindex="0"><span class="brand-txt" id="titleTxt"><?= $t('app_title') ?></span><span class="brand-sub" id="titleSub"></span></span>
     <span id="brandShape" class="brand-shape" aria-hidden="true"></span>
     <span class="spacer"></span>
+    <?php if (!$bare && $mod('categoryDirectory')): ?>
+    <button type="button" id="directoryExpandBtn" class="icon-btn" title="<?= $t('directory_expand') ?>" aria-label="<?= $t('directory_expand') ?>" aria-pressed="false" aria-controls="categoryDirectory"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+    <?php endif; ?>
     <button id="collapseBtn" class="icon-btn" title="<?= $t('collapse') ?>" aria-label="<?= $t('collapse_aria') ?>"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
   </div>
   <div class="ctl-body" id="ctlBody">
-    <?php if ($mod('categoryLegend')): ?>
+    <?php if (!$bare && $mod('categoryDirectory')): ?>
+    <div class="legend" id="categoryDirectory"></div>
+    <?php elseif ($mod('categoryLegend')): ?>
     <div class="legend" id="legend"></div>
     <?php endif; ?>
     <?php if ($mod('contribBrowse')): ?>

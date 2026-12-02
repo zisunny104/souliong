@@ -61,6 +61,7 @@ return [
     'app_title'            => 'Souliong Trail',
     'brand_hint'           => 'Tap to see the full name',
     'collapse'             => 'Collapse',
+    'directory_expand'     => 'Enlarge exhibit directory',
     'collapse_aria'        => 'Collapse control panel',
     'show_all_spots'       => 'Show all spots',
     'all'                  => 'All',

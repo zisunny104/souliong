@@ -1181,7 +1181,79 @@ window.MapApp = (() => {
       if (!urlCats.includes(c.key)) active[c.key] = false;
     });
   }
+  let openDirectoryCategory = null;
+  function buildCategoryDirectory(directory) {
+    const points = effectiveSpots().sort((a, b) => a.num - b.num);
+    directory.replaceChildren();
+    CATS.forEach((category, index) => {
+      const section = document.createElement('div');
+      const expanded = openDirectoryCategory === category.key;
+      const listId = 'category-directory-' + index;
+      const config = APP.categoryDirectory?.[category.key];
+      const label = typeof config?.label === 'string' && config.label.trim() ? config.label : category.label;
+      section.className = 'sl-directory-section';
+      section.innerHTML =
+        '<button type="button" class="sl-directory-toggle" aria-expanded="' + expanded + '" aria-controls="' + listId + '">' +
+          '<span>' + esc(label) + '</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>' +
+        '<div class="sl-directory-content" id="' + listId + '"' + (expanded ? '' : ' hidden') + '></div>';
+      const toggle = section.querySelector('button');
+      toggle.style.setProperty('--directory-color', category.color);
+      const list = section.querySelector('.sl-directory-content');
+      const appendText = (tag, text) => {
+        if (typeof text !== 'string' || !text.trim()) return;
+        const element = document.createElement(tag);
+        element.textContent = text;
+        list.appendChild(element);
+      };
+      const appendPoints = groupPoints => {
+        if (!groupPoints.length) return;
+        const items = document.createElement('ul');
+        items.className = 'sl-directory-list';
+        groupPoints.forEach(point => {
+          const item = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = spotName(point);
+          button.onclick = () => { emitHook('panelReset'); openPanel(point); revealSpot(point); };
+          item.appendChild(button);
+          items.appendChild(item);
+        });
+        list.appendChild(items);
+      };
+      appendText('p', config?.description);
+      const remaining = new Map(points.filter(point => point.cat === category.key).map(point => [point.num, point]));
+      (Array.isArray(config?.groups) ? config.groups : []).forEach(group => {
+        const groupPoints = (Array.isArray(group?.spots) ? group.spots : []).flatMap(num => {
+          const point = remaining.get(num);
+          if (!point) return [];
+          remaining.delete(num);
+          return [point];
+        });
+        if (!groupPoints.length) return;
+        appendText('h3', group.title);
+        appendText('p', group.description);
+        appendPoints(groupPoints);
+      });
+      appendPoints([...remaining.values()]);
+      toggle.onclick = () => {
+        const expand = openDirectoryCategory !== category.key;
+        const previous = directory.querySelector('.sl-directory-toggle[aria-expanded="true"]');
+        if (previous) {
+          previous.setAttribute('aria-expanded', 'false');
+          document.getElementById(previous.getAttribute('aria-controls')).hidden = true;
+        }
+        openDirectoryCategory = expand ? category.key : null;
+        if (expand) {
+          toggle.setAttribute('aria-expanded', 'true');
+          list.hidden = false;
+        }
+      };
+      directory.appendChild(section);
+    });
+  }
   function buildLegend() {
+    const directory = document.getElementById('categoryDirectory');
+    if (directory) { buildCategoryDirectory(directory); return; }
     const legend = document.getElementById('legend'); if (!legend) return; legend.innerHTML = '';
     CATS.forEach(c => {
       const el = document.createElement('div'); el.className = 'chip' + (active[c.key] === false ? ' off' : '');
@@ -2319,8 +2391,20 @@ window.MapApp = (() => {
       : savedCollapsed !== null ? savedCollapsed === '1'
       : window.matchMedia(MOBILE_MQ).matches;
     if (startCollapsed) { controls.classList.add('collapsed'); document.getElementById('collapseBtn').innerHTML = chevron(true); }
+    const directoryExpand = document.getElementById('directoryExpandBtn');
+    const setDirectoryExpanded = expanded => {
+      if (!directoryExpand) return;
+      controls.classList.toggle('sl-directory-expanded', expanded);
+      directoryExpand.setAttribute('aria-pressed', String(expanded));
+      directoryExpand.firstElementChild.classList.toggle('fa-expand', !expanded);
+      directoryExpand.firstElementChild.classList.toggle('fa-compress', expanded);
+    };
+    if (directoryExpand) {
+      directoryExpand.onclick = () => setDirectoryExpanded(directoryExpand.getAttribute('aria-pressed') !== 'true');
+    }
     document.getElementById('collapseBtn').onclick = function () {
       const c = controls.classList.toggle('collapsed');
+      if (c) setDirectoryExpanded(false);
       this.innerHTML = chevron(c);
       lsSet('ctlCollapsed', c ? '1' : '0');
     };

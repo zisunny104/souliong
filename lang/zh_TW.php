@@ -60,6 +60,7 @@ return [
     'app_title'              => 'Souliong 循跡',
     'brand_hint'             => '點一下看完整名稱',
     'collapse'                => '收折',
+    'directory_expand'        => '放大展區目錄',
     'collapse_aria'          => '收合控制面板',
     'show_all_spots'         => '顯示全部點位',
     'all'                     => '全部',

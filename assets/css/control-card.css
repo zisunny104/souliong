@@ -262,6 +262,93 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   text-decoration: line-through
 }
 
+#controls.collapsed #directoryExpandBtn {
+  display: none;
+}
+
+#controls.sl-directory-expanded {
+  width: min(540px, 49vw);
+}
+
+@media (max-width: 640px) {
+  #controls.sl-directory-expanded {
+    width: calc(100vw - 28px);
+    max-height: min(70dvh, calc(100dvh - 28px));
+  }
+}
+
+.sl-directory-section {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.sl-directory-toggle,
+.sl-directory-list button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sl-directory-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #fff;
+  background: color-mix(in srgb, var(--directory-color, #555) 68%, #000);
+}
+
+.sl-directory-toggle[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+
+.sl-directory-content > h3,
+.sl-directory-content > p {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--fg-base);
+}
+
+.sl-directory-content > h3 {
+  font-size: 0.9rem;
+}
+
+.sl-directory-content > p {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.sl-directory-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-directory-list li {
+  border-top: 1px solid var(--line);
+}
+
+.sl-directory-list button {
+  color: var(--fg-base);
+  background: transparent;
+}
+
+.sl-directory-list button:hover {
+  background: var(--hover);
+}
+
+.sl-directory-section button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
 /* ---------- 點位列表（spotList 模組，取代「跳到點位」下拉選單） ---------- */
 .sl-spot-list {
   display: flex;
