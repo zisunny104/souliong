@@ -58,11 +58,11 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
    for(const [zoom,size] of [[13,14],[14,22],[16,32],[13,14],[16,32]]){
     await page.evaluate(zoom=>MapApp.getEngine().getRawMap().jumpTo({center:[120.0012,24.002],zoom}),zoom);
     await page.waitForFunction(size=>Array.isArray(MapApp.getEngine()._markerSpecs.contrib)&&MapApp.getEngine()._markerSpecs.contrib.every(s=>s.size[0]===size),size);
-    const transitions=await page.locator('.sl-move').evaluateAll(els=>els.reduce((n,el)=>n+el.getAnimations().length,0));
+    const transitions=await page.locator('.marker-move').evaluateAll(els=>els.reduce((n,el)=>n+el.getAnimations().length,0));
     await page.waitForTimeout(700);
     const geometry=await page.evaluate(()=>{
      const els=[...MapApp.getEngine().markerElements('contrib').values()];
-     const rects=els.map(el=>el.querySelector('.sl-move').getBoundingClientRect());
+     const rects=els.map(el=>el.querySelector('.marker-move').getBoundingClientRect());
      let overlappingPairs=0;
      for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i],b=rects[j];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)overlappingPairs++;}
      return {markers:els.length,widths:[...new Set(rects.map(r=>r.width))],overlappingPairs};
@@ -75,7 +75,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
    await page.locator('.p-close').evaluate(el=>el.click());
    await page.evaluate(()=>MapApp.getEngine().getRawMap().jumpTo({zoom:18}));
    await page.waitForTimeout(700);
-   await page.locator('.sl-featured-body .photo-sq').first().evaluate(el=>el.click());
+   await page.locator('.marker-featured-body .photo-sq').first().evaluate(el=>el.click());
    assert.equal(await page.locator('#lb').evaluate(el=>el.style.display),'flex');
    await page.evaluate(()=>document.getElementById('lb').style.display='none');
    // 畫面外不保留預覽，移回時恢復；拖曳途中不更換 DOM 標記。
@@ -100,7 +100,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   }
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(()=>MapApp.getEngine().getRawMap().jumpTo({zoom:14}));
-  assert.equal(await page.locator('.sl-move').first().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+  assert.equal(await page.locator('.marker-move').first().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
 
   const dialogs=[];page.on('dialog',async dialog=>{dialogs.push(dialog.message());await dialog.accept();});
   for(const code of [1,2,3]) {

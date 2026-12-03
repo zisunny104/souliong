@@ -118,9 +118,9 @@
       if (!panel) return;
       // 只有一個分頁的對話框（建立點位、沒設定 contrib 的地圖）不渲染分頁列
       const tabsHtml = this.tabs.length < 2 ? '' :
-        '<div class="sl-tabs" role="tablist">' + this.tabs.map(tb => {
+        '<div class="contrib-tabs" role="tablist">' + this.tabs.map(tb => {
           const m = this.tabMeta(tb);
-          return '<button class="sl-tab" type="button" role="tab" data-tab="' + esc(tb) + '">' +
+          return '<button class="contrib-tab" type="button" role="tab" data-tab="' + esc(tb) + '">' +
             '<i class="fa-solid ' + m.icon + '"></i>' + esc(t(m.label)) + '</button>';
         }).join('') +
         '</div>';
@@ -208,7 +208,7 @@
         else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       });
-      if (modalEl) modalEl.querySelectorAll('.sl-tab').forEach(btn => {
+      if (modalEl) modalEl.querySelectorAll('.contrib-tab').forEach(btn => {
         btn.onclick = () => this.switchTab(btn.dataset.tab);
       });
 
@@ -368,7 +368,7 @@
       }
     }
 
-    // 手機軟鍵盤：把鍵盤高度（版面視窗減去可視視窗）寫成 --sl-kb，內容區多留這段底部空間才捲得到最後一欄，
+    // 手機軟鍵盤：把鍵盤高度（版面視窗減去可視視窗）寫成 --contrib-kb，內容區多留這段底部空間才捲得到最後一欄，
     // 輸入框取得焦點或鍵盤高度改變時，把它捲進可視視窗內。沒有 visualViewport 的環境什麼都不做。
     watchKeyboard() {
       const vv = window.visualViewport, modalEl = this.$('modal');
@@ -383,7 +383,7 @@
       };
       const sync = () => {
         const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-        modalEl.style.setProperty('--sl-kb', kb + 'px');
+        modalEl.style.setProperty('--contrib-kb', kb + 'px');
         keep();
       };
       vv.addEventListener('resize', sync); vv.addEventListener('scroll', sync);
@@ -410,7 +410,7 @@
     }
     syncTabUi() {
       const modalEl = this.$('modal');
-      if (modalEl) modalEl.querySelectorAll('.sl-tab').forEach(b => {
+      if (modalEl) modalEl.querySelectorAll('.contrib-tab').forEach(b => {
         const on = b.dataset.tab === this.tab;
         b.classList.toggle('on', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -435,14 +435,14 @@
       if (!q) return;   // 這個對話框沒有分頁可用，沒有 DOM
       if (!this.tabs.length) { q.innerHTML = ''; return; }   // 沒有分頁可投（見 initTabs()），對話框本來就不會被打開
       const meta = this.tabMeta(this.tab);
-      q.innerHTML = '<div class="contrib-queue-empty"><div class="sl-actions">' +
+      q.innerHTML = '<div class="contrib-queue-empty"><div class="contrib-actions">' +
         '<button class="btn primary" id="pickBtn"><i class="fa-solid ' + meta.icon + '"></i> ' + esc(t(meta.pick || meta.add)) + '</button>' +
         '</div><div class="hint">' + esc(t(meta.hint)) + '</div></div>';
       q.querySelector('#pickBtn').onclick = () => this.primaryAdd();
       // 音訊分頁多一顆現場錄音（錄完就當成一個選好的檔案走同一條路，見 kind-audio.js）
       const audio = SL.byKey('audio');
       if (this.tab === 'audio' && audio && audio.buildRecorder) {
-        q.querySelector('.sl-actions').appendChild(audio.buildRecorder(file => this.addFiles([file])));
+        q.querySelector('.contrib-actions').appendChild(audio.buildRecorder(file => this.addFiles([file])));
       }
     }
 
@@ -527,7 +527,7 @@
       const qe = this.$('queue').querySelector('.contrib-queue-empty'); if (qe) qe.remove();
       const id = (this.scope === 'spot' ? 'sq' : 'q') + (++this.queueSeq);
       const card = document.createElement('div');
-      card.className = 'card sl-kind-' + kind.key + (kind.hasPreview() ? '' : ' sl-noprev');
+      card.className = 'card contrib-card-kind-' + kind.key + (kind.hasPreview() ? '' : ' is-no-preview');
       card.id = id;
       card.innerHTML = this.cardHtml(kind);
       this.$('queue').appendChild(card);

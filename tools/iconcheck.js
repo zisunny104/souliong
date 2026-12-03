@@ -43,8 +43,8 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
       await c.route('**/*', async route => { const url = new URL(route.request().url()); if (url.origin !== base) return route.abort(); if ((url.searchParams.get('f') || url.pathname).endsWith('/maplibre-engine.js')) return route.fulfill({ contentType: 'application/javascript', body: engine }); return route.continue(); });
       p.on('pageerror', e => console.log('頁面錯誤', e.message)); return p; };
     const snap = (page) => page.evaluate(() => {
-      const mob = matchMedia('(max-width:640px)').matches, c = document.getElementById('controls'), cb = document.getElementById('collapseBtn').innerHTML, pn = document.getElementById('panel'), pe = pn.querySelector('.p-expand'), h = pn.querySelector('.sl-mp-handle');
-      return { mob, ctlCollapsed: c.classList.contains('collapsed'), ctlIcon: /chevron-(\w+)/.exec(cb)?.[1], wide: pn.classList.contains('wide'), full: pn.classList.contains('sl-full'), open: pn.classList.contains('open'),
+      const mob = matchMedia('(max-width:640px)').matches, c = document.getElementById('controls'), cb = document.getElementById('collapseBtn').innerHTML, pn = document.getElementById('panel'), pe = pn.querySelector('.p-expand'), h = pn.querySelector('.sound-handle');
+      return { mob, ctlCollapsed: c.classList.contains('collapsed'), ctlIcon: /chevron-(\w+)/.exec(cb)?.[1], wide: pn.classList.contains('wide'), full: pn.classList.contains('is-sound-full'), open: pn.classList.contains('open'),
         peIcon: pe ? (/fa-(down-left|up-right)/.exec(pe.innerHTML) || [])[1] : null, peTitle: pe && pe.title, handle: h && h.getAttribute('aria-label') };
     });
     const bad = [];
@@ -63,7 +63,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     await m.locator('#collapseBtn').click(); check('手機 點收合鈕一次', await snap(m));
     await m.locator('#collapseBtn').click(); check('手機 點收合鈕兩次', await snap(m));
     await openSpot(m); check('手機 開聲音點位（左上卡自動收）', await snap(m));
-    await m.locator('#panel .sl-mp-handle').click(); await m.waitForTimeout(500); check('手機 點把手進全卡', await snap(m));
+    await m.locator('#panel .sound-handle').click(); await m.waitForTimeout(500); check('手機 點把手進全卡', await snap(m));
     await m.locator('#collapseBtn').click({ force: true }).catch(() => {}); check('手機 全卡時點收合鈕', await snap(m));
     await m.evaluate(() => MapApp.closePanel()); await m.waitForTimeout(600); check('手機 關閉卡片（迷你列）', await snap(m));
     await m.evaluate(() => window.testLayers.spots[0].onClick()); await m.waitForTimeout(600); check('手機 同一點位重開', await snap(m));

@@ -606,7 +606,7 @@ window.MapLibreEngine = (() => {
         attributionControl: false, interactive: true,
       });
       const el = document.createElement('div');
-      el.className = 'sl-ml-pin';
+      el.className = 'marker-engine-pin';
       el.style.cssText = 'width:24px;height:34px;transform:translate(-12px,-32px);cursor:grab;' +
         'background:no-repeat center/contain url(\'data:image/svg+xml;utf8,' +
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 34"><path fill="%23ff5252" ' +

@@ -71,7 +71,7 @@
       if (state.thumb) { el.style.backgroundImage = 'url(' + this.objUrl(state, state.thumb) + ')'; return; }
       if (state.poster) {
         // 抽不出封面圖時直接放一個小播放器，至少讓投稿者確認自己選對檔了
-        el.innerHTML = '<video class="sl-c-video" src="' + state.poster + '" controls preload="metadata" playsinline></video>';
+        el.innerHTML = '<video class="contrib-card-video" src="' + state.poster + '" controls preload="metadata" playsinline></video>';
         return;
       }
       el.textContent = t('media_read_failed');

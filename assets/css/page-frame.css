@@ -65,7 +65,7 @@
 
 /* 語言選單清單自己是不透明的 --panel 底色，墨色維持一般主題色，理由同 #panel（spot-panel.css） */
 .topright-group .lang-list,
-.topright-group .sl-idmenu-list {
+.topright-group .identity-menu-list {
   --fg: var(--fg-base);
   --muted: var(--muted-base);
 }
@@ -197,14 +197,14 @@
 }
 
 /* 管理者「檢視模式」切換：只有真正的管理者才會出現，複用語言選單同一套定位／開合模式 */
-.sl-idmenu {
+.identity-menu {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: .2rem
 }
 
-.sl-idmenu-btn {
+.identity-menu-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -219,27 +219,27 @@
   transition: background var(--t)
 }
 @media (hover: hover) {
-.sl-idmenu-btn:hover {
+.identity-menu-btn:hover {
   background: var(--hover-strong)
 }
 }
-.sl-idmenu-btn:active {
-  background: var(--hover-strong)
-}
-
-.sl-idmenu.open .sl-idmenu-btn {
+.identity-menu-btn:active {
   background: var(--hover-strong)
 }
 
-.sl-idmenu-btn i {
+.identity-menu.open .identity-menu-btn {
+  background: var(--hover-strong)
+}
+
+.identity-menu-btn i {
   transition: transform var(--t)
 }
 
-.sl-idmenu.open .sl-idmenu-btn i {
+.identity-menu.open .identity-menu-btn i {
   transform: rotate(180deg)
 }
 
-.sl-idmenu-list {
+.identity-menu-list {
   position: absolute;
   top: calc(100% + .4rem);
   right: 0;
@@ -254,11 +254,11 @@
   z-index: 10
 }
 
-.sl-idmenu:not(.open) .sl-idmenu-list {
+.identity-menu:not(.open) .identity-menu-list {
   display: none
 }
 
-.sl-idmenu-list li {
+.identity-menu-list li {
   padding: .5rem .6rem;
   border-radius: .5rem;
   font-size: .8125rem;
@@ -267,15 +267,15 @@
   transition: background var(--t)
 }
 @media (hover: hover) {
-.sl-idmenu-list li:hover {
+.identity-menu-list li:hover {
   background: var(--hover)
 }
 }
-.sl-idmenu-list li:active {
+.identity-menu-list li:active {
   background: var(--hover-strong)
 }
 
-.sl-idmenu-list li[aria-selected="true"] {
+.identity-menu-list li[aria-selected="true"] {
   font-weight: 700;
   background: var(--hover)
 }
@@ -352,15 +352,15 @@ body.embed .topright-group .topright-toggle {
     justify-content: center
   }
 
-  .topright-items .sl-idmenu {
+  .topright-items .identity-menu {
     width: 100%
   }
 
-  .topright-items .sl-idmenu .idchip {
+  .topright-items .identity-menu .idchip {
     flex: 1
   }
 
-  .topright-items .sl-idmenu-list {
+  .topright-items .identity-menu-list {
     left: 0;
     right: 0;
     min-width: 0
@@ -583,4 +583,4 @@ body.is-focus-contrib .dot-pin:not(.has-contrib) {
 .src-links a:active {
   color: var(--fg)
 }
-.sl-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

@@ -58,7 +58,7 @@
     buildRecorder(onFile) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'btn sl-rec-btn';
+      btn.className = 'btn contrib-rec-btn';
       const idle = () => { btn.innerHTML = '<i class="fa-solid fa-microphone"></i> ' + esc(t('record_start')); btn.classList.remove('recording'); };
       idle();
 
@@ -133,8 +133,8 @@
     renderPreview(state, el) {
       if (state.mediaError && !state.playUrl) { el.textContent = t('media_read_failed'); return; }
       el.innerHTML = '<i class="fa-solid ' + this.icon + '" aria-hidden="true"></i>' +
-        '<audio class="sl-c-audio" src="' + esc(state.playUrl) + '" controls preload="metadata"></audio>' +
-        (state.duration ? '<span class="sl-c-dur">' + esc(clock(state.duration)) + '</span>' : '');
+        '<audio class="contrib-card-audio" src="' + esc(state.playUrl) + '" controls preload="metadata"></audio>' +
+        (state.duration ? '<span class="contrib-card-duration">' + esc(clock(state.duration)) + '</span>' : '');
     }
 
     fields(state, card, common) {

@@ -79,27 +79,27 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
 
     // 3a. 編輯中按取消：站內對話框，選「繼續編輯」留在編輯，選「捨棄」才關閉
     await e.locator('.sc-cancel').click();
-    await e.waitForSelector('.sl-cfm-msg');
-    assert.equal(await e.locator('.sl-cfm-ok').textContent(), '捨棄');
-    assert.equal(await e.evaluate(() => document.activeElement.classList.contains('sl-cfm-cancel')), true, '會丟資料的對話框，焦點要落在安全的一邊');
-    await e.locator('.sl-cfm-cancel').click();
-    assert.equal(await e.locator('.sl-cfm-msg').count(), 0, '對話框要關閉');
+    await e.waitForSelector('.dialog-confirm-msg');
+    assert.equal(await e.locator('.dialog-confirm-ok').textContent(), '捨棄');
+    assert.equal(await e.evaluate(() => document.activeElement.classList.contains('dialog-confirm-cancel')), true, '會丟資料的對話框，焦點要落在安全的一邊');
+    await e.locator('.dialog-confirm-cancel').click();
+    assert.equal(await e.locator('.dialog-confirm-msg').count(), 0, '對話框要關閉');
     assert.equal(await e.locator('.sc-ta').first().inputValue(), '草稿內容測試', '選繼續編輯要留著草稿');
 
     // 3b. 重新整理後再按編輯：問要不要接續；Esc 視為「捨棄草稿」之外的取消，這裡選接續
     await openEditor(e);
     await e.locator('.sc-edit-btn').click();
-    await e.waitForSelector('.sl-cfm-msg');
-    assert.equal(await e.locator('.sl-cfm-ok').textContent(), '接續編輯');
-    assert.ok(await e.locator('.sl-cfm-ok').evaluate(el => el.getBoundingClientRect().height) >= 43.5, '手機上對話框按鈕至少 44 點');
-    await e.locator('.sl-cfm-ok').click();
+    await e.waitForSelector('.dialog-confirm-msg');
+    assert.equal(await e.locator('.dialog-confirm-ok').textContent(), '接續編輯');
+    assert.ok(await e.locator('.dialog-confirm-ok').evaluate(el => el.getBoundingClientRect().height) >= 43.5, '手機上對話框按鈕至少 44 點');
+    await e.locator('.dialog-confirm-ok').click();
     await e.waitForSelector('.sc-ta');
     assert.equal(await e.locator('.sc-ta').first().inputValue(), '草稿內容測試', '接續編輯要還原草稿文字');
 
     // 3c. 再重新整理，這次選「捨棄草稿」：從原本內容開始，存著的草稿被清掉
     await openEditor(e);
     await e.locator('.sc-edit-btn').click();
-    await e.waitForSelector('.sl-cfm-msg');
+    await e.waitForSelector('.dialog-confirm-msg');
     await e.keyboard.press('Escape');                  // Esc 等於按取消按鈕，也就是捨棄草稿
     await e.waitForSelector('.sc-ta');
     assert.equal(await e.locator('.sc-ta').first().inputValue(), '初版', '捨棄草稿後要回到原本內容');
@@ -109,10 +109,10 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     await g.goto(base + '/test'); await g.waitForFunction(() => window.MapApp && MapApp.confirmDialog, null, { timeout: 15000 });
     assert.equal(await g.evaluate(() => typeof MapApp.confirmDialog), 'function', '核心要提供 MapApp.confirmDialog');
     const ask = g.evaluate(() => MapApp.confirmDialog('測試訊息', '好', '否'));
-    await g.waitForSelector('.sl-cfm-msg'); await g.keyboard.press('Escape');
+    await g.waitForSelector('.dialog-confirm-msg'); await g.keyboard.press('Escape');
     assert.equal(await ask, false, 'Esc 視為取消');
     const ask2 = g.evaluate(() => MapApp.confirmDialog('測試訊息', '好', '否'));
-    await g.waitForSelector('.sl-cfm-ok'); await g.locator('.sl-cfm-ok').click();
+    await g.waitForSelector('.dialog-confirm-ok'); await g.locator('.dialog-confirm-ok').click();
     assert.equal(await ask2, true, '按確認回傳 true');
     assert.deepEqual(g._native, [], '不該出現原生對話框：' + g._native.join(','));
     assert.deepEqual(g._errors, [], '頁面錯誤：' + g._errors.join(' | '));

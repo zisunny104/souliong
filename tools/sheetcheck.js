@@ -37,14 +37,14 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
       return route.continue();
     });
     const ty = () => page.evaluate(() => { const m = /matrix\(.*?,\s*(-?[\d.]+)\)$/.exec(getComputedStyle(document.getElementById('panel')).transform); return m ? parseFloat(m[1]) : 0; });
-    const state = () => page.evaluate(() => { const p = document.getElementById('panel'); return { open: p.classList.contains('open'), full: p.classList.contains('sl-full'), dragging: p.classList.contains('sl-dragging'), inline: p.style.transform }; });
+    const state = () => page.evaluate(() => { const p = document.getElementById('panel'); return { open: p.classList.contains('open'), full: p.classList.contains('is-sound-full'), dragging: p.classList.contains('is-sound-dragging'), inline: p.style.transform }; });
     const reopenMedium = async () => {
       await page.goto(base + '/test'); await page.waitForFunction(() => window.MapApp?.effectiveSpots().length > 0 && window.testLayers?.spots?.length > 0, null, { timeout: 15000 });
       await page.evaluate(() => window.testLayers.spots[0].onClick());
-      await page.waitForSelector('#panel.open.sl-has-audio .sl-mp-handle', { timeout: 8000 });
+      await page.waitForSelector('#panel.open.has-sound .sound-handle', { timeout: 8000 });
       await page.waitForTimeout(500);
     };
-    const handleCenter = async () => { const b = await page.locator('#panel .sl-mp-handle').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    const handleCenter = async () => { const b = await page.locator('#panel .sound-handle').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
     const drag = async (from, dy, steps, hold = true) => {
       await page.mouse.move(from[0], from[1]); await page.mouse.down();
       for (let i = 1; i <= steps; i++) { await page.mouse.move(from[0], from[1] + dy * i / steps); await page.waitForTimeout(40); }
@@ -53,13 +53,13 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
 
     // 0. 把手可點範圍：手機上約 36 點高，而且不蓋住標題列裡的按鈕，也沒有把標題列往下推
     await reopenMedium();
-    const hb0 = await page.locator('#panel .sl-mp-handle').boundingBox();
+    const hb0 = await page.locator('#panel .sound-handle').boundingBox();
     assert.ok(hb0.height >= 35, '把手可點高度手機上要約 36，實際 ' + hb0.height);
-    await page.locator('#panel .sl-mp-handle').click(); await page.waitForTimeout(600);   // 標題列只在全卡出現
+    await page.locator('#panel .sound-handle').click(); await page.waitForTimeout(600);   // 標題列只在全卡出現
     assert.equal((await state()).full, true, '前提：點把手要進全卡');
-    const stolen0 = await page.evaluate(() => [...document.querySelectorAll('#panel .p-head button, #panel .p-head a')].filter(b => { const r = b.getBoundingClientRect(); if (!r.width) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && t.classList.contains('sl-mp-handle'); }).length);
+    const stolen0 = await page.evaluate(() => [...document.querySelectorAll('#panel .p-head button, #panel .p-head a')].filter(b => { const r = b.getBoundingClientRect(); if (!r.width) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && t.classList.contains('sound-handle'); }).length);
     assert.equal(stolen0, 0, '把手不能蓋住標題列的按鈕');
-    const headTop0 = await page.evaluate(() => Math.round(document.querySelector('#panel .p-head').getBoundingClientRect().top - document.querySelector('#panel .sl-mp-handle').getBoundingClientRect().top));
+    const headTop0 = await page.evaluate(() => Math.round(document.querySelector('#panel .p-head').getBoundingClientRect().top - document.querySelector('#panel .sound-handle').getBoundingClientRect().top));
     assert.equal(headTop0, 20, '標題列位置不能因為把手變高而下移，實際離把手頂端 ' + headTop0);
 
     // A. 中卡往下拖：拖到一半時卡片跟著手指（約 1:1），放開超過門檻就收起
@@ -67,9 +67,9 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     let up = await drag(await handleCenter(), 90, 6);
     const mid = await ty(), midState = await state();
     assert.ok(mid > 60 && mid < 110, '拖曳中卡片要跟著手指往下約 90，實際 ' + mid);
-    assert.equal(midState.dragging, true, '拖曳中要有 sl-dragging');
+    assert.equal(midState.dragging, true, '拖曳中要有 is-sound-dragging');
     assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('panel')).willChange), 'transform', '拖曳中要提升成合成層');
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#panel .sl-mp-handle')).touchAction), 'none', '把手要自己處理手勢');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#panel .sound-handle')).touchAction), 'none', '把手要自己處理手勢');
     assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('collapseBtn')).touchAction), 'manipulation', '一般按鈕要去掉雙擊縮放的延遲');
     await page.mouse.up();
     const settle = await page.evaluate(() => document.getElementById('panel').style.transitionDuration);
@@ -78,7 +78,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     await page.waitForTimeout(700);
     assert.equal(await page.evaluate(() => document.getElementById('panel').style.transitionDuration), '', '滑完後要拿掉行內的 transition-duration');
     assert.equal((await state()).open, false, '往下拖過門檻放開要收起');
-    assert.equal((await state()).dragging, false, '放開後要拿掉 sl-dragging');
+    assert.equal((await state()).dragging, false, '放開後要拿掉 is-sound-dragging');
     assert.equal((await state()).inline, '', '放開後不能留下行內位移');
 
     // B. 往下拖一點就放開：彈回原位、不換狀態
@@ -126,12 +126,12 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     });
     await calm.goto(base + '/test'); await calm.waitForFunction(() => window.MapApp?.effectiveSpots().length > 0 && window.testLayers?.spots?.length > 0, null, { timeout: 15000 });
     await calm.evaluate(() => window.testLayers.spots[0].onClick());
-    await calm.waitForSelector('#panel.open.sl-has-audio .sl-mp-handle', { timeout: 8000 }); await calm.waitForTimeout(500);
-    const hb = await calm.locator('#panel .sl-mp-handle').boundingBox();
+    await calm.waitForSelector('#panel.open.has-sound .sound-handle', { timeout: 8000 }); await calm.waitForTimeout(500);
+    const hb = await calm.locator('#panel .sound-handle').boundingBox();
     await calm.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await calm.mouse.down();
     for (let i = 1; i <= 6; i++) { await calm.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2 - 20 * i); await calm.waitForTimeout(40); }
     await calm.mouse.up(); await calm.waitForTimeout(400);
-    const calmState = await calm.evaluate(() => { const p = document.getElementById('panel'); return { full: p.classList.contains('sl-full'), inline: p.style.transform, dragging: p.classList.contains('sl-dragging') }; });
+    const calmState = await calm.evaluate(() => { const p = document.getElementById('panel'); return { full: p.classList.contains('is-sound-full'), inline: p.style.transform, dragging: p.classList.contains('is-sound-dragging') }; });
     assert.deepEqual(calmState, { full: true, inline: '', dragging: false }, '減少動態時狀態要正確且不留殘餘：' + JSON.stringify(calmState));
     assert.deepEqual(errors, [], '頁面錯誤：' + errors.join(' | '));
     console.log('PASS：聲音卡拖曳跟手、放開依距離換狀態或彈回、換狀態不跳、減少動態正確');

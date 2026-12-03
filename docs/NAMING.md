@@ -47,7 +47,11 @@
 | 點位內容區塊 | `sc-` | spot-panel | spot content，已登記 |
 | 投稿條目 | `entry-` | spot-panel、lightbox | |
 | 投稿視窗與卡片 | `contrib-`（卡片 `contrib-card-`、視窗 `contrib-modal-`） | contrib | 原 `c-`、`modal-`、`queue-`、`license-`、`author-`、`location-` 併入 |
-| 聲音卡 | `sound-` | sound-player | 原 `sl-` |
+| 聲音卡 | `sound-` | sound-player | 原 `sl-mp-*`；狀態 `is-sound-*`、`has-sound*` |
+| 音訊播放器（卡片內） | `audio-player-`、`audio-play-` | spot-panel、sound-player | 原 `sl-aplay-*`、`sl-play-*` |
+| 控制卡（左上） | `ctl-` | control-card | 原 `sl-directory-*`、`sl-filter-*`、`sl-spot-list*` |
+| 地圖標記 | `marker-` | map-markers | 原 `sl-featured-*`、`sl-mk-*` 等 |
+| 身分選單 | `identity-menu-` | page-frame | 原 `sl-idmenu-*` |
 | 底部導航面板 | `nsheet-` | navsheet | |
 | 燈箱 | `lb-` | lightbox | 縮寫，已登記 |
 | 右上角工具列 | `topright-` | page-frame | 原 `tr-`（top right） |
@@ -102,11 +106,16 @@
 | B | `tools/` 腳本改 kebab-case、`viewer.core.js`→`viewer-core.js`、i18n `contribution_`→`contrib_` | 低 | `checkall`、對應 `*check` |
 | C | 全域名稱：`SouliongContribution`→`SLContribClient`、`PinInput`→`SLPinInput`（`SLContrib` 是投稿型別註冊表，保留） | 中 | contributionuicheck、embedcheck、flowcheck |
 | D | CSS：`c-`→`contrib-card-`、`modal-`→`contrib-modal-`、`queue-`／`license-`／`author-`／`location-`→`contrib-`；`tr-`→`topright-`；`cr-`→`copyright-`；`sk-`→`skeleton-`；模式旗標改 `is-`（已完成） | 中 | layoutcheck、tapcheck、flowcheck 與各元件測試 |
-| E | CSS：`sl-` 拆掉，聲音卡 `sound-`，其餘依所在 CSS 檔對應元件 | 中高 | sheetcheck、motioncheck、iconcheck、layoutcheck |
+| E | CSS：`sl-` 拆掉——聲音卡 `sound-`（狀態 `is-sound-*`／`has-sound*`）、音訊播放器 `audio-player-`／`audio-play-`、控制卡 `ctl-`、標記 `marker-`、身分選單 `identity-menu-`、確認對話框 `dialog-confirm-`；CSS 變數 `--sl-*` 改帶元件前綴（已完成） | 中高 | sheetcheck、motioncheck、iconcheck、layoutcheck、ctlheightcheck |
 | F | HTML id 縮寫改全名；小元件前綴（`eb-`、`lbi-`、`hist-`、`pe-` 等）歸屬或登記 | 高 | 全套 |
 | G | 第 7 節 6 個紀錄欄位改 snake_case | 最高 | 全套＋遷移腳本＋備份 |
 
-## 10. 還沒涵蓋
+## 10. 例外
+
+- MapLibre 的圖層與來源 id（`sl-base`、`sl-ov-*`、`sl-ln-*`）屬引擎內部 id，不是 CSS class，保留 `sl-` 前綴。
+- 第三方樣式（`maplibregl-*`、`fa-*`）不受規範約束。
+
+## 11. 還沒涵蓋
 
 - PHP 內部變數與 `pages/*.php` 模板的區域變數。
 - JS 動態組合出來的 class 名稱（grep 抓不到）。

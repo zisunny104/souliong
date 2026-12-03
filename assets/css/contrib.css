@@ -62,7 +62,7 @@
 }
 
 /* 分頁列：只有一個分頁時整條不渲染（單一型別的地圖跟改版前長得一樣） */
-.sl-tabs {
+.contrib-tabs {
   display: flex;
   gap: 4px;
   padding: 8px 18px 0;
@@ -71,11 +71,11 @@
   scrollbar-width: none
 }
 
-.sl-tabs::-webkit-scrollbar {
+.contrib-tabs::-webkit-scrollbar {
   display: none
 }
 
-.sl-tab {
+.contrib-tab {
   flex: none;
   border: none;
   background: none;
@@ -91,20 +91,20 @@
   transition: color var(--t), border-color var(--t)
 }
 @media (hover: hover) {
-.sl-tab:hover {
+.contrib-tab:hover {
   color: var(--fg)
 }
 }
-.sl-tab:active {
+.contrib-tab:active {
   background: var(--hover)
 }
 
-.sl-tab.on {
+.contrib-tab.on {
   color: var(--accent);
   border-bottom-color: var(--accent)
 }
 
-.sl-tab i {
+.contrib-tab i {
   margin-right: 5px
 }
 
@@ -126,27 +126,27 @@
 }
 
 /* 空狀態可能有兩顆鈕（音訊分頁：選檔 + 現場錄音） */
-.contrib-queue-empty .sl-actions {
+.contrib-queue-empty .contrib-actions {
   display: flex;
   gap: 10px;
   justify-content: center;
   flex-wrap: wrap
 }
 
-.sl-rec-btn.recording {
+.contrib-rec-btn.recording {
   border-color: #c0392b;
   color: #c0392b;
-  animation: sl-rec-pulse 1.4s ease-in-out infinite
+  animation: contrib-rec-pulse 1.4s ease-in-out infinite
 }
 
-@keyframes sl-rec-pulse {
+@keyframes contrib-rec-pulse {
   50% {
     opacity: .55
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sl-rec-btn.recording {
+  .contrib-rec-btn.recording {
     animation: none
   }
 }
@@ -200,7 +200,7 @@
 }
 
 /* 沒有預覽區的型別（文字紀錄、建立點位）：欄位佔滿整張卡片，不要留一塊 100px 的空白 */
-.card.sl-noprev {
+.card.is-no-preview {
   grid-template-columns: 1fr 30px;
   grid-template-areas: "fields cancel"
 }
@@ -248,23 +248,23 @@
 }
 
 /* 音訊沒有縮圖可鋪：改成直向的圖示＋播放器＋長度 */
-.card.sl-kind-audio .thumb {
+.card.contrib-card-kind-audio .thumb {
   flex-direction: column;
   gap: 6px;
   padding: 8px
 }
 
-.card .thumb .sl-c-audio {
+.card .thumb .contrib-card-audio {
   width: 100%;
   height: 30px
 }
 
-.card .thumb .sl-c-dur {
+.card .thumb .contrib-card-duration {
   font-variant-numeric: tabular-nums;
   font-weight: 700
 }
 
-.card .thumb .sl-c-video {
+.card .thumb .contrib-card-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -463,7 +463,7 @@
 }
 
 /* 軟鍵盤升起時，內容區底部多留鍵盤高度，最後一欄才捲得出來 */
-.contrib-modal .contrib-modal-content { padding-bottom: var(--sl-kb, 0px); }
+.contrib-modal .contrib-modal-content { padding-bottom: var(--contrib-kb, 0px); }
 
 /* 手機（粗指標）上，投稿與建立點位視窗裡的按鈕至少 44 點高。卡片右上角的小圖示取消鈕維持原樣 */
 @media (pointer: coarse) {

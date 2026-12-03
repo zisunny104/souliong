@@ -226,14 +226,14 @@ window.MapApp = (() => {
   function confirmDialog(message, okLabel, cancelLabel, opts) {
     return new Promise(resolve => {
       const prev = document.activeElement;
-      const id = 'sl-cfm-' + (++cfmUid);
+      const id = 'dialog-confirm-' + (++cfmUid);
       const dlg = document.createElement('div');
       dlg.className = 'dialog open';
       dlg.setAttribute('role', 'alertdialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', id);
-      dlg.innerHTML = '<div class="dialog-box"><p class="sl-cfm-msg" id="' + id + '">' + esc(message) + '</p>' +
-        '<div class="sl-cfm-actions"><button type="button" class="btn sl-cfm-cancel">' + esc(cancelLabel) + '</button>' +
-        '<button type="button" class="btn primary sl-cfm-ok">' + esc(okLabel) + '</button></div></div>';
-      const ok = dlg.querySelector('.sl-cfm-ok'), cancel = dlg.querySelector('.sl-cfm-cancel');
+      dlg.innerHTML = '<div class="dialog-box"><p class="dialog-confirm-msg" id="' + id + '">' + esc(message) + '</p>' +
+        '<div class="dialog-confirm-actions"><button type="button" class="btn dialog-confirm-cancel">' + esc(cancelLabel) + '</button>' +
+        '<button type="button" class="btn primary dialog-confirm-ok">' + esc(okLabel) + '</button></div></div>';
+      const ok = dlg.querySelector('.dialog-confirm-ok'), cancel = dlg.querySelector('.dialog-confirm-cancel');
       const done = (value) => {
         dlg.removeEventListener('keydown', onKey);
         dlg.remove();
@@ -826,7 +826,7 @@ window.MapApp = (() => {
   }
   // pinMark='image' 時，所有標記統一換成後台上傳的同一張圖（圓形裁切），取代編號／留空／幾何圖形
   const PIN_MARK_IMAGE_URL = apiUrl('pinmark') + '&project=' + encodeURIComponent(PROJECT);
-  // pinSize：圓點直徑——sm/lg 對應 CSS 的 .sl-sz-sm/.sl-sz-lg 修飾類別，沒設或非白名單值就是預設 24px
+  // pinSize：圓點直徑——sm/lg 對應 CSS 的 .marker-size-sm/.marker-size-lg 修飾類別，沒設或非白名單值就是預設 24px
   const PIN_SIZE_PX = { sm: 18, lg: 32 };
   // 網址深層連結（?spot=、?entry=）剛進站時：縮放到該地點，並讓那個點位與那則投稿的標記脈衝幾下，之後自動停止。
   // 狀態放在這裡、由圖示函式讀取，標記因縮放重畫時脈衝不會中斷。
@@ -841,14 +841,14 @@ window.MapApp = (() => {
   function spotIcon(c, count, badgeColor) {
     const badgeBg = SouliongMarkerColors.badge(META, badgeColor);
     const badge = count ? '<div class="badge" style="background:' + badgeBg + '">' + count + '</div>' : '';
-    const sizeCls = META.pinSize === 'sm' ? ' sl-sz-sm' : META.pinSize === 'lg' ? ' sl-sz-lg' : '';
+    const sizeCls = META.pinSize === 'sm' ? ' marker-size-sm' : META.pinSize === 'lg' ? ' marker-size-lg' : '';
     // pinBorder：白色外框開關，沒設過就預設為 true
-    const borderCls = META.pinBorder === false ? ' sl-noborder' : '';
+    const borderCls = META.pinBorder === false ? ' marker-no-border' : '';
     // has-audio：這個點位掛了聲音；is-playing：其中一則正在播放，脈衝光暈只在播放中顯示（見 map-markers.css）
     const cls = 'dot-pin' + sizeCls + borderCls + (count ? ' has-contrib' : '') + (audioSpots.has(c.num) ? ' has-audio' : '') + (playingSpots.has(c.num) ? ' is-playing' : '') + (deepPulse && deepPulse.spotId && deepPulse.spotId === String(c.id || '') ? ' is-highlight' : '');
     // pinMark：地圖上圓點裡要放什麼——number（預設，顯示編號）／blank（留空）／shape（依 num 固定配一個幾何圖形）／image（自訂圖片取代整個標記）
     const isImage = META.pinMark === 'image';
-    const pinMark = isImage || META.pinMark === 'blank' ? '' : META.pinMark === 'icon' ? '<span class="sl-pin-icon">' + SouliongPinIcons.svg(APP.pinIcons, (META.categoryIcons || {})[c.cat || 'new']) + '</span>' : META.pinMark === 'shape' ? '<span>' + pinShapeSvg(c.num) + '</span>' : '<span>' + c.num + '</span>';
+    const pinMark = isImage || META.pinMark === 'blank' ? '' : META.pinMark === 'icon' ? '<span class="marker-pin-icon">' + SouliongPinIcons.svg(APP.pinIcons, (META.categoryIcons || {})[c.cat || 'new']) + '</span>' : META.pinMark === 'shape' ? '<span>' + pinShapeSvg(c.num) + '</span>' : '<span>' + c.num + '</span>';
     const bg = isImage ? 'url(' + PIN_MARK_IMAGE_URL + ') center/cover' : (c.color || '#888');
     const px = PIN_SIZE_PX[META.pinSize] || 24, half = px / 2;
     return {
@@ -910,8 +910,8 @@ window.MapApp = (() => {
     const dimensions = 'width:' + sz + 'px;height:' + sz + 'px;';
     const html = url
       ? '<div class="' + cls + '" style="' + dimensions + 'background-image:url(' + esc(url) + ')">' +
-        (def.box === 'video' && thumb ? '<span class="sl-mk-play"><i class="fa-solid fa-play"></i></span>' : '') + '</div>'
-      : '<div class="' + cls + ' sl-mk-ico" style="' + dimensions + '"><i class="fa-solid ' + def.icon + '"></i></div>';
+        (def.box === 'video' && thumb ? '<span class="marker-play"><i class="fa-solid fa-play"></i></span>' : '') + '</div>'
+      : '<div class="' + cls + ' marker-icon" style="' + dimensions + '"><i class="fa-solid ' + def.icon + '"></i></div>';
     return { size: [sz, sz], anchor: [half, half], html: html };
   }
   // 精選以點位為顯示錨點，像素偏移只改 marker anchor，不寫回投稿座標。
@@ -937,14 +937,14 @@ window.MapApp = (() => {
       const screen = engine.projectPoint ? engine.projectPoint(spot.lat, spot.lon) : null;
       return { id: spot.num, lat: spot.lat, lon: spot.lon, x: screen?.[0], y: screen?.[1], slots: n ? Math.min(n, 3) + (n > 3 ? 1 : 0) : 0 };
     }), engine.getZoom(), { pinPx: pinPx, size: size });
-    // 預覽的外框固定在點位中心，真正的位置由內層 .sl-move 的 transform 決定，所以縮放後換位置只改 transform，
-    // 瀏覽器用 CSS 緩動滑過去，不重建標記、不閃。煙是 .sl-tie：從點位邊緣依角度與長度伸向預覽，同樣只靠 transform。
+    // 預覽的外框固定在點位中心，真正的位置由內層 .marker-move 的 transform 決定，所以縮放後換位置只改 transform，
+    // 瀏覽器用 CSS 緩動滑過去，不重建標記、不閃。煙是 .marker-tie：從點位邊緣依角度與長度伸向預覽，同樣只靠 transform。
     const moveStyle = off => 'transform:translate(' + off.x.toFixed(1) + 'px,' + off.y.toFixed(1) + 'px)';
     const angleOf = off => Math.atan2(off.y, off.x) * 180 / Math.PI;
     const tieStyle = (off, angle) => 'transform:rotate(' + (angle != null ? angle : angleOf(off)).toFixed(1) + 'deg) translateX(' + (pinPx / 2 + 1) + 'px) scaleX(' + (Math.max(4, Math.hypot(off.x, off.y) - pinPx / 2 - 1) / 100).toFixed(3) + ')';
     const withTie = (html, off, label) =>
-      '<div class="sl-tie" data-angle="' + angleOf(off).toFixed(1) + '" style="top:' + (size / 2 - 5.5) + 'px;left:' + size / 2 + 'px;' + tieStyle(off) + '"></div>' +
-      '<div class="sl-move"' + (label ? ' role="button" tabindex="0" aria-label="' + esc(label) + '"' : '') + ' style="' + moveStyle(off) + '"><div class="sl-featured-body">' + html + '</div></div>';
+      '<div class="marker-tie" data-angle="' + angleOf(off).toFixed(1) + '" style="top:' + (size / 2 - 5.5) + 'px;left:' + size / 2 + 'px;' + tieStyle(off) + '"></div>' +
+      '<div class="marker-move"' + (label ? ' role="button" tabindex="0" aria-label="' + esc(label) + '"' : '') + ' style="' + moveStyle(off) + '"><div class="marker-featured-body">' + html + '</div></div>';
     const anchorOf = () => [size / 2, size / 2];
     shown.forEach(spot => {
       const selected = picked.get(spot.num), offs = layout.get(spot.num);
@@ -953,15 +953,15 @@ window.MapApp = (() => {
       selected.slice(0, visible).forEach((e, index) => {
         const icon = entryIcon(e, size), url = entryFullUrl(e);
         specs.push({
-          id: e.id, spotNum: spot.num, lat: spot.lat, lon: spot.lon, html: withTie(icon.html, offs[index], e.name || t('featured_entry')), size: icon.size, className: 'sl-featured-marker', off: offs[index], tieStyle: tieStyle, moveStyle: moveStyle, angleOf: angleOf,
+          id: e.id, spotNum: spot.num, lat: spot.lat, lon: spot.lon, html: withTie(icon.html, offs[index], e.name || t('featured_entry')), size: icon.size, className: 'marker-featured-marker', off: offs[index], tieStyle: tieStyle, moveStyle: moveStyle, angleOf: angleOf,
           anchor: anchorOf(),
           onClick: () => { if (!openEntryCard(e)) { if (url) openLightbox(e, url); else openSpot(spot); } },
         });
       });
       if (selected.length > visible) specs.push({
         id: 'featured-more-' + spot.num, spotNum: spot.num, lat: spot.lat, lon: spot.lon,
-        html: withTie('<button type="button" class="sl-featured-more" aria-label="' + esc(t('featured_entry')) + ' +' + (selected.length - visible) + '">+' + (selected.length - visible) + '</button>', offs[visible], ''),
-        size: [size, size], anchor: anchorOf(), className: 'sl-featured-marker', off: offs[visible], tieStyle: tieStyle, moveStyle: moveStyle, angleOf: angleOf,
+        html: withTie('<button type="button" class="marker-featured-more" aria-label="' + esc(t('featured_entry')) + ' +' + (selected.length - visible) + '">+' + (selected.length - visible) + '</button>', offs[visible], ''),
+        size: [size, size], anchor: anchorOf(), className: 'marker-featured-marker', off: offs[visible], tieStyle: tieStyle, moveStyle: moveStyle, angleOf: angleOf,
         onClick: () => openSpot(spot),
       });
     });
@@ -1002,7 +1002,7 @@ window.MapApp = (() => {
   function snapshotFeatured() {
     const snap = new Map();
     engine.markerElements('contrib').forEach((el, id) => {
-      const move = el.querySelector('.sl-move');
+      const move = el.querySelector('.marker-move');
       if (move) { const r = move.getBoundingClientRect(); if (r.width) snap.set(id, r); }
     });
     return snap;
@@ -1011,7 +1011,7 @@ window.MapApp = (() => {
     if (!snap.size || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const moves = [];
     engine.markerElements('contrib').forEach((el, id) => {
-      const before = snap.get(id), move = el.querySelector('.sl-move');
+      const before = snap.get(id), move = el.querySelector('.marker-move');
       if (!before || !move) return;
       const now = move.getBoundingClientRect();
       if (!now.width) return;
@@ -1043,7 +1043,7 @@ window.MapApp = (() => {
     specs.forEach(sp => {
       const el = els.get(String(sp.id));
       if (!el) return;
-      const move = el.querySelector('.sl-move'), tie = el.querySelector('.sl-tie');
+      const move = el.querySelector('.marker-move'), tie = el.querySelector('.marker-tie');
       if (move) move.style.cssText = sp.moveStyle(sp.off);
       if (tie) {
         // 角度取與上一次最接近的等價值，避免從 170° 轉到 -170° 時繞遠路轉一整圈
@@ -1145,7 +1145,7 @@ window.MapApp = (() => {
       const point = !photoLayerOn && option.value ? effectiveSpots().find(p => String(p.num) === option.value) : null;
       if (point && MOD('spotListMarkers')) {
         const marker = document.createElement('span');
-        marker.className = 'sl-list-marker';
+        marker.className = 'ctl-list-marker';
         marker.setAttribute('aria-hidden', 'true');
         marker.innerHTML = spotIcon(point, 0).html;
         button.appendChild(marker);
@@ -1153,7 +1153,7 @@ window.MapApp = (() => {
       const label = document.createElement('span');
       label.textContent = option.textContent;
       button.appendChild(label);
-      button.className = 'sl-filter-option';
+      button.className = 'ctl-filter-option';
       button.setAttribute('aria-current', String(option.selected));
       button.onclick = () => { sel.value = option.value; close(); sel.dispatchEvent(new Event('change')); syncFilterMenu(); trigger.focus(); };
       options.appendChild(button);
@@ -1176,15 +1176,15 @@ window.MapApp = (() => {
   function renderSpotList(box) {
     const pts = effectiveSpots().sort((a, b) => a.num - b.num);
     box.style.display = '';
-    box.innerHTML = '<div class="sl-spot-list-heading">' + esc(t('spot_list_heading')) + ' <span class="sl-spot-count">' + pts.length + '</span></div>' +
+    box.innerHTML = '<div class="ctl-spot-list-heading">' + esc(t('spot_list_heading')) + ' <span class="ctl-spot-count">' + pts.length + '</span></div>' +
       pts.map(p =>
-        '<button type="button" class="sl-spot-list-item" data-num="' + p.num + '">' +
-          (MOD('spotListMarkers') ? '<span class="sl-list-marker" aria-hidden="true">' + spotIcon(p, 0).html + '</span>' : '') +
-          '<span class="sl-spot-list-label">' + spotNumLabel(p) + '</span>' +
-          (p.area ? '<span class="sl-spot-list-area">' + esc(p.area) + '</span>' : '') +
+        '<button type="button" class="ctl-spot-list-item" data-num="' + p.num + '">' +
+          (MOD('spotListMarkers') ? '<span class="ctl-list-marker" aria-hidden="true">' + spotIcon(p, 0).html + '</span>' : '') +
+          '<span class="ctl-spot-list-label">' + spotNumLabel(p) + '</span>' +
+          (p.area ? '<span class="ctl-spot-list-area">' + esc(p.area) + '</span>' : '') +
         '</button>'
       ).join('');
-    box.querySelectorAll('.sl-spot-list-item').forEach(btn => {
+    box.querySelectorAll('.ctl-spot-list-item').forEach(btn => {
       btn.onclick = () => {
         const pt = effectiveSpots().find(p => p.num === +btn.dataset.num);
         if (pt) { emitHook('panelReset'); openPanel(pt); revealSpot(pt); }
@@ -1228,14 +1228,14 @@ window.MapApp = (() => {
       const listId = 'category-directory-' + index;
       const config = APP.categoryDirectory?.[category.key];
       const label = typeof config?.label === 'string' && config.label.trim() ? config.label : category.label;
-      section.className = 'sl-directory-section';
+      section.className = 'ctl-directory-section';
       section.innerHTML =
-        '<button type="button" class="sl-directory-toggle" aria-expanded="' + expanded + '" aria-controls="' + listId + '">' +
+        '<button type="button" class="ctl-directory-toggle" aria-expanded="' + expanded + '" aria-controls="' + listId + '">' +
           '<span>' + esc(label) + '</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>' +
-        '<div class="sl-directory-content" id="' + listId + '"' + (expanded ? '' : ' hidden') + '></div>';
+        '<div class="ctl-directory-content" id="' + listId + '"' + (expanded ? '' : ' hidden') + '></div>';
       const toggle = section.querySelector('button');
       toggle.style.setProperty('--directory-color', category.color);
-      const list = section.querySelector('.sl-directory-content');
+      const list = section.querySelector('.ctl-directory-content');
       const appendText = (tag, text) => {
         if (typeof text !== 'string' || !text.trim()) return;
         const element = document.createElement(tag);
@@ -1245,7 +1245,7 @@ window.MapApp = (() => {
       const appendPoints = groupPoints => {
         if (!groupPoints.length) return;
         const items = document.createElement('ul');
-        items.className = 'sl-directory-list';
+        items.className = 'ctl-directory-list';
         groupPoints.forEach(point => {
           const item = document.createElement('li');
           const button = document.createElement('button');
@@ -1274,7 +1274,7 @@ window.MapApp = (() => {
       appendPoints([...remaining.values()]);
       toggle.onclick = () => {
         const expand = openDirectoryCategory !== category.key;
-        const previous = directory.querySelector('.sl-directory-toggle[aria-expanded="true"]');
+        const previous = directory.querySelector('.ctl-directory-toggle[aria-expanded="true"]');
         if (previous) {
           previous.setAttribute('aria-expanded', 'false');
           document.getElementById(previous.getAttribute('aria-controls')).hidden = true;
@@ -1291,7 +1291,7 @@ window.MapApp = (() => {
   function buildLegend() {
     const directory = document.getElementById('categoryDirectory');
     if (directory) {
-      if (directory.classList.contains('sl-exhibit-html')) {
+      if (directory.classList.contains('ctl-exhibit-html')) {
         const labels = new Map(CATS.map(category => [category.key, category.label]));
         directory.querySelectorAll('[data-exhibit-category]').forEach(element => {
           const label = labels.get(element.dataset.exhibitCategory);
@@ -1330,25 +1330,25 @@ window.MapApp = (() => {
       panelRevealFrame = requestAnimationFrame(() => { panelRevealFrame = 0; if (!panelUserMoved && current) revealSpot(current, true, true, deepZoom || undefined); });
     }).observe(panel);
   }
-  // 手機底部卡片（點位卡、迷你列）升起時，左上卡的高度只到它的上緣：把上緣位置寫進 --sl-sheet-top，
+  // 手機底部卡片（點位卡、迷你列）升起時，左上卡的高度只到它的上緣：把上緣位置寫進 --sheet-top，
   // control-card.css 拿來限制左上卡的 max-height，內容超過就在卡片裡捲動，不會被底部卡片蓋住又捲不到。
   // 用版面尺寸推算（底部固定、高度已知），不讀進場動畫中的實際位置，拖曳時位移也不影響。
   function syncSheetTop() {
     const root = document.documentElement;
-    if (!window.matchMedia(MOBILE_MQ).matches) { root.style.removeProperty('--sl-sheet-top'); return; }
+    if (!window.matchMedia(MOBILE_MQ).matches) { root.style.removeProperty('--sheet-top'); return; }
     let top = Infinity;
     const panel = document.getElementById('panel');
     if (panel && panel.classList.contains('open')) top = Math.min(top, window.innerHeight - (parseFloat(getComputedStyle(panel).bottom) || 0) - panel.offsetHeight);
-    const mini = document.querySelector('.sl-mp-mini:not([hidden])');
+    const mini = document.querySelector('.sound-mini:not([hidden])');
     if (mini) top = Math.min(top, window.innerHeight - (parseFloat(getComputedStyle(mini).bottom) || 0) - mini.offsetHeight);
-    if (top === Infinity) root.style.removeProperty('--sl-sheet-top');
-    else root.style.setProperty('--sl-sheet-top', Math.round(top) + 'px');
+    if (top === Infinity) root.style.removeProperty('--sheet-top');
+    else root.style.setProperty('--sheet-top', Math.round(top) + 'px');
   }
   function watchSheetTop() {
     if (EMBED || BARE) return;
     const panel = document.getElementById('panel');
     if (panel && window.ResizeObserver) new ResizeObserver(syncSheetTop).observe(panel);
-    // 迷你列的出現與高度由聲音外掛改 body 的 class 與 --sl-mini-gap，跟著它們同步
+    // 迷你列的出現與高度由聲音外掛改 body 的 class 與 --sound-mini-gap，跟著它們同步
     if (window.MutationObserver) new MutationObserver(syncSheetTop).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
     window.addEventListener('resize', syncSheetTop);
     syncSheetTop();
@@ -1422,8 +1422,8 @@ window.MapApp = (() => {
       if (!card) return;
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       card.classList.add('entry-highlight');
-      const playBtn = card.querySelector('.sl-play-btn');
-      if (playBtn) playBtn.classList.add('sl-invite');
+      const playBtn = card.querySelector('.audio-play-btn');
+      if (playBtn) playBtn.classList.add('is-invited');
       setTimeout(() => card.classList.remove('entry-highlight'), o.highlightMs || 2400);
     });
     return true;
@@ -1862,7 +1862,7 @@ window.MapApp = (() => {
     gwrap.className = 'gallery';   // 大卡片模式時靠這個 class 排成多欄
     if (!entries.length && MOD('upload') && (APP.gated || APP.contributionAccess?.open)) gwrap.innerHTML = '<div class="sc-empty" style="margin-top:12px">' + esc(t('photos_empty')) + '</div>';
     entries.forEach(e => {
-      const d = document.createElement('div'); d.className = 'entry sl-kind-' + kindOf(e); d.dataset.entryId = e.id;
+      const d = document.createElement('div'); d.className = 'entry entry-kind-' + kindOf(e); d.dataset.entryId = e.id;
       const alt = esc(e.comment || (current.chair || current.theme || t('contrib_photo_alt')));
       const canEdit = canEditEntry(e);
       // 只有預覽區依型別換掉，底下的 meta／編輯／刪除／歷史四段所有型別完全共用
@@ -1874,12 +1874,12 @@ window.MapApp = (() => {
         (!EMBED && isMine(e) ? '<button class="btn small danger entry-icon-action del-btn" type="button" title="' + esc(t('delete')) + '" aria-label="' + esc(t('delete')) + '"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>' : '') + '</div>' + entryLicenseHtml(e) + '</div>' +
         '</div><div class="photo-editor" style="display:none"></div><div class="photo-history" style="display:none"></div>';
       addFeaturedStar(d, e);
-      const open = d.querySelector('.sl-open');   // 文字與音訊沒有這個元素：文字不開燈箱，音訊直接在卡片上聽
+      const open = d.querySelector('.entry-preview-open');   // 文字與音訊沒有這個元素：文字不開燈箱，音訊直接在卡片上聽
       if (open) {
         open.onclick = () => openLightbox(e);
         open.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openLightbox(e); } };
       }
-      if (d.querySelector('.sl-aplay')) wireAudioPlayer(d, e.item_num);
+      if (d.querySelector('.audio-player')) wireAudioPlayer(d, e.item_num);
       const del = d.querySelector('.del-btn'); if (del) del.onclick = () => deleteEntry(e.id);
       const edbtn = d.querySelector('.edit-btn'); if (edbtn) edbtn.onclick = () => togglePhotoEditor(e, d);
       const hbtn = d.querySelector('.hist-btn'); if (hbtn) hbtn.onclick = () => togglePhotoEditHistory(e, d);
@@ -1908,25 +1908,25 @@ window.MapApp = (() => {
     };
     return b;
   }
-  // 卡片牆的預覽區。`.sl-open` 是「點了會開燈箱」的標記，只有需要放大／播放的型別才給。
+  // 卡片牆的預覽區。`.entry-preview-open` 是「點了會開燈箱」的標記，只有需要放大／播放的型別才給。
   function entryPreviewHtml(e, alt) {
     const def = kindDef(e);
-    const dur = e.duration ? '<span class="sl-dur">' + esc(fmtDur(e.duration)) + '</span>' : '';
+    const dur = e.duration ? '<span class="audio-duration">' + esc(fmtDur(e.duration)) + '</span>' : '';
     if (def.box === 'image') {
-      return '<img class="sl-open" src="' + esc(entryThumbUrl(e) || '') + '" loading="lazy" decoding="async" alt="' + alt + '" role="button" aria-haspopup="dialog" tabindex="0">';
+      return '<img class="entry-preview-open" src="' + esc(entryThumbUrl(e) || '') + '" loading="lazy" decoding="async" alt="' + alt + '" role="button" aria-haspopup="dialog" tabindex="0">';
     }
     if (def.box === 'video') {
       // 只鋪封面圖不放 <video>：一個點位可能有十幾則投稿，全部掛播放器等於同時開十幾條連線
       const poster = entryThumbUrl(e);
-      return '<div class="sl-prev sl-prev-video sl-open" role="button" tabindex="0" aria-label="' + alt + '">' +
+      return '<div class="entry-preview entry-preview-video entry-preview-open" role="button" tabindex="0" aria-label="' + alt + '">' +
         (poster
           ? '<img src="' + esc(poster) + '" loading="lazy" decoding="async" alt="' + alt + '">'
-          : '<div class="sl-prev-blank"><i class="fa-solid ' + def.icon + '"></i></div>') +
-        '<span class="sl-play"><i class="fa-solid fa-play"></i></span>' + dur + '</div>';
+          : '<div class="entry-preview-blank"><i class="fa-solid ' + def.icon + '"></i></div>') +
+        '<span class="audio-play"><i class="fa-solid fa-play"></i></span>' + dur + '</div>';
     }
     if (def.box === 'audio') {
       // 音訊反過來：沒有東西好放大，直接在卡片上聽最省事
-      return '<div class="sl-prev sl-prev-audio">' + audioPlayerHtml(entryFullUrl(e), e.duration) + '</div>';
+      return '<div class="entry-preview entry-preview-audio">' + audioPlayerHtml(entryFullUrl(e), e.duration) + '</div>';
     }
     return '';   // 文字投稿沒有預覽區，內容就是底下 meta 裡的 .txt
   }
@@ -1934,27 +1934,27 @@ window.MapApp = (() => {
   // 卡片牆與說明區的主要聲音內容共用同一個元件；headless 的 <audio> 仍吃 preload=none，捲過不會下載。
   function audioPlayerHtml(src, dur, opts) {
     opts = opts || {};
-    return '<div class="sl-aplay' + (opts.big ? ' sl-aplay-lg' : '') + '">' +
+    return '<div class="audio-player' + (opts.big ? ' audio-player-lg' : '') + '">' +
       '<audio preload="none" src="' + esc(src || '') + '"></audio>' +
-      '<button class="sl-play-btn sl-aplay-btn" type="button" aria-label="' + esc(t('play_audio_btn')) + '"><i class="fa-solid fa-play"></i></button>' +
-      '<div class="sl-aplay-main">' +
-        '<div class="sl-aplay-bar"><div class="sl-aplay-fill"></div></div>' +
-        '<div class="sl-aplay-time"><span class="sl-aplay-cur">0:00</span><span class="sl-aplay-dur">' + esc(dur ? fmtDur(dur) : '') + '</span></div>' +
+      '<button class="audio-play-btn audio-player-btn" type="button" aria-label="' + esc(t('play_audio_btn')) + '"><i class="fa-solid fa-play"></i></button>' +
+      '<div class="audio-player-main">' +
+        '<div class="audio-player-bar"><div class="audio-player-fill"></div></div>' +
+        '<div class="audio-player-time"><span class="audio-player-cur">0:00</span><span class="audio-player-dur">' + esc(dur ? fmtDur(dur) : '') + '</span></div>' +
       '</div></div>';
   }
-  // 幫一顆 .sl-aplay 接上互動：播放鍵切換、進度條點擊／拖曳定位、目前時間更新；
+  // 幫一顆 .audio-player 接上互動：播放鍵切換、進度條點擊／拖曳定位、目前時間更新；
   // itemNum 有給值時順便接上 bindAudioPlayState()，讓地圖標記的播放脈衝對這顆播放器也生效。
   function wireAudioPlayer(root, itemNum) {
-    const wrap = root.querySelector('.sl-aplay'); if (!wrap) return;
+    const wrap = root.querySelector('.audio-player'); if (!wrap) return;
     const audio = wrap.querySelector('audio');
-    const btn = wrap.querySelector('.sl-aplay-btn');
+    const btn = wrap.querySelector('.audio-player-btn');
     const icon = btn.querySelector('i');
-    const bar = wrap.querySelector('.sl-aplay-bar');
-    const fill = wrap.querySelector('.sl-aplay-fill');
-    const curEl = wrap.querySelector('.sl-aplay-cur');
-    const durEl = wrap.querySelector('.sl-aplay-dur');
+    const bar = wrap.querySelector('.audio-player-bar');
+    const fill = wrap.querySelector('.audio-player-fill');
+    const curEl = wrap.querySelector('.audio-player-cur');
+    const durEl = wrap.querySelector('.audio-player-dur');
     btn.onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
-    audio.addEventListener('play', () => { icon.className = 'fa-solid fa-pause'; btn.classList.remove('sl-invite'); });
+    audio.addEventListener('play', () => { icon.className = 'fa-solid fa-pause'; btn.classList.remove('is-invited'); });
     audio.addEventListener('pause', () => { icon.className = 'fa-solid fa-play'; });
     audio.addEventListener('ended', () => { icon.className = 'fa-solid fa-play'; });
     audio.addEventListener('timeupdate', () => {
@@ -2347,7 +2347,7 @@ window.MapApp = (() => {
       });
       // 投稿裡可能含 kind:'newspot'（訪客建立的點位），分類與圖例得重算一次才看得到那些點
       refreshMapAndFilters(); emitHook('stateChange');
-      if (current && document.querySelector('#categoryDirectory.sl-exhibit-html')) refreshCurrentSpot(current.num);
+      if (current && document.querySelector('#categoryDirectory.ctl-exhibit-html')) refreshCurrentSpot(current.num);
       // 注意：這裡不因為 filterPerson 記得先前篩選就把地圖對焦過去——那樣專案層級的進站縮放
       // 會被投稿者自己散落各地的投稿位置拉開，核心點位範圍反而被壓縮成一小塊。進站永遠維持
       // boot() 那份只看 SPOTS 的縮放；使用者自己從下拉選單「重新選取」投稿者時（見下方
@@ -2477,7 +2477,7 @@ window.MapApp = (() => {
       : savedCollapsed !== null ? savedCollapsed === '1'
       : window.matchMedia(MOBILE_MQ).matches;
     if (startCollapsed) { controls.classList.add('collapsed'); document.getElementById('collapseBtn').innerHTML = chevron(true); }
-    const htmlDirectory = document.querySelector('#categoryDirectory.sl-exhibit-html');
+    const htmlDirectory = document.querySelector('#categoryDirectory.ctl-exhibit-html');
     if (htmlDirectory) {
       htmlDirectory.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -2489,7 +2489,7 @@ window.MapApp = (() => {
     const directoryExpand = document.getElementById('directoryExpandBtn');
     const setDirectoryExpanded = expanded => {
       if (!directoryExpand) return;
-      controls.classList.toggle('sl-directory-expanded', expanded);
+      controls.classList.toggle('ctl-directory-expanded', expanded);
       directoryExpand.setAttribute('aria-pressed', String(expanded));
       directoryExpand.firstElementChild.classList.toggle('fa-expand', !expanded);
       directoryExpand.firstElementChild.classList.toggle('fa-compress', expanded);
@@ -2499,7 +2499,7 @@ window.MapApp = (() => {
         setDirectoryExpanded(true);
       }
       directoryExpand.onclick = () => {
-        controls.classList.add('sl-directory-resizable');
+        controls.classList.add('ctl-directory-resizable');
         setDirectoryExpanded(directoryExpand.getAttribute('aria-pressed') !== 'true');
       };
     }
@@ -2607,7 +2607,7 @@ window.MapApp = (() => {
           if (!Number.isFinite(lat) || !Number.isFinite(lon)) { alert(t('locate_failed')); return; }
           engine.setMarkerLayer('location', [{
             id: 'me', lat, lon, size: [20, 20], anchor: [10, 10],
-            html: '<div class="sl-user-location" role="img" aria-label="' + esc(t('locate_here')) + '"></div>',
+            html: '<div class="marker-user-location" role="img" aria-label="' + esc(t('locate_here')) + '"></div>',
           }]);
           engine.setView([lat, lon], Math.max(16, engine.getZoom()));
         } finally { finish(); }
@@ -2745,8 +2745,8 @@ window.MapApp = (() => {
     emitHook('blockFocus', id);
     const el = [...document.querySelectorAll('#entries .sc-block')].find(x => x.dataset.blockId === id);
     if (!el) return;
-    const play = el.querySelector('.sl-play-btn');
-    if (play) play.classList.add('sl-invite');
+    const play = el.querySelector('.audio-play-btn');
+    if (play) play.classList.add('is-invited');
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   function hideSkeleton() {

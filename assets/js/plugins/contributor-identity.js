@@ -30,7 +30,7 @@
       idEl.tabIndex = 0;
 
       let host = idEl;
-      // 只有真正的管理者才看得到「檢視模式」切換鈕：包一層 .sl-idmenu 容器，把身分晶片跟
+      // 只有真正的管理者才看得到「檢視模式」切換鈕：包一層 .identity-menu 容器，把身分晶片跟
       // 新的下拉鈕放在一起，晶片本身的點擊/長按邏輯不受影響。
       if (this.mapApp.canTogglePreview()) host = this.buildPreviewMenu(idEl);
 
@@ -62,15 +62,15 @@
     // position:relative 容器＋absolute 選單＋.open class，點外部關閉
     buildPreviewMenu(idEl) {
       const wrap = document.createElement('span');
-      wrap.className = 'sl-idmenu';
+      wrap.className = 'identity-menu';
       wrap.id = 'idMenu';
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'sl-idmenu-btn'; btn.id = 'idMenuBtn';
+      btn.type = 'button'; btn.className = 'identity-menu-btn'; btn.id = 'idMenuBtn';
       btn.title = t('preview_mode_switch');
       btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
       btn.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
       const list = document.createElement('ul');
-      list.className = 'sl-idmenu-list'; list.id = 'idMenuList';
+      list.className = 'identity-menu-list'; list.id = 'idMenuList';
       list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', t('preview_mode_switch'));
       list.innerHTML =
         '<li role="option" data-preview="0">' + esc(t('preview_mode_off')) + '</li>' +

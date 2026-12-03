@@ -285,7 +285,7 @@ if ($pack) {
 </head>
 <body class="<?= $esc($bodyCls) ?>">
 <main id="mapPage">
-<h1 class="sl-sr-only"><?= $esc($projectLabel) ?></h1>
+<h1 class="sr-only"><?= $esc($projectLabel) ?></h1>
 
 <?php if (!$bare): ?>
 <div id="skeleton" aria-hidden="true">
@@ -313,7 +313,7 @@ if ($pack) {
   </div>
   <div class="ctl-body" id="ctlBody">
     <?php if (!$bare && $mod('categoryDirectory')): ?>
-    <div class="legend<?= $exhibitHtml !== '' ? ' sl-exhibit-html' : '' ?>" id="categoryDirectory"><?php echo $exhibitHtml; ?></div>
+    <div class="legend<?= $exhibitHtml !== '' ? ' ctl-exhibit-html' : '' ?>" id="categoryDirectory"><?php echo $exhibitHtml; ?></div>
     <?php elseif ($mod('categoryLegend')): ?>
     <div class="legend" id="legend"></div>
     <?php endif; ?>
@@ -325,15 +325,15 @@ if ($pack) {
     <?php endif; ?>
     <div class="ctl-row" id="personFilterRow">
       <select id="personFilter" title="<?= $t('filter_person') ?>"><option value=""><?= $t('all_contributors') ?></option></select>
-      <div class="sl-filter-menu" id="spotFilterMenu" hidden>
-        <button type="button" class="sl-filter-trigger" id="spotFilterTrigger" aria-expanded="false" aria-controls="spotFilterOptions">
-          <span id="spotFilterLabel"></span><span class="sl-spot-count" id="spotFilterCount" hidden></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      <div class="ctl-filter-menu" id="spotFilterMenu" hidden>
+        <button type="button" class="ctl-filter-trigger" id="spotFilterTrigger" aria-expanded="false" aria-controls="spotFilterOptions">
+          <span id="spotFilterLabel"></span><span class="ctl-spot-count" id="spotFilterCount" hidden></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
-        <div class="sl-filter-options" id="spotFilterOptions" hidden></div>
+        <div class="ctl-filter-options" id="spotFilterOptions" hidden></div>
       </div>
     </div>
     <?php if ($mod('spotList')): ?>
-    <div class="sl-spot-list" id="spotList"></div>
+    <div class="ctl-spot-list" id="spotList"></div>
     <?php endif; ?>
     <div class="ctl-foot" id="foot"></div>
   </div>

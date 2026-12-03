@@ -4,7 +4,7 @@
    不碰 viewer-core.js 一行程式碼——全靠 registerEntriesHint()（每次 renderEntries() 都會呼叫，
    可以動任何 DOM，不限於 #entries）跟 panelReset 這個既有 hook 來擴充既有的 #panel，
    .p-close/.p-expand 的 onclick 完全沿用核心預設，這裡不重新綁定。
-   手機版在既有的單一底部抽屜狀態之外，多插「中卡」「迷你列」兩個狀態，靠 .sl-mp-handle 拖曳
+   手機版在既有的單一底部抽屜狀態之外，多插「中卡」「迷你列」兩個狀態，靠 .sound-handle 拖曳
    切換（中卡/全卡/退回迷你列），不用另外的圖示按鈕；電腦版完全不動既有的 .wide 展開機制，
    只在 .p-head 多畫一張封面圖。播放器本身也不重做：所有新按鈕／進度條都直接
    操作核心 audioPlayerHtml() 產生的同一顆 <audio>，不另外建立第二顆播放器（見 onAudioChanged()）。 */
@@ -37,7 +37,7 @@
     mount() {
       const panel = document.getElementById('panel');
       if (!panel) return;
-      panel.classList.add('sl-audio');
+      panel.classList.add('has-sound-player');
       this.buildHandle(panel);
       this.buildHeadCover(panel);
       this.buildMedium(panel);
@@ -57,8 +57,8 @@
        達標就執行 action（切尺寸或關閉），沒達標就彈回。換狀態時卡片高度會瞬間改變，
        用 FLIP 把視覺位置先固定在手指放開的地方，再交給 CSS transition 滑到新位置，不會跳一下。 */
     dragFollow(panel, dy) {
-      if (!panel.classList.contains('sl-dragging')) this.dragSamples = [];
-      panel.classList.add('sl-dragging');
+      if (!panel.classList.contains('is-sound-dragging')) this.dragSamples = [];
+      panel.classList.add('is-sound-dragging');
       const y = dy > 0 ? dy : Math.max(-48, dy * 0.35);
       panel.style.transform = 'translateY(' + y + 'px)';
       // 記下最近 100 毫秒的位置，放開時用「手指最後的速度」決定滑到定位要多久：甩得快就快滑到，慢慢放就慢一點
@@ -75,7 +75,7 @@
     }
 
     dragRelease(panel, action, closing) {
-      if (!panel.classList.contains('sl-dragging')) { if (action) action(); return; }
+      if (!panel.classList.contains('is-sound-dragging')) { if (action) action(); return; }
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const before = panel.getBoundingClientRect().top;
       const current = panel.style.transform;
@@ -94,16 +94,16 @@
       let duration = Math.round(Math.min(300, Math.max(140, distance / Math.max(0.5, velocity))));
       if (!action) duration = Math.min(duration, 240);
       if (!calm) panel.style.transitionDuration = duration + 'ms';
-      panel.classList.remove('sl-dragging');
+      panel.classList.remove('is-sound-dragging');
       panel.style.transform = '';
-      if (!calm) setTimeout(() => { if (!panel.classList.contains('sl-dragging')) panel.style.removeProperty('transition-duration'); }, duration + 80);
+      if (!calm) setTimeout(() => { if (!panel.classList.contains('is-sound-dragging')) panel.style.removeProperty('transition-duration'); }, duration + 80);
     }
 
     /* ---------- 建立一次性的新 DOM ---------- */
 
     buildHandle(panel) {
       const handle = document.createElement('div');
-      handle.className = 'sl-mp-handle';
+      handle.className = 'sound-handle';
       handle.setAttribute('role', 'button');
       handle.tabIndex = 0;
       handle.setAttribute('aria-label', t('expand_panel'));
@@ -129,7 +129,7 @@
         startY = null;
         if (!moved) return;
         const up = dy < -30 || dy / dt < -0.5, down = dy > 30 || dy / dt > 0.5;
-        const isFull = panel.classList.contains('sl-full');
+        const isFull = panel.classList.contains('is-sound-full');
         if (up && !isFull) this.dragRelease(panel, () => this.setSize('full'));
         else if (down && isFull) this.dragRelease(panel, () => this.setSize('medium'));
         else if (down && !isFull) this.dragRelease(panel, () => this.mapApp.closePanel(), true);
@@ -144,7 +144,7 @@
         else if (ev.key === 'ArrowUp') { ev.preventDefault(); this.setSize('full'); }
         else if (ev.key === 'ArrowDown') {
           ev.preventDefault();
-          if (panel.classList.contains('sl-full')) this.setSize('medium');
+          if (panel.classList.contains('is-sound-full')) this.setSize('medium');
           else this.mapApp.closePanel();
         }
       });
@@ -152,7 +152,7 @@
 
     buildHeadCover(panel) {
       const cover = document.createElement('div');
-      cover.className = 'sl-mp-cover sl-mp-head-cover';
+      cover.className = 'sound-cover sound-head-cover';
       const head = panel.querySelector('.p-head');
       head.insertBefore(cover, head.firstChild);
       this.headCover = cover;
@@ -161,37 +161,37 @@
 
     buildMedium(panel) {
       const el = document.createElement('div');
-      el.className = 'sl-mp-medium';
+      el.className = 'sound-medium';
       el.innerHTML =
-        '<div class="sl-mp-medium-top">' +
-          '<div class="sl-mp-cover sl-mp-medium-cover"></div>' +
-          '<div class="sl-mp-medium-text">' +
-            '<div class="sl-mp-cat"></div>' +
-            '<div class="sl-mp-title"></div>' +
-            '<div class="sl-mp-sub"></div>' +
+        '<div class="sound-medium-top">' +
+          '<div class="sound-cover sound-medium-cover"></div>' +
+          '<div class="sound-medium-text">' +
+            '<div class="sound-cat"></div>' +
+            '<div class="sound-title"></div>' +
+            '<div class="sound-sub"></div>' +
           '</div>' +
         '</div>' +
-        '<div class="sl-mp-medium-controls">' +
-          '<button class="sl-mp-side-btn sl-mp-medium-loop" type="button"><i class="fa-solid fa-repeat" aria-hidden="true"></i></button>' +
-          '<button class="sl-play-btn sl-mp-medium-play" type="button" aria-label="' + esc(t('play_audio_btn')) + '"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
-          '<button class="sl-mp-side-btn sl-mp-medium-mute" type="button"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>' +
+        '<div class="sound-medium-controls">' +
+          '<button class="sound-side-btn sound-medium-loop" type="button"><i class="fa-solid fa-repeat" aria-hidden="true"></i></button>' +
+          '<button class="audio-play-btn sound-medium-play" type="button" aria-label="' + esc(t('play_audio_btn')) + '"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
+          '<button class="sound-side-btn sound-medium-mute" type="button"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>' +
         '</div>' +
-        '<div class="sl-mp-medium-bar"><div class="sl-mp-medium-fill"></div></div>' +
-        '<div class="sl-mp-medium-time"><span class="sl-mp-medium-cur">0:00</span><span class="sl-mp-medium-dur"></span></div>';
+        '<div class="sound-medium-bar"><div class="sound-medium-fill"></div></div>' +
+        '<div class="sound-medium-time"><span class="sound-medium-cur">0:00</span><span class="sound-medium-dur"></span></div>';
       const body = panel.querySelector('.p-body');
       panel.insertBefore(el, body);
       this.medium = el;
-      this.mediumCat = el.querySelector('.sl-mp-cat');
-      this.mediumTitle = el.querySelector('.sl-mp-title');
-      this.mediumSub = el.querySelector('.sl-mp-sub');
-      this.mediumCover = el.querySelector('.sl-mp-medium-cover');
-      this.mediumBtn = el.querySelector('.sl-mp-medium-play');
-      this.mediumLoopBtn = el.querySelector('.sl-mp-medium-loop');
-      this.mediumMuteBtn = el.querySelector('.sl-mp-medium-mute');
-      this.mediumBar = el.querySelector('.sl-mp-medium-bar');
-      this.mediumFill = el.querySelector('.sl-mp-medium-fill');
-      this.mediumCur = el.querySelector('.sl-mp-medium-cur');
-      this.mediumDur = el.querySelector('.sl-mp-medium-dur');
+      this.mediumCat = el.querySelector('.sound-cat');
+      this.mediumTitle = el.querySelector('.sound-title');
+      this.mediumSub = el.querySelector('.sound-sub');
+      this.mediumCover = el.querySelector('.sound-medium-cover');
+      this.mediumBtn = el.querySelector('.sound-medium-play');
+      this.mediumLoopBtn = el.querySelector('.sound-medium-loop');
+      this.mediumMuteBtn = el.querySelector('.sound-medium-mute');
+      this.mediumBar = el.querySelector('.sound-medium-bar');
+      this.mediumFill = el.querySelector('.sound-medium-fill');
+      this.mediumCur = el.querySelector('.sound-medium-cur');
+      this.mediumDur = el.querySelector('.sound-medium-dur');
       this.mediumBtn.onclick = () => this.togglePlay();
       this.mediumLoopBtn.onclick = () => this.toggleLoop();
       this.mediumMuteBtn.onclick = () => this.toggleMute();
@@ -199,10 +199,10 @@
       this.attachSeek(this.mediumBar);
     }
 
-    /* 整張中卡都能滑／點展開收合，不侷限 .sl-mp-handle 窄把手（播放鍵／進度條自行處理
+    /* 整張中卡都能滑／點展開收合，不侷限 .sound-handle 窄把手（播放鍵／進度條自行處理
        手勢，此處排除）。上滑或點擊展開大卡；下滑收成迷你列，效果同把手下滑。 */
     attachMediumGesture(el) {
-      const IGNORE = '.sl-mp-medium-play, .sl-mp-medium-bar';
+      const IGNORE = '.sound-medium-play, .sound-medium-bar';
       let startY = null, startT = 0, moved = false;
       el.addEventListener('pointerdown', ev => {
         if (ev.target.closest(IGNORE)) return;
@@ -236,7 +236,7 @@
       const panel = document.getElementById('panel');
       let startY = null, startT = 0;
       el.addEventListener('pointerdown', ev => {
-        if (!this.isMobile() || !panel.classList.contains('sl-has-audio')) return;
+        if (!this.isMobile() || !panel.classList.contains('has-sound')) return;
         if (ev.target.closest(IGNORE)) return;
         startY = ev.clientY; startT = performance.now();
         try { el.setPointerCapture(ev.pointerId); } catch (err) {}
@@ -260,7 +260,7 @@
     /* 迷你列點擊會重開，這裡加上滑手勢（門檻同 attachMediumGesture）。手勢達標時標記
        swiped，讓隨後補發的 click 略過，避免重複觸發 reopen()。 */
     attachMiniGesture(el) {
-      const IGNORE = '.sl-mp-mini-play, .sl-mp-mini-bar';
+      const IGNORE = '.sound-mini-play, .sound-mini-bar';
       let startY = null, startT = 0, swiped = false;
       el.addEventListener('pointerdown', ev => {
         swiped = false;
@@ -285,38 +285,38 @@
 
     buildMini() {
       const el = document.createElement('div');
-      el.className = 'sl-mp-mini';
+      el.className = 'sound-mini';
       el.hidden = true;
       el.setAttribute('role', 'button');
       el.tabIndex = 0;
       el.setAttribute('aria-label', t('reopen_player_aria'));
       el.innerHTML =
-        '<div class="sl-mp-cover sl-mp-mini-cover"></div>' +
-        '<div class="sl-mp-mini-info">' +
-          '<div class="sl-mp-cat"></div>' +
-          '<div class="sl-mp-title"></div>' +
-          '<div class="sl-mp-sub"></div>' +
+        '<div class="sound-cover sound-mini-cover"></div>' +
+        '<div class="sound-mini-info">' +
+          '<div class="sound-cat"></div>' +
+          '<div class="sound-title"></div>' +
+          '<div class="sound-sub"></div>' +
         '</div>' +
-        '<button class="sl-play-btn sl-mp-mini-play" type="button" aria-label="' + esc(t('play_audio_btn')) + '"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
-        '<div class="sl-mp-mini-bar"><div class="sl-mp-mini-fill"></div></div>';
+        '<button class="audio-play-btn sound-mini-play" type="button" aria-label="' + esc(t('play_audio_btn')) + '"><i class="fa-solid fa-play" aria-hidden="true"></i></button>' +
+        '<div class="sound-mini-bar"><div class="sound-mini-fill"></div></div>';
       document.body.appendChild(el);
       this.mini = el;
       if (window.ResizeObserver) {
         new ResizeObserver(() => { if (!el.hidden) this.updateMiniGap(); }).observe(el);
       }
-      this.miniCover = el.querySelector('.sl-mp-mini-cover');
-      this.miniCatEl = el.querySelector('.sl-mp-cat');
-      this.miniTitleEl = el.querySelector('.sl-mp-title');
-      this.miniSubEl = el.querySelector('.sl-mp-sub');
-      this.miniBtn = el.querySelector('.sl-mp-mini-play');
-      this.miniBar = el.querySelector('.sl-mp-mini-bar');
-      this.miniFill = el.querySelector('.sl-mp-mini-fill');
+      this.miniCover = el.querySelector('.sound-mini-cover');
+      this.miniCatEl = el.querySelector('.sound-cat');
+      this.miniTitleEl = el.querySelector('.sound-title');
+      this.miniSubEl = el.querySelector('.sound-sub');
+      this.miniBtn = el.querySelector('.sound-mini-play');
+      this.miniBar = el.querySelector('.sound-mini-bar');
+      this.miniFill = el.querySelector('.sound-mini-fill');
       this.miniBtn.onclick = (ev) => { ev.stopPropagation(); this.togglePlay(); };
       this.initSeekAria(this.miniBar);
       this.attachSeek(this.miniBar);
       this.attachMiniGesture(el);
       el.addEventListener('keydown', ev => {
-        if (ev.target.closest('.sl-mp-mini-play, .sl-mp-mini-bar')) return;
+        if (ev.target.closest('.sound-mini-play, .sound-mini-bar')) return;
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.reopen(); }
       });
     }
@@ -326,21 +326,21 @@
     onRender(spot) {
       const panel = document.getElementById('panel');
       // 說明區可以有多個音訊區塊：每個大播放器都套用插件版面，中卡／迷你列跟著最近一次播放的那一顆
-      const wraps = Array.from(document.querySelectorAll('#entries .story .sc-list .sl-aplay'))
+      const wraps = Array.from(document.querySelectorAll('#entries .story .sc-list .audio-player'))
         .filter(w => { const a = w.querySelector('audio'); return a && a.getAttribute('src'); });
       this.audios = wraps.map(w => w.querySelector('audio'));
       this.hasAudio = this.audios.length > 0;
       this.audioEl = this.audios[0] || null;
       // <audio> 吃 preload="none"（見 viewer-core.js audioPlayerHtml() 註解，避免捲過卡片牆就整批下載），
-      // duration 要等按下播放才會有值；.sl-aplay-dur 是同一顆音訊在說明區的播放器，用投稿時存的
+      // duration 要等按下播放才會有值；.audio-player-dur 是同一顆音訊在說明區的播放器，用投稿時存的
       // 秒數欄位直接填字，不用等瀏覽器讀檔，借來當作播放前的預顯示值，播放後才換成 audio.duration 現測值。
-      this.knownDurs = new Map(wraps.map(w => [w.querySelector('audio'), (w.querySelector('.sl-aplay-dur') || {}).textContent || '']));
-      this.bigCtls = wraps.filter(w => w.classList.contains('sl-aplay-lg')).map(w => this.enhanceBigPlayer(w)).filter(Boolean);
+      this.knownDurs = new Map(wraps.map(w => [w.querySelector('audio'), (w.querySelector('.audio-player-dur') || {}).textContent || '']));
+      this.bigCtls = wraps.filter(w => w.classList.contains('audio-player-lg')).map(w => this.enhanceBigPlayer(w)).filter(Boolean);
 
       const isNewSpot = spot.num !== this.lastNum;
       this.lastNum = spot.num;
-      if (isNewSpot) panel.classList.remove('sl-full');
-      panel.classList.toggle('sl-has-audio', this.hasAudio);
+      if (isNewSpot) panel.classList.remove('is-sound-full');
+      panel.classList.toggle('has-sound', this.hasAudio);
 
       const catEl = document.getElementById('pCat');
       const catText = catEl ? catEl.textContent : '';
@@ -355,7 +355,7 @@
       this.mediumSub.textContent = subText;
 
       const url = this.coverUrlFor(spot, this.audioEl);
-      panel.classList.toggle('sl-has-cover', !!url);
+      panel.classList.toggle('has-sound-cover', !!url);
       this.paintCover(this.headCover, url);
       this.paintCover(this.mediumCover, url);
 
@@ -372,31 +372,31 @@
       this.hideMini();
     }
 
-    // 說明區的大播放器（.sl-aplay-lg）是電腦版跟手機全卡共用的同一顆，核心 audioPlayerHtml()
+    // 說明區的大播放器（.audio-player-lg）是電腦版跟手機全卡共用的同一顆，核心 audioPlayerHtml()
     // 沒有循環／靜音鍵，時間跟播放鍵各自佔一列太鬆。這裡把時間搬進按鈕列兩端（時間仍左右
-    // 分居），按鈕居中一組，進度條獨立一列在下面；.sl-aplay-time 淨空後隱藏。只搬動既有節點＋
+    // 分居），按鈕居中一組，進度條獨立一列在下面；.audio-player-time 淨空後隱藏。只搬動既有節點＋
     // 插入新按鈕，核心 wireAudioPlayer() 靠 class 選取＋事件監聽都不受影響。
     enhanceBigPlayer(wrap) {
       const audio = wrap.querySelector('audio');
-      const playBtn = wrap.querySelector('.sl-aplay-btn');
+      const playBtn = wrap.querySelector('.audio-player-btn');
       if (!audio || !playBtn) return null;
       const controls = document.createElement('div');
-      controls.className = 'sl-mp-big-controls';
+      controls.className = 'sound-big-controls';
       wrap.insertBefore(controls, playBtn);
 
       const btns = document.createElement('div');
-      btns.className = 'sl-mp-big-btns';
-      btns.insertAdjacentHTML('beforeend', '<button class="sl-mp-side-btn sl-mp-big-loop" type="button"><i class="fa-solid fa-repeat" aria-hidden="true"></i></button>');
+      btns.className = 'sound-big-btns';
+      btns.insertAdjacentHTML('beforeend', '<button class="sound-side-btn sound-big-loop" type="button"><i class="fa-solid fa-repeat" aria-hidden="true"></i></button>');
       btns.appendChild(playBtn);
-      btns.insertAdjacentHTML('beforeend', '<button class="sl-mp-side-btn sl-mp-big-mute" type="button"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>');
+      btns.insertAdjacentHTML('beforeend', '<button class="sound-side-btn sound-big-mute" type="button"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>');
 
-      const curEl = wrap.querySelector('.sl-aplay-cur');
-      const durEl = wrap.querySelector('.sl-aplay-dur');
+      const curEl = wrap.querySelector('.audio-player-cur');
+      const durEl = wrap.querySelector('.audio-player-dur');
       if (curEl) controls.appendChild(curEl);
       controls.appendChild(btns);
       if (durEl) controls.appendChild(durEl);
 
-      const ctl = { audio, loopBtn: btns.querySelector('.sl-mp-big-loop'), muteBtn: btns.querySelector('.sl-mp-big-mute') };
+      const ctl = { audio, loopBtn: btns.querySelector('.sound-big-loop'), muteBtn: btns.querySelector('.sound-big-mute') };
       ctl.loopBtn.onclick = () => this.toggleLoop(audio);
       ctl.muteBtn.onclick = () => this.toggleMute(audio);
       return ctl;
@@ -418,7 +418,7 @@
     // 換成別段錄音播放時，標題列與迷你列的封面跟著換
     syncCover(audio) {
       const url = this.coverUrlFor(this.miniSpot, audio);
-      document.getElementById('panel').classList.toggle('sl-has-cover', !!url);
+      document.getElementById('panel').classList.toggle('has-sound-cover', !!url);
       this.paintCover(this.headCover, url);
       this.paintCover(this.mediumCover, url);
       this.miniCoverUrl = url;
@@ -436,19 +436,19 @@
     setSize(state) {
       const panel = document.getElementById('panel');
       const full = state === 'full';
-      panel.classList.toggle('sl-full', full);
+      panel.classList.toggle('is-sound-full', full);
       this.syncExpandIcon(full);
     }
 
     toggleSize() {
       const panel = document.getElementById('panel');
-      this.setSize(panel.classList.contains('sl-full') ? 'medium' : 'full');
+      this.setSize(panel.classList.contains('is-sound-full') ? 'medium' : 'full');
     }
 
     // 目前算不算「展開」：手機看全卡，電腦看 .wide（兩套狀態各管各的，換視窗寬度時要照目前的那套重畫圖示）
     isExpanded() {
       const panel = document.getElementById('panel');
-      return panel.classList.contains(this.isMobile() ? 'sl-full' : 'wide');
+      return panel.classList.contains(this.isMobile() ? 'is-sound-full' : 'wide');
     }
 
     syncExpandIcon(expanded) {
@@ -471,21 +471,21 @@
       this.miniSubEl.textContent = this.miniSubText;
       this.paintCover(this.miniCover, this.miniCoverUrl);
       this.mini.hidden = false;
-      document.body.classList.add('sl-mini-open');
+      document.body.classList.add('is-sound-mini-open');
       this.updateMiniGap();
     }
 
     hideMini() {
       this.mini.hidden = true;
-      document.body.classList.remove('sl-mini-open');
-      document.body.style.removeProperty('--sl-mini-gap');
+      document.body.classList.remove('is-sound-mini-open');
+      document.body.style.removeProperty('--sound-mini-gap');
     }
 
     // 左下地圖操作區／版權列往上推的距離：迷你列自身高度＋它的 bottom:10px 留白＋
-    // 再留 10px 間距，跟現有的 10px 視覺節奏一致（見 sound-player.css 的 .sl-mini-open 規則）
+    // 再留 10px 間距，跟現有的 10px 視覺節奏一致（見 sound-player.css 的 .is-sound-mini-open 規則）
     updateMiniGap() {
       const h = this.mini.getBoundingClientRect().height;
-      document.body.style.setProperty('--sl-mini-gap', h ? (h + 20) + 'px' : '0px');
+      document.body.style.setProperty('--sound-mini-gap', h ? (h + 20) + 'px' : '0px');
     }
 
     reopen() {

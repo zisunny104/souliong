@@ -381,9 +381,9 @@
 .entry.entry-highlight {
   border-color: #14b8a6;
   box-shadow: 0 0 0 3px rgba(20, 184, 166, .35);
-  animation: sl-entry-pulse 2.2s ease-out infinite
+  animation: entry-pulse 2.2s ease-out infinite
 }
-@keyframes sl-entry-pulse {
+@keyframes entry-pulse {
   0%   { box-shadow: 0 0 0 3px rgba(20, 184, 166, .55) }
   70%  { box-shadow: 0 0 0 12px rgba(20, 184, 166, 0) }
   100% { box-shadow: 0 0 0 12px rgba(20, 184, 166, 0) }
@@ -419,25 +419,25 @@
 }
 
 /* ---------- 投稿卡片的預覽區（照片以外的型別） ----------
-   類名一律加 sl- 前綴：這幾個字（play、dur、prev）太通用，不掛前綴很容易跟主題包
+   類名一律掛 entry-preview-／audio- 前綴：這幾個字（play、dur、prev）太通用，不掛前綴很容易跟主題包
    或第三方樣式撞名。只有預覽區依型別換長相，底下的 .meta／.entry-actions 全型別共用。 */
-.sl-prev {
+.entry-preview {
   position: relative;
   display: block;
   background: var(--hover)
 }
 
-.sl-prev-video {
+.entry-preview-video {
   cursor: pointer
 }
 
 /* .entry img 的 zoom-in 是給照片放大用的；影片點下去是播放，游標要換掉 */
-.sl-prev-video img {
+.entry-preview-video img {
   cursor: pointer
 }
 
 /* 主機沒有 GD、抽不出封面時的替代版面（保持一樣的方塊比例，不讓卡片高度忽高忽低） */
-.sl-prev-blank {
+.entry-preview-blank {
   aspect-ratio: 4/3;
   display: flex;
   align-items: center;
@@ -446,7 +446,7 @@
   color: var(--muted)
 }
 
-.sl-play {
+.audio-play {
   position: absolute;
   inset: 0;
   display: flex;
@@ -455,7 +455,7 @@
   pointer-events: none
 }
 
-.sl-play i {
+.audio-play i {
   width: 46px;
   height: 46px;
   border-radius: 50%;
@@ -470,7 +470,7 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, .35)
 }
 
-.sl-dur {
+.audio-duration {
   position: absolute;
   right: 8px;
   bottom: 8px;
@@ -483,8 +483,8 @@
   pointer-events: none
 }
 
-/* 音訊直接在卡片上聽：沒有東西好放大，開燈箱反而多一步。播放器本身見下面的 .sl-aplay */
-.sl-prev-audio {
+/* 音訊直接在卡片上聽：沒有東西好放大，開燈箱反而多一步。播放器本身見下面的 .audio-player */
+.entry-preview-audio {
   display: flex;
   align-items: center;
   padding: 12px;
@@ -492,23 +492,23 @@
 }
 
 /* 通用播放鍵：圓形、半透明底＋輕微毛玻璃，不是整片實色。任何地方要放播放/暫停鍵都掛這顆，
-   不要各自重寫一份——大小只透過 --sl-play-size / --sl-play-icon 兩個變數覆寫（見下面
-   .sl-aplay-btn／sound-player.css 的 .sl-mp-medium-play／.sl-mp-mini-play 怎麼疊）。
+   不要各自重寫一份——大小只透過 --audio-play-size / --audio-play-icon 兩個變數覆寫（見下面
+   .audio-player-btn／sound-player.css 的 .sound-medium-play／.sound-mini-play 怎麼疊）。
    三角形圖示的視覺重心偏左，用 icon 本身的 margin-left（em 為單位，隨字型大小縮放）補回來，
    而且只挑 .fa-play 補：切成暫停鍵是 .fa-pause，形狀本身對稱不用補，圖示一切換就自動歸位，
    不會像固定在按鈕上的 padding 那樣，暫停時反而被推歪。 */
-.sl-play-btn {
-  --sl-play-size: 36px;
-  --sl-play-icon: 0.85rem;
+.audio-play-btn {
+  --audio-play-size: 36px;
+  --audio-play-icon: 0.85rem;
   flex: none;
-  width: var(--sl-play-size);
-  height: var(--sl-play-size);
+  width: var(--audio-play-size);
+  height: var(--audio-play-size);
   border-radius: 50%;
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--sl-play-icon);
+  font-size: var(--audio-play-icon);
   background: color-mix(in srgb, var(--accent) 55%, transparent);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -517,66 +517,66 @@
   transition: background var(--t)
 }
 @media (hover: hover) {
-.sl-play-btn:hover {
+.audio-play-btn:hover {
   background: color-mix(in srgb, var(--accent) 75%, transparent)
 }
 }
-.sl-play-btn:active {
+.audio-play-btn:active {
   background: color-mix(in srgb, var(--accent) 55%, transparent)
 }
 
-.sl-play-btn i {
+.audio-play-btn i {
   pointer-events: none
 }
 
-.sl-play-btn i.fa-play {
+.audio-play-btn i.fa-play {
   margin-left: 0.12em
 }
 
-/* 「邀請點擊」脈衝：預設不出現，只有從分享連結指向某則聲音時由 entry-link.js 加上 sl-invite，
+/* 「邀請點擊」脈衝：預設不出現，只有從分享連結指向某則聲音時由 entry-link.js 加上 is-invited，
    開始播放後由 viewer-core.js wireAudioPlayer() 拿掉。跟地圖標記播放中的
    脈衝（map-markers.css .dot-pin.is-playing）用同一招：box-shadow 擴散半徑，不疊實色圖層，
    不會蓋住按鈕中央的圖示。 */
-.sl-play-btn.sl-invite {
-  animation: sl-invite-pulse 2s ease-out infinite
+.audio-play-btn.is-invited {
+  animation: audio-play-invite-pulse 2s ease-out infinite
 }
 
-@keyframes sl-invite-pulse {
+@keyframes audio-play-invite-pulse {
   0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent) }
   70%  { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent) }
   100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent) }
 }
 
 /* 自訂音訊播放器：大顆播放鍵＋進度條，取代瀏覽器原生 <audio controls>（不顯示音量／速度／
-   下載等雜項設定）。卡片牆（.sl-prev-audio 裡）與故事區的主要聲音內容共用同一份樣式；
-   .sl-aplay-lg 是故事區用的放大版，播放鍵要比卡片牆上的更顯眼。 */
-.sl-aplay {
+   下載等雜項設定）。卡片牆（.entry-preview-audio 裡）與故事區的主要聲音內容共用同一份樣式；
+   .audio-player-lg 是故事區用的放大版，播放鍵要比卡片牆上的更顯眼。 */
+.audio-player {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%
 }
 
-.sl-aplay audio {
+.audio-player audio {
   display: none
 }
 
-.sl-aplay-btn {
-  --sl-play-size: 36px;
-  --sl-play-icon: 0.85rem
+.audio-player-btn {
+  --audio-play-size: 36px;
+  --audio-play-icon: 0.85rem
 }
 
-.sl-aplay-lg .sl-aplay-btn {
-  --sl-play-size: 44px;
-  --sl-play-icon: 1rem
+.audio-player-lg .audio-player-btn {
+  --audio-play-size: 44px;
+  --audio-play-icon: 1rem
 }
 
-.sl-aplay-main {
+.audio-player-main {
   flex: 1;
   min-width: 0
 }
 
-.sl-aplay-bar {
+.audio-player-bar {
   position: relative;
   height: 6px;
   border-radius: 999px;
@@ -586,17 +586,17 @@
 }
 
 /* 手機用手指拖拉，視覺細條本身太窄不好點準；用透明的生成內容墊出更大的熱區，不改變外觀 */
-.sl-aplay-bar::before {
+.audio-player-bar::before {
   content: '';
   position: absolute;
   inset: -10px 0
 }
 
-.sl-aplay-lg .sl-aplay-bar {
+.audio-player-lg .audio-player-bar {
   height: 8px
 }
 
-.sl-aplay-fill {
+.audio-player-fill {
   position: absolute;
   inset: 0;
   width: 0;
@@ -605,7 +605,7 @@
   pointer-events: none
 }
 
-.sl-aplay-time {
+.audio-player-time {
   display: flex;
   justify-content: space-between;
   margin-top: 5px;
@@ -615,7 +615,7 @@
 }
 
 /* 文字投稿沒有預覽區，那則文字本身就是內容，不該用留言的尺寸 */
-.sl-kind-text .txt {
+.entry-kind-text .txt {
   font-size: 0.875rem;
   margin-top: 4px
 }
@@ -1167,7 +1167,7 @@ button.entry-featured-star { cursor: pointer; }
 button.entry-featured-star::after { content: ''; position: absolute; inset: -3px; }
 button.entry-featured-star:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 button.entry-featured-star:disabled { cursor: progress; }
-.sl-kind-text:has(.entry-featured-star) > .meta { padding-right: 54px; }
+.entry-kind-text:has(.entry-featured-star) > .meta { padding-right: 54px; }
 @media (prefers-reduced-motion: reduce) { .entry-featured-star { transition: none; } }
 
 #entries > .entry-upload-button {

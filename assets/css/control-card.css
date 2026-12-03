@@ -279,100 +279,100 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
 }
 
 /* 右邊的點位卡寬 372、兩側各留 14、中間留 12，展開寬度不蓋到它（平板約 768 寬時原本會重疊） */
-#controls.sl-directory-expanded {
+#controls.ctl-directory-expanded {
   width: min(540px, max(280px, calc(100vw - 412px)));
 }
 
 @media (max-width: 640px) {
-  #controls.sl-directory-expanded {
+  #controls.ctl-directory-expanded {
     width: calc(100vw - 28px);
-    max-height: max(120px, min(70dvh, calc(100dvh - 28px), calc(var(--sl-sheet-top, 100dvh) - 22px)));
+    max-height: max(120px, min(70dvh, calc(100dvh - 28px), calc(var(--sheet-top, 100dvh) - 22px)));
   }
 
   /* 右上漢堡群組（寬約 46，離邊 14）在手機上會蓋到左上卡。
      收起時卡片窄一點讓開；展開成全寬時改在標題列右邊留位置，收合鈕才點得到。 */
-  #controls:not(.sl-directory-expanded) {
+  #controls:not(.ctl-directory-expanded) {
     max-width: calc(100vw - 82px);
   }
 
   /* 底部卡片（點位卡、迷你列）升起時，左上卡只長到它的上緣，內容超過就在卡片裡捲動。
-     --sl-sheet-top 由 viewer-core.js 的 syncSheetTop() 量；沒有底部卡片時沒設，就回到原本的上限。
+     --sheet-top 由 viewer-core.js 的 syncSheetTop() 量；沒有底部卡片時沒設，就回到原本的上限。
      下限 120 點，底部卡片很高（全卡）時至少留得下標題列加一小段內容。 */
   #controls {
-    max-height: max(120px, min(calc(100dvh - 28px), calc(var(--sl-sheet-top, 100dvh) - 22px)));
+    max-height: max(120px, min(calc(100dvh - 28px), calc(var(--sheet-top, 100dvh) - 22px)));
   }
 
-  #controls.sl-directory-expanded .ctl-head {
+  #controls.ctl-directory-expanded .ctl-head {
     padding-right: 60px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   #directoryExpandBtn,
-  .sl-directory-toggle,
-  .sl-directory-list button {
+  .ctl-directory-toggle,
+  .ctl-directory-list button {
     transition: filter 140ms ease-out, background-color 140ms ease-out;
   }
 
-  .sl-directory-toggle i,
-  .sl-directory-list button::after {
+  .ctl-directory-toggle i,
+  .ctl-directory-list button::after {
     transition: transform 180ms var(--ease-out);
   }
 
-  .sl-directory-content:not([hidden]),
-  .sl-exhibit-html details[open] > :not(summary) {
-    animation: sl-directory-reveal 180ms var(--ease-out) both;
+  .ctl-directory-content:not([hidden]),
+  .ctl-exhibit-html details[open] > :not(summary) {
+    animation: ctl-directory-reveal 180ms var(--ease-out) both;
   }
 
-  @keyframes sl-directory-reveal {
+  @keyframes ctl-directory-reveal {
     from { opacity: 0; transform: translateY(-3px); }
     to { opacity: 1; transform: translateY(0); }
   }
 }
 
 @media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
-  #controls.sl-directory-resizable {
+  #controls.ctl-directory-resizable {
     transition: width 240ms var(--ease-out);
   }
 }
 
 @media (hover: hover) {
-  .sl-directory-toggle:hover {
+  .ctl-directory-toggle:hover {
     filter: brightness(1.1);
   }
 
-  .sl-directory-list button:hover::after {
+  .ctl-directory-list button:hover::after {
     transform: translateX(2px) rotate(45deg);
   }
 }
 
-.sl-directory-toggle:active {
+.ctl-directory-toggle:active {
   filter: brightness(.92);
 }
 
-.sl-exhibit-html img {
+.ctl-exhibit-html img {
   display: block;
   max-width: 100%;
   height: auto;
 }
 
-.sl-exhibit-html summary {
+.ctl-exhibit-html summary {
   cursor: pointer;
 }
 
-.sl-exhibit-html a {
+.ctl-exhibit-html a {
   overflow-wrap: anywhere;
 }
 
-.sl-directory-section {
+.ctl-directory-section {
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   overflow: hidden;
   background: var(--bg);
 }
 
-.sl-directory-toggle,
-.sl-directory-list button {
+.ctl-directory-toggle,
+.ctl-directory-list button {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
@@ -382,7 +382,7 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   cursor: pointer;
 }
 
-.sl-directory-toggle {
+.ctl-directory-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -391,56 +391,56 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   background: color-mix(in srgb, var(--directory-color, #555) 68%, #000);
 }
 
-.sl-directory-toggle[aria-expanded="true"] i {
+.ctl-directory-toggle[aria-expanded="true"] i {
   transform: rotate(180deg);
 }
 
-.sl-directory-content > h3,
-.sl-directory-content > p {
+.ctl-directory-content > h3,
+.ctl-directory-content > p {
   margin: 0;
   padding: 10px 12px;
   color: var(--fg-base);
 }
 
-.sl-directory-content > h3 {
+.ctl-directory-content > h3 {
   font-size: 0.9rem;
 }
 
-.sl-directory-content > p {
+.ctl-directory-content > p {
   font-size: 0.8125rem;
   line-height: 1.6;
   white-space: pre-line;
 }
 
-.sl-directory-list {
+.ctl-directory-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.sl-directory-list li {
+.ctl-directory-list li {
   border-top: 1px solid var(--line);
 }
 
-.sl-directory-list button {
+.ctl-directory-list button {
   color: var(--fg-base);
   background: transparent;
 }
 
-.sl-directory-list button:hover {
+.ctl-directory-list button:hover {
   background: var(--hover);
 }
-.sl-directory-list button:active {
+.ctl-directory-list button:active {
   background: var(--hover-strong);
 }
 
-.sl-directory-section button:focus-visible {
+.ctl-directory-section button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -4px;
 }
 
 /* ---------- 點位列表（spotList 模組，取代「跳到點位」下拉選單） ---------- */
-.sl-spot-list {
+.ctl-spot-list {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -448,13 +448,13 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   overflow-y: auto
 }
 
-.sl-spot-list-heading {
+.ctl-spot-list-heading {
   font-size: 0.6875rem;
   color: var(--muted);
   padding: 0 2px
 }
 
-.sl-spot-list-item {
+.ctl-spot-list-item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -470,22 +470,22 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   transition: background var(--t)
 }
 @media (hover: hover) {
-.sl-spot-list-item:hover {
+.ctl-spot-list-item:hover {
   background: var(--hover)
 }
 }
-.sl-spot-list-item:active {
+.ctl-spot-list-item:active {
   background: var(--hover-strong)
 }
 
-.sl-spot-list-dot {
+.ctl-spot-list-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
   flex: none
 }
 
-.sl-spot-list-label {
+.ctl-spot-list-label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -493,7 +493,7 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   white-space: nowrap
 }
 
-.sl-spot-list-area {
+.ctl-spot-list-area {
   font-size: 0.6875rem;
   color: var(--muted);
   flex: none
@@ -609,25 +609,25 @@ button i {
 }
 
 
-.sl-spot-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.8em; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--fg); font-size: .75rem; line-height: 1.5; flex: none; }
-.sl-spot-count[hidden] { display: none; }
+.ctl-spot-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.8em; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--fg); font-size: .75rem; line-height: 1.5; flex: none; }
+.ctl-spot-count[hidden] { display: none; }
 #personFilterRow { align-items: center; }
-.sl-spot-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ctl-spot-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-.sl-filter-menu { width: 100%; min-width: 0; }
-.sl-filter-menu[hidden], #personFilter[hidden], .sl-filter-options[hidden] { display: none; }
-.sl-filter-trigger { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; font-size: .8125rem; cursor: pointer; text-align: left; }
+.ctl-filter-menu { width: 100%; min-width: 0; }
+.ctl-filter-menu[hidden], #personFilter[hidden], .ctl-filter-options[hidden] { display: none; }
+.ctl-filter-trigger { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; font-size: .8125rem; cursor: pointer; text-align: left; }
 #spotFilterLabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sl-filter-trigger > i { font-size: 12px; }
-.sl-filter-options { position: fixed; inset: auto; margin: 0; padding: 3px; max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-sizing: border-box; z-index: 1100; font-size: .8125rem; }
-.sl-filter-option { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 6px; border: 0; border-radius: 0; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.sl-filter-option:hover, .sl-filter-option:focus-visible, .sl-filter-option[aria-current="true"] { background: linear-gradient(var(--hover), var(--hover)), var(--bg); }
-.sl-filter-option:active { background: linear-gradient(var(--hover-strong), var(--hover-strong)), var(--bg); }
+.ctl-filter-trigger > i { font-size: 12px; }
+.ctl-filter-options { position: fixed; inset: auto; margin: 0; padding: 3px; max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-sizing: border-box; z-index: 1100; font-size: .8125rem; }
+.ctl-filter-option { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 6px; border: 0; border-radius: 0; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.ctl-filter-option:hover, .ctl-filter-option:focus-visible, .ctl-filter-option[aria-current="true"] { background: linear-gradient(var(--hover), var(--hover)), var(--bg); }
+.ctl-filter-option:active { background: linear-gradient(var(--hover-strong), var(--hover-strong)), var(--bg); }
 
-.sl-list-marker { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px; min-height: 28px; }
-.sl-list-marker .dot-pin { box-sizing: border-box; flex: none; box-shadow: none; }
+.ctl-list-marker { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px; min-height: 28px; }
+.ctl-list-marker .dot-pin { box-sizing: border-box; flex: none; box-shadow: none; }
 
-.sl-filter-option + .sl-filter-option { border-top: 1px solid var(--line); }
+.ctl-filter-option + .ctl-filter-option { border-top: 1px solid var(--line); }
 
 /* 手機（粗指標）上，標題實際可點高度約 44：.brand 有 overflow:hidden，偽元素會被裁掉，
    所以用上下 padding 撐開，再用相同的負 margin 抵銷，版面位置不變 */

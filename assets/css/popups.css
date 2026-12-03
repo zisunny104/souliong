@@ -414,13 +414,13 @@
 .markdown-help-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 站內確認對話框（content-editor.js 的 confirmDialog）：訊息加兩顆寫清楚各自後果的按鈕 */
-.sl-cfm-msg {
+.dialog-confirm-msg {
   margin: 0 0 16px;
   font-size: 0.9375rem;
   line-height: 1.5;
 }
 
-.sl-cfm-actions {
+.dialog-confirm-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -428,7 +428,7 @@
 }
 
 @media (pointer: coarse) {
-  .sl-cfm-actions .btn {
+  .dialog-confirm-actions .btn {
     min-height: 44px;
   }
 }

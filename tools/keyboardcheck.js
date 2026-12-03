@@ -54,11 +54,11 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     const field = p.locator('#authorUrl');
     await p.evaluate(() => { __vv.height = 400; __vv.dispatchEvent(new Event('resize')); });
     await field.focus(); await p.waitForTimeout(500);
-    assert.equal(await p.locator('#contribModal').evaluate(el => el.style.getPropertyValue('--sl-kb')), '444px', '要算出鍵盤高度');
+    assert.equal(await p.locator('#contribModal').evaluate(el => el.style.getPropertyValue('--contrib-kb')), '444px', '要算出鍵盤高度');
     const bottom = await field.evaluate(el => Math.round(el.getBoundingClientRect().bottom));
     assert.ok(bottom <= 400, '聚焦的欄位要在可視視窗內，實際底部 ' + bottom);
     await p.evaluate(() => { __vv.height = 844; __vv.dispatchEvent(new Event('resize')); });
-    assert.equal(await p.locator('#contribModal').evaluate(el => el.style.getPropertyValue('--sl-kb')), '0px', '鍵盤收起後要歸零');
+    assert.equal(await p.locator('#contribModal').evaluate(el => el.style.getPropertyValue('--contrib-kb')), '0px', '鍵盤收起後要歸零');
     assert.deepEqual(p._errors, [], '頁面錯誤：' + p._errors.join(' | '));
     console.log('keyboardcheck: 全部通過');
   } finally { if (browser) await browser.close(); if (server) server.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }

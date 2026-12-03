@@ -85,7 +85,7 @@ body.embed-bare .dot-pin.eb-dot > .badge {
   display: none
 }
 
-/* 強調：脈衝重用 map-markers.css 的 .is-highlight（sl-pulse），這裡只補層級 */
+/* 強調：脈衝重用 map-markers.css 的 .is-highlight（marker-pulse），這裡只補層級 */
 body.embed-bare .dot-pin.is-highlight {
   z-index: 2
 }

@@ -92,7 +92,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   await page.locator('#spotFilterTrigger').click();
   assert.ok(await page.locator('#spotFilterOptions').evaluate(el=>el.matches(':popover-open')));
   assert.equal(await page.locator('#controls').evaluate(el=>el.getBoundingClientRect().height), cardHeight);
-  assert.equal(await page.locator('#spotFilterOptions .sl-list-marker .dot-pin').count(),1);
+  assert.equal(await page.locator('#spotFilterOptions .ctl-list-marker .dot-pin').count(),1);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#spotFilterTrigger').getAttribute('aria-expanded'),'false');
   assert.equal(await page.locator('.story-head').count(),0);assert.equal(await page.locator('#histBtn').count(),1);assert.equal(await page.locator('.hist-btn').count(),1);
@@ -174,7 +174,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   await context.addCookies([{name:auth.name,value:auth.token,url:base}]);
   await open();assert.equal(await page.locator('#histBtn').count(),0);assert.equal(await page.locator('.hist-btn').count(),1);assert.equal(await page.locator('.entry .who').count(),0);assert.equal(await page.locator('.entry .time').count(),0);
   const saved=JSON.parse(fs.readFileSync(tmp+'/projects/test/meta.json','utf8'));assert.equal(saved.featuredColor,'#a87820');assert.equal(saved.pinMark,'icon');assert.equal(saved.categoryIcons.test,'mug-hot');assert.equal(saved.categoryIcons.new,'location-dot');
-  const specs=await page.evaluate(()=>MapApp.spotMarkerSpecs());assert.ok(specs[0].html.includes('sl-pin-icon'));assert.ok(!specs[0].html.includes('<span>1</span>'));assert.ok(specs[0].html.includes('#aa3311'));assert.ok(specs[0].html.includes('class="badge"'));assert.equal(await page.locator('#pTitle').textContent(),'點位一');
+  const specs=await page.evaluate(()=>MapApp.spotMarkerSpecs());assert.ok(specs[0].html.includes('marker-pin-icon'));assert.ok(!specs[0].html.includes('<span>1</span>'));assert.ok(specs[0].html.includes('#aa3311'));assert.ok(specs[0].html.includes('class="badge"'));assert.equal(await page.locator('#pTitle').textContent(),'點位一');
   assert.ok(specs[0].html.includes('has-audio'));
   await page.locator('.sc-block-audio audio').evaluate(el=>el.dispatchEvent(new Event('play')));
   assert.ok(await page.evaluate(()=>MapApp.spotMarkerSpecs()[0].html.includes('is-playing')));
@@ -184,12 +184,12 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   assert.equal(await page.locator('.story-by').textContent(),'管理者｜2026/10/07 19:00 <script>');assert.equal(await page.locator('.story-by script').count(),0);
   meta.features={...meta.features,spotList:true,spotByline:false,spotHistory:true,entryHistory:false};meta.bylineFormats={entry:'由 {name} 提供（{date}）'};
   fs.writeFileSync(tmp+'/projects/test/meta.json',JSON.stringify(meta));await open();
-  assert.equal(await page.locator('.sl-spot-list-heading .sl-spot-count').textContent(),'1');assert.equal(await page.locator('.story-by').count(),0);assert.equal(await page.locator('#histBtn').count(),1);assert.equal(await page.locator('.hist-btn').count(),0);
+  assert.equal(await page.locator('.ctl-spot-list-heading .ctl-spot-count').textContent(),'1');assert.equal(await page.locator('.story-by').count(),0);assert.equal(await page.locator('#histBtn').count(),1);assert.equal(await page.locator('.hist-btn').count(),0);
   assert.equal(await page.locator('.entry .who').textContent(),'由 投稿者 提供（2026/10/07） 已編輯');assert.deepEqual(errors,[]);
   for(const [mode,size] of [['number','md'],['blank','sm'],['shape','lg'],['image','md'],['icon','sm'],['icon','lg']]) {
     meta.pinMark=mode;meta.pinSize=size;meta.pinBorder=false;meta.categoryIcons={test:'<img onerror=alert(1)>'};
     fs.writeFileSync(tmp+'/projects/test/meta.json',JSON.stringify(meta));await open();
-    const result=await page.evaluate(()=>MapApp.spotMarkerSpecs()[0]);assert.equal(result.size[0],size==='sm'?18:size==='lg'?32:24);assert.ok(result.html.includes('sl-noborder'));assert.ok(result.html.includes('class="badge"'));
+    const result=await page.evaluate(()=>MapApp.spotMarkerSpecs()[0]);assert.equal(result.size[0],size==='sm'?18:size==='lg'?32:24);assert.ok(result.html.includes('marker-no-border'));assert.ok(result.html.includes('class="badge"'));
     if(mode==='icon'){const catalog=JSON.parse(fs.readFileSync(root+'/assets/icons/fontawesome-solid.json','utf8'));assert.ok(result.html.includes(catalog['location-dot'].paths[0]));assert.ok(!result.html.includes('onerror'));}
     if(mode==='number')assert.ok(result.html.includes('<span>1</span>'));if(mode==='blank')assert.ok(!result.html.includes('<span>'));if(mode==='shape')assert.ok(result.html.includes('<svg'));if(mode==='image')assert.ok(result.html.includes('center/cover'));
   }
@@ -283,7 +283,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   fs.writeFileSync(tmp+'/projects/test/spots.jsonl',[spot,edit,...actionEntries].map(JSON.stringify).join('\n')+'\n');
   await open();
   for(const kind of ['photo','audio','video','text']){
-    const card=page.locator('.entry.sl-kind-'+kind),footer=card.locator('.entry-footer');
+    const card=page.locator('.entry.entry-kind-'+kind),footer=card.locator('.entry-footer');
     assert.equal(await card.locator('.edit-btn').count(),1);
     assert.equal(await card.locator('[data-entry-link]').count(),1);
     const state=await footer.evaluate(el=>({orders:[getComputedStyle(el.querySelector('.entry-link-actions')).order,getComputedStyle(el.querySelector(':scope > .entry-icon-action')).order,getComputedStyle(el.querySelector('.entry-actions')).order,getComputedStyle(el.querySelector('.entry-license')).order],buttons:[...el.querySelectorAll('button')].map(b=>({label:b.getAttribute('aria-label'),title:b.title,text:b.textContent.trim(),width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height}))}));
