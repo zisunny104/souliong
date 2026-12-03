@@ -619,6 +619,14 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 
 `php tools/checkall.php` 依序跑 `php -l`（全專案 php，不含 `vendor`／`projects`／`state`）、`authlint`、`authcheck`、`contentcheck`、`embedcheck`、`securitycheck`、`contributioncheck`、`sessioncheck`；環境有 `node` 時再對 `assets/js` 跑 `node --check`、`securitycheck.js`、`markercolorcheck.js`、`featuredlayoutcheck.js`、`spotsnapshotcheck.js`。`tools/` 的 Node 腳本一律是 ES module，由根目錄 `package.json` 的 `"type": "module"` 決定，瀏覽器端 `assets/js` 是一般 script，檢查腳本用 `vm` 載入它們的匯出。全過結束碼 0，任一項失敗結束碼 1，最後列出每項結果與失敗摘要。`authcheck` 與 `contentcheck` 在臨時沙盒跑，不碰真實的 `projects/` 與 `state/`。改動端點、權限或前端腳本後跑一次。
 
+**一次跑完**：`tools/runbrowser.sh` 依序跑 `tools/*check.js` 全部（27 支，約 2.5 分鐘），每支有逾時上限（`--timeout=秒`，預設 120）；缺 `MAPLIBRE_DIST` 或 `AXE_PATH` 的會明確略過並註明，不算失敗；最後印出耗時、最久的 5 支與失敗清單，有失敗結束碼為 1。依序跑是因為並行會讓 Playwright 因 CPU 搶用逾時。`--list` 列出會跑哪些，檔名關鍵字可過濾。
+
+**寫測試的注意事項**（這次用統一入口抓到的不穩定都屬於這幾類）：
+- 斷言前要等條件成立（`waitForFunction`），不要按完鍵、點完按鈕就立刻看結果；關閉動畫、焦點移動都是之後才發生。
+- 為了模擬訪客視角 `clearCookies()` 之後，要把原本的登入 cookie 還回去，不然後面需要權限的步驟會莫名失敗。
+- 測試預設路徑要跟其他測試一致（`playwright`、`CHROME_PATH`），不要寫死某個環境才有的目錄。
+- 選擇器要對到唯一元素；頁面加了同名區塊，Playwright 的嚴格模式就會失敗。
+
 **瀏覽器測試**（`tools/*check.js`，需要 Playwright、Chromium 與 PHP CLI；Chromium 路徑用 `CHROME_PATH` 指定，預設 `/usr/bin/chromium`；每支都在臨時沙盒與模擬地圖引擎裡跑，不碰 `projects/`、`state/`）：
 
 | 腳本 | 檢查 |
