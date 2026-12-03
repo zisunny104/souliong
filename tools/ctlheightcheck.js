@@ -56,11 +56,11 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     await open(360, 740);
     await openSheetAndExpandCard();
     assert.ok(await bottomOf('#controls') <= await topOf('#panel') + 1, `左上卡底 ${await bottomOf('#controls')} 不該超過聲音卡頂 ${await topOf('#panel')}`);
-    const scroll = await page.evaluate(() => { const b = document.getElementById('ctlBody'); return { total: b.scrollHeight, view: b.clientHeight }; });
+    const scroll = await page.evaluate(() => { const b = document.getElementById('controlsBody'); return { total: b.scrollHeight, view: b.clientHeight }; });
     assert.ok(scroll.total > scroll.view, '內容比可視範圍高時，左上卡要能捲動：' + JSON.stringify(scroll));
-    await page.evaluate(() => { const b = document.getElementById('ctlBody'); b.scrollTop = b.scrollHeight; });
+    await page.evaluate(() => { const b = document.getElementById('controlsBody'); b.scrollTop = b.scrollHeight; });
     await page.waitForTimeout(200);
-    const lastVisible = await page.evaluate(() => { const b = document.getElementById('ctlBody'), r = b.getBoundingClientRect(), last = [...b.querySelectorAll('button, a, .btn')].filter(e => e.getBoundingClientRect().width > 0).pop(); return last ? last.getBoundingClientRect().bottom <= r.bottom + 1 : true; });
+    const lastVisible = await page.evaluate(() => { const b = document.getElementById('controlsBody'), r = b.getBoundingClientRect(), last = [...b.querySelectorAll('button, a, .btn')].filter(e => e.getBoundingClientRect().width > 0).pop(); return last ? last.getBoundingClientRect().bottom <= r.bottom + 1 : true; });
     assert.ok(lastVisible, '捲到底後，最後一個控制項要在左上卡的可視範圍內');
 
     // 2. 聲音卡展開成全卡（變高）：左上卡跟著變矮，仍不重疊

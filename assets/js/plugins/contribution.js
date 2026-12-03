@@ -125,7 +125,7 @@
         }).join('') +
         '</div>';
       const closeFn = spot ? 'closeSpotModal' : 'closeModal';
-      const nameField = '<label class="contrib-modal-field"><span>' + esc(t('attribution_name')) + '</span><input class="name-in" id="' + this.ids.name + '" placeholder="' + esc(t('attribution_placeholder')) + '" autocomplete="nickname"></label>';
+      const nameField = '<label class="contrib-modal-field"><span>' + esc(t('attribution_name')) + '</span><input class="field-input" id="' + this.ids.name + '" placeholder="' + esc(t('attribution_placeholder')) + '" autocomplete="nickname"></label>';
       const consent = spot ? '<div class="contrib-modal-consent">' + nameField + '</div>' :
         '<div class="contrib-modal-consent" id="modalConsent">' +
           '<div id="ccByRow" class="contrib-license-fields"><label class="contrib-modal-field"><span>' + esc(t('license_select_label')) + '</span><select id="ccByChk" aria-describedby="licenseSummary">' + Object.entries(APP.licenses).map(([key, value]) => '<option value="' + key + '">' + esc(value.label) + '</option>').join('') + '</select></label>' + nameField + '</div>' +
@@ -591,7 +591,7 @@
         // 用外框顏色標示定位來源
         miniDiv.classList.remove('src-ok', 'src-warn', 'src-info', 'src-muted');
         miniDiv.classList.add('src-' + this.mapApp.srcTone(state.source));
-        card.querySelector('.loc').innerHTML = this.mapApp.locNote(state.source) + ' <span class="loc-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
+        card.querySelector('.loc').innerHTML = this.mapApp.locNote(state.source) + ' <span class="location-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
       };
       picker.onChange(pos => { state.source = 'manual'; updLoc(pos); });
       updLoc({ lat: state.loc.lat, lon: state.loc.lon });

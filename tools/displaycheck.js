@@ -72,7 +72,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   for (const [cat, label, expected] of [['test',' 自訂類別 ','自訂類別'],['secret-code','',meta.title],['secret-code','   ',meta.title],['new','新增點位',meta.title],['new','new',meta.title]]) {
    const records=[{...spot,cat,catLabel:label},{...edit,cat,catLabel:label},entry,entryEdit];
    fs.writeFileSync(tmp+'/projects/test/spots.jsonl',records.map(JSON.stringify).join('\n')+'\n');
-   await open();assert.equal(await page.locator('#pCat').textContent(),expected);assert.equal(await page.locator('#legend .chip').textContent(),expected);
+   await open();assert.equal(await page.locator('#panelCat').textContent(),expected);assert.equal(await page.locator('#legend .chip').textContent(),expected);
    const project=await (await fetch(base+'/?api=project&project=test')).json();
    assert.ok(JSON.stringify(project).includes(expected));
   }
@@ -95,11 +95,11 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   assert.equal(await page.locator('#spotFilterOptions .ctl-list-marker .dot-pin').count(),1);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#spotFilterTrigger').getAttribute('aria-expanded'),'false');
-  assert.equal(await page.locator('.story-head').count(),0);assert.equal(await page.locator('#histBtn').count(),1);assert.equal(await page.locator('.hist-btn').count(),1);
+  assert.equal(await page.locator('.story-head').count(),0);assert.equal(await page.locator('#histBtn').count(),1);assert.equal(await page.locator('.entry-history-btn').count(),1);
   assert.ok((await page.locator('.story-by').textContent()).startsWith('— 管理者・'));assert.equal(await page.locator('.entry .who').textContent(),'投稿者 已編輯');
   assert.equal(await page.locator('.entry-footer .entry-license a').first().getAttribute('href'),'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant');
   assert.equal(await page.locator('.entry-footer .entry-license a').last().getAttribute('href'),'https://example.com/author');
-  assert.equal(await page.locator('.entry-footer .entry-actions .hist-btn').count(),1);
+  assert.equal(await page.locator('.entry-footer .entry-actions .entry-history-btn').count(),1);
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copiedCitation=text;}}}));
   await page.locator('.entry-footer button[aria-label="複製引用資訊"]').evaluate(el=>el.click());
   const citation=await page.evaluate(()=>window.copiedCitation);
@@ -109,25 +109,25 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   await context.addCookies([{name:auth.name,value:auth.token,url:base}]);
   await page.setViewportSize({width:390,height:844});
   await open();
-  assert.equal(await page.locator('#identity').count(),1);await page.locator('#trToggle').click();assert.ok(await page.locator('#identity').isVisible());await page.locator('#trToggle').click();
+  assert.equal(await page.locator('#identity').count(),1);await page.locator('#topRightToggle').click();assert.ok(await page.locator('#identity').isVisible());await page.locator('#topRightToggle').click();
   assert.ok(await page.evaluate(()=>document.body.classList.contains('noupload')&&document.body.classList.contains('nocreate')));
   await page.locator('#spotEditBtn').click();
-  await page.locator('.pt-inherit-color').uncheck();await page.locator('.pt-color').fill('#123456');
-  await page.locator('.pt-save').click();await page.waitForFunction(()=>MapApp.effectiveSpots()[0].color==='#123456');
+  await page.locator('.spot-editor-inherit-color').uncheck();await page.locator('.spot-editor-color').fill('#123456');
+  await page.locator('.spot-editor-save').click();await page.waitForFunction(()=>MapApp.effectiveSpots()[0].color==='#123456');
   await open();assert.equal(await page.evaluate(()=>MapApp.effectiveSpots()[0].markerColor),'#123456');
-  await page.locator('#spotEditBtn').click();await page.locator('.pt-inherit-color').check();
-  await page.locator('.pt-save').click();await page.waitForFunction(()=>MapApp.effectiveSpots()[0].markerColor==='');
+  await page.locator('#spotEditBtn').click();await page.locator('.spot-editor-inherit-color').check();
+  await page.locator('.spot-editor-save').click();await page.waitForFunction(()=>MapApp.effectiveSpots()[0].markerColor==='');
   assert.equal(await page.evaluate(()=>MapApp.effectiveSpots()[0].color),'#aa3311');
   await open();await page.locator('#spotEditBtn').click();
   for(const [icon,url] of [['link','https://example.com/a'],['instagram','https://instagram.com/one'],['instagram','https://instagram.com/two']]){
    await page.locator('.add-spot-link').click();const row=page.locator('.spot-link-row').last();await row.locator('select').selectOption(icon);await row.locator('input').fill(url);
   }
-  await page.locator('.pt-save').click();await page.waitForFunction(()=>document.querySelectorAll('.spot-links .spot-link').length===3);
+  await page.locator('.spot-editor-save').click();await page.waitForFunction(()=>document.querySelectorAll('.spot-links .spot-link').length===3);
   await open();assert.equal(await page.locator('.spot-links .spot-link').count(),3);assert.equal(await page.locator('.spot-links .fa-instagram').count(),2);
   for(const width of [390,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.locator('.spot-links').evaluate(el=>el.getBoundingClientRect().right<=innerWidth));assert.equal(await page.locator('.spot-link').first().evaluate(el=>Math.round(el.getBoundingClientRect().height)),32);}
   await page.locator('#spotEditBtn').click();assert.equal(await page.locator('.spot-link-row').count(),3);
   while(await page.locator('.spot-link-row').count())await page.locator('.spot-link-row button').first().click();
-  await page.locator('.pt-save').click();await page.waitForFunction(()=>document.querySelectorAll('.spot-links .spot-link').length===0);await open();assert.equal(await page.locator('.spot-link').count(),0);
+  await page.locator('.spot-editor-save').click();await page.waitForFunction(()=>document.querySelectorAll('.spot-links .spot-link').length===0);await open();assert.equal(await page.locator('.spot-link').count(),0);
   await page.goto(base+'/manager/test');
   const form=page.locator('form').filter({has:page.locator('textarea[name="bylineFormats[spot]"]')});
   assert.equal(await form.count(),1);
@@ -172,9 +172,9 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   await page.locator('.entry-featured-star').click();await page.waitForFunction(()=>document.querySelector('.entry-featured-star')?.getAttribute('aria-pressed')==='false');
   await context.clearCookies();await open();assert.equal(await page.locator('.entry-featured-star').count(),0);
   await context.addCookies([{name:auth.name,value:auth.token,url:base}]);
-  await open();assert.equal(await page.locator('#histBtn').count(),0);assert.equal(await page.locator('.hist-btn').count(),1);assert.equal(await page.locator('.entry .who').count(),0);assert.equal(await page.locator('.entry .time').count(),0);
+  await open();assert.equal(await page.locator('#histBtn').count(),0);assert.equal(await page.locator('.entry-history-btn').count(),1);assert.equal(await page.locator('.entry .who').count(),0);assert.equal(await page.locator('.entry .time').count(),0);
   const saved=JSON.parse(fs.readFileSync(tmp+'/projects/test/meta.json','utf8'));assert.equal(saved.featuredColor,'#a87820');assert.equal(saved.pinMark,'icon');assert.equal(saved.categoryIcons.test,'mug-hot');assert.equal(saved.categoryIcons.new,'location-dot');
-  const specs=await page.evaluate(()=>MapApp.spotMarkerSpecs());assert.ok(specs[0].html.includes('marker-pin-icon'));assert.ok(!specs[0].html.includes('<span>1</span>'));assert.ok(specs[0].html.includes('#aa3311'));assert.ok(specs[0].html.includes('class="badge"'));assert.equal(await page.locator('#pTitle').textContent(),'點位一');
+  const specs=await page.evaluate(()=>MapApp.spotMarkerSpecs());assert.ok(specs[0].html.includes('marker-pin-icon'));assert.ok(!specs[0].html.includes('<span>1</span>'));assert.ok(specs[0].html.includes('#aa3311'));assert.ok(specs[0].html.includes('class="badge"'));assert.equal(await page.locator('#panelTitle').textContent(),'點位一');
   assert.ok(specs[0].html.includes('has-audio'));
   await page.locator('.sc-block-audio audio').evaluate(el=>el.dispatchEvent(new Event('play')));
   assert.ok(await page.evaluate(()=>MapApp.spotMarkerSpecs()[0].html.includes('is-playing')));
@@ -184,7 +184,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   assert.equal(await page.locator('.story-by').textContent(),'管理者｜2026/10/07 19:00 <script>');assert.equal(await page.locator('.story-by script').count(),0);
   meta.features={...meta.features,spotList:true,spotByline:false,spotHistory:true,entryHistory:false};meta.bylineFormats={entry:'由 {name} 提供（{date}）'};
   fs.writeFileSync(tmp+'/projects/test/meta.json',JSON.stringify(meta));await open();
-  assert.equal(await page.locator('.ctl-spot-list-heading .ctl-spot-count').textContent(),'1');assert.equal(await page.locator('.story-by').count(),0);assert.equal(await page.locator('#histBtn').count(),1);assert.equal(await page.locator('.hist-btn').count(),0);
+  assert.equal(await page.locator('.ctl-spot-list-heading .ctl-spot-count').textContent(),'1');assert.equal(await page.locator('.story-by').count(),0);assert.equal(await page.locator('#histBtn').count(),1);assert.equal(await page.locator('.entry-history-btn').count(),0);
   assert.equal(await page.locator('.entry .who').textContent(),'由 投稿者 提供（2026/10/07） 已編輯');assert.deepEqual(errors,[]);
   for(const [mode,size] of [['number','md'],['blank','sm'],['shape','lg'],['image','md'],['icon','sm'],['icon','lg']]) {
     meta.pinMark=mode;meta.pinSize=size;meta.pinBorder=false;meta.categoryIcons={test:'<img onerror=alert(1)>'};
@@ -225,7 +225,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   }
   checkSurrounding(await page.evaluate(()=>window.testLayers.contrib.map(({size,anchor,off})=>({size,anchor,off}))));
   await page.evaluate(()=>window.testLayers.contrib[3].onClick());
-  assert.ok((await page.locator('#pTitle').textContent()).startsWith('點位一'));
+  assert.ok((await page.locator('#panelTitle').textContent()).startsWith('點位一'));
   await page.evaluate(()=>window.testLayers.contrib[0].onClick());
   assert.equal(await page.locator('#lb').evaluate(el=>el.style.display),'flex');
   assert.ok((await page.locator('#lbImg').getAttribute('src')).includes('photo0.jpg'));

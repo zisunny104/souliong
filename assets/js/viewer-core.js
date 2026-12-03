@@ -496,9 +496,9 @@ window.MapApp = (() => {
     document.getElementById('unlockCodeInput').value = '';
     const msg = document.getElementById('unlockMsg'); msg.textContent = ''; msg.style.color = '';
     document.getElementById('scanBox').style.display = 'none';
-    const pinEl = document.getElementById('unlockPinInput'), nameEl = document.getElementById('unlockCnameInput'), idFields = document.getElementById('idFields'), idBtn = document.getElementById('idToggleBtn');
+    const pinEl = document.getElementById('unlockPinInput'), nameEl = document.getElementById('unlockCnameInput'), identityFields = document.getElementById('identityFields'), idBtn = document.getElementById('identityToggleBtn');
     if (pinEl) pinEl.value = ''; if (nameEl) nameEl.value = '';
-    if (idFields) idFields.style.display = 'none'; if (idBtn) idBtn.setAttribute('aria-expanded', 'false');
+    if (identityFields) identityFields.style.display = 'none'; if (idBtn) idBtn.setAttribute('aria-expanded', 'false');
     document.getElementById('unlockDialog').classList.add('open');
     setTimeout(() => document.getElementById('unlockCodeInput').focus(), 60);
   }
@@ -645,11 +645,11 @@ window.MapApp = (() => {
   function entryBylineHtml(e) {
     if (!MOD('entryByline')) return '';
     const stamp = e.photo_time || e.created_at;
-    const edited = e.edited ? ' <span class="edited-tag">' + esc(t('edited_tag')) + '</span>' : '';
+    const edited = e.edited ? ' <span class="entry-edited-tag">' + esc(t('edited_tag')) + '</span>' : '';
     if (APP.bylineFormats?.entry === '{name}\n{datetime}') {
       return '<div class="who">' + esc(e.name || t('anon_fallback')) + edited + '</div><div class="time">' + fmtTime(stamp) + '</div>';
     }
-    return '<div class="who byline-text">' + esc(bylineText('entry', e.name, stamp)) + edited + '</div>';
+    return '<div class="who entry-byline-text">' + esc(bylineText('entry', e.name, stamp)) + edited + '</div>';
   }
   // 點位的顯示名稱。欄位名稱依資料來源而異（部分地圖是 theme／chair，一般地圖是 title，
   // 訪客建立的點位也是 title），下拉選單與標題都走這一個函式，加新來源時只要改這裡。
@@ -1392,10 +1392,10 @@ window.MapApp = (() => {
     panel.removeAttribute('inert'); panel.removeAttribute('aria-hidden');
     current = c;
     const cat = CATS.find(x => x.key === c.cat) || { label: '', color: '' };
-    document.getElementById('pCat').textContent = categoryDisplayName(c);
-    document.getElementById('pCat').style.color = c.markerColor ? c.color : cat.color; // 單點有自訂色時，類別字樣跟著這個顏色
-    document.getElementById('pTitle').textContent = spotTitle(c);
-    document.getElementById('pSub').innerHTML = spotSub(c);
+    document.getElementById('panelCat').textContent = categoryDisplayName(c);
+    document.getElementById('panelCat').style.color = c.markerColor ? c.color : cat.color; // 單點有自訂色時，類別字樣跟著這個顏色
+    document.getElementById('panelTitle').textContent = spotTitle(c);
+    document.getElementById('panelSub').innerHTML = spotSub(c);
     const panelWasOpen = document.getElementById('panel').classList.contains('open');
     document.getElementById('panel').classList.add('open');
     if (!panelWasOpen) emitHook('panelOpen');   // 從關閉到打開才通知，同一張卡重畫不算
@@ -1597,13 +1597,13 @@ window.MapApp = (() => {
     const c = current;
     const lat0 = c.lat, lon0 = c.lon;
     el.innerHTML =
-      '<label>' + esc(t('spot_marker_color')) + ' <input type="color" class="pt-color" value="' + esc(c.color) + '"></label><label><input type="checkbox" class="pt-inherit-color"' + (c.markerColor ? '' : ' checked') + '> ' + esc(t('spot_marker_inherit')) + '</label>' +
-      '<div class="mini pt-mini"></div><div class="spot-links-editor"><div class="spot-link-rows"></div><button type="button" class="btn small add-spot-link">' + esc(t('spot_link_add')) + '</button></div>' +
+      '<label>' + esc(t('spot_marker_color')) + ' <input type="color" class="spot-editor-color" value="' + esc(c.color) + '"></label><label><input type="checkbox" class="spot-editor-inherit-color"' + (c.markerColor ? '' : ' checked') + '> ' + esc(t('spot_marker_inherit')) + '</label>' +
+      '<div class="mini spot-editor-mini"></div><div class="spot-links-editor"><div class="spot-link-rows"></div><button type="button" class="btn small add-spot-link">' + esc(t('spot_link_add')) + '</button></div>' +
       '<div class="row">' +
-      '<button class="btn small pt-revert" type="button">' + esc(t('reset_location_btn')) + '</button>' +
-      '<button class="btn small pt-cancel" type="button">' + esc(t('cancel')) + '</button>' +
-      '<button class="btn primary small pt-save" type="button">' + esc(t('save_spot_btn')) + '</button>' +
-      '<span class="status pt-status"></span></div>';
+      '<button class="btn small spot-editor-revert" type="button">' + esc(t('reset_location_btn')) + '</button>' +
+      '<button class="btn small spot-editor-cancel" type="button">' + esc(t('cancel')) + '</button>' +
+      '<button class="btn primary small spot-editor-save" type="button">' + esc(t('save_spot_btn')) + '</button>' +
+      '<span class="status spot-editor-status"></span></div>';
     const rows = el.querySelector('.spot-link-rows');
     const addButton = el.querySelector('.add-spot-link');
     function addLink(value = {}) {
@@ -1615,29 +1615,29 @@ window.MapApp = (() => {
     }
     (Array.isArray(c.links) ? c.links : []).slice(0, 30).forEach(addLink);
     addButton.onclick = () => { if (rows.children.length < 30) { addLink(); rows.lastElementChild.querySelector('input').focus(); } };
-    const colorInput = el.querySelector('.pt-color');
-    const inheritColor = el.querySelector('.pt-inherit-color');
+    const colorInput = el.querySelector('.spot-editor-color');
+    const inheritColor = el.querySelector('.spot-editor-inherit-color');
     colorInput.disabled = inheritColor.checked;
     inheritColor.onchange = () => { colorInput.disabled = inheritColor.checked; };
-    const miniDiv = el.querySelector('.pt-mini');
+    const miniDiv = el.querySelector('.spot-editor-mini');
     const picker = engine.createMiniPicker(miniDiv, { lat: lat0, lon: lon0, zoom: 17 });
     el._picker = picker;
     const state = { lat: lat0, lon: lon0 };
     picker.onChange(pos => { state.lat = pos.lat; state.lon = pos.lon; });
 
-    el.querySelector('.pt-revert').onclick = () => {
+    el.querySelector('.spot-editor-revert').onclick = () => {
       picker.setPosition({ lat: c.origLat, lon: c.origLon }, { pan: true });
       state.lat = c.origLat; state.lon = c.origLon;
     };
-    el.querySelector('.pt-cancel').onclick = () => resetSpotEditor();
-    el.querySelector('.pt-save').onclick = () => savePositionEdit(c, state, el);
+    el.querySelector('.spot-editor-cancel').onclick = () => resetSpotEditor();
+    el.querySelector('.spot-editor-save').onclick = () => savePositionEdit(c, state, el);
   }
   async function savePositionEdit(orig, state, panel) {
-    const btn = panel.querySelector('.pt-save'); const status = panel.querySelector('.pt-status');
+    const btn = panel.querySelector('.spot-editor-save'); const status = panel.querySelector('.spot-editor-status');
     btn.disabled = true; status.textContent = t('saving');
     try {
       const links = [...panel.querySelectorAll('.spot-link-row')].map(row => ({ icon: row.querySelector('select').value, url: row.querySelector('input').value.trim() })).filter(link => link.url);
-      await submitSpotEdit(orig.num, { lat: state.lat, lon: state.lon, links, markerColor: panel.querySelector('.pt-inherit-color').checked ? '' : panel.querySelector('.pt-color').value });
+      await submitSpotEdit(orig.num, { lat: state.lat, lon: state.lon, links, markerColor: panel.querySelector('.spot-editor-inherit-color').checked ? '' : panel.querySelector('.spot-editor-color').value });
       resetSpotEditor();
     } catch (err) {
       status.textContent = t('save_failed', { err: err.message });
@@ -1649,8 +1649,8 @@ window.MapApp = (() => {
     const updated = effectiveSpots().find(p => p.num === itemNum);
     if (!updated) return;
     current = updated;
-    document.getElementById('pTitle').textContent = spotTitle(updated);
-    document.getElementById('pSub').innerHTML = spotSub(updated);
+    document.getElementById('panelTitle').textContent = spotTitle(updated);
+    document.getElementById('panelSub').innerHTML = spotSub(updated);
     renderNav(updated);
     renderEntries();
   }
@@ -1767,7 +1767,7 @@ window.MapApp = (() => {
     const vs = spot.contentVersions || [];
     const last = vs[vs.length - 1] || { name: spot.addedBy, created_at: spot.addedAt };
     if (!last.name) return '';
-    return '<div class="story-by byline-text">' + esc(bylineText('spot', last.name, last.created_at)) + '</div>';
+    return '<div class="story-by entry-byline-text">' + esc(bylineText('spot', last.name, last.created_at)) + '</div>';
   }
   function addFeaturedStar(card, entry) {
     const editable = !EMBED && can('manage_contrib');
@@ -1870,8 +1870,8 @@ window.MapApp = (() => {
         (e.comment ? (['text', 'photo'].includes(kindOf(e)) && e.html ? '<div class="txt sc-md">' + e.html + '</div>' : '<div class="txt">' + esc(e.comment) + '</div>') : '') +
         '<div class="entry-footer"><span class="entry-link-actions"></span><div class="entry-actions">' +
         (canEdit ? '<button class="btn small entry-icon-action edit-btn" type="button" title="' + esc(t('edit')) + '" aria-label="' + esc(t('edit')) + '"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>' : '') +
-        (!EMBED && MOD('entryHistory') && e.editHistory && e.editHistory.length > 1 ? '<button class="btn small entry-icon-action hist-btn" type="button" title="' + esc(t('history_versions', { n: e.editHistory.length })) + '" aria-label="' + esc(t('history_versions', { n: e.editHistory.length })) + '"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></button>' : '') +
-        (!EMBED && isMine(e) ? '<button class="btn small danger entry-icon-action del-btn" type="button" title="' + esc(t('delete')) + '" aria-label="' + esc(t('delete')) + '"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>' : '') + '</div>' + entryLicenseHtml(e) + '</div>' +
+        (!EMBED && MOD('entryHistory') && e.editHistory && e.editHistory.length > 1 ? '<button class="btn small entry-icon-action entry-history-btn" type="button" title="' + esc(t('history_versions', { n: e.editHistory.length })) + '" aria-label="' + esc(t('history_versions', { n: e.editHistory.length })) + '"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></button>' : '') +
+        (!EMBED && isMine(e) ? '<button class="btn small danger entry-icon-action entry-delete-btn" type="button" title="' + esc(t('delete')) + '" aria-label="' + esc(t('delete')) + '"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>' : '') + '</div>' + entryLicenseHtml(e) + '</div>' +
         '</div><div class="photo-editor" style="display:none"></div><div class="photo-history" style="display:none"></div>';
       addFeaturedStar(d, e);
       const open = d.querySelector('.entry-preview-open');   // 文字與音訊沒有這個元素：文字不開燈箱，音訊直接在卡片上聽
@@ -1880,9 +1880,9 @@ window.MapApp = (() => {
         open.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openLightbox(e); } };
       }
       if (d.querySelector('.audio-player')) wireAudioPlayer(d, e.item_num);
-      const del = d.querySelector('.del-btn'); if (del) del.onclick = () => deleteEntry(e.id);
+      const del = d.querySelector('.entry-delete-btn'); if (del) del.onclick = () => deleteEntry(e.id);
       const edbtn = d.querySelector('.edit-btn'); if (edbtn) edbtn.onclick = () => togglePhotoEditor(e, d);
-      const hbtn = d.querySelector('.hist-btn'); if (hbtn) hbtn.onclick = () => togglePhotoEditHistory(e, d);
+      const hbtn = d.querySelector('.entry-history-btn'); if (hbtn) hbtn.onclick = () => togglePhotoEditHistory(e, d);
       const actions = d.querySelector('.entry-actions');
       if (actions) entryActionFns.forEach(fn => { const el = fn(e); if (el) (el.dataset.entryLink ? d.querySelector('.entry-link-actions') : actions).appendChild(el); });
       const footer = d.querySelector('.entry-footer');
@@ -1986,37 +1986,37 @@ window.MapApp = (() => {
   function buildPhotoEditorPanel(e, panel, opts) {
     opts = opts || {};
     panel.innerHTML =
-      '<textarea class="pe-cmt" placeholder="' + esc(t('write_something_placeholder')) + '">' + esc(e.comment || '') + '</textarea>' +
+      '<textarea class="photo-editor-comment" placeholder="' + esc(t('write_something_placeholder')) + '">' + esc(e.comment || '') + '</textarea>' +
       '<label class="contrib-card-label">' + esc(t('related_spot_label')) + '</label>' +
-      '<select class="pe-spot"></select>' +
-      '<div class="mini pe-mini"></div>' +
-      '<div class="loc pe-loc"></div>' +
-      '<div class="row"><button class="btn small pe-cancel" type="button">' + esc(t('cancel')) + '</button><button class="btn primary small pe-save" type="button">' + esc(t('save')) + '</button><span class="status pe-status"></span></div>';
-    const sel = panel.querySelector('.pe-spot');
+      '<select class="photo-editor-spot"></select>' +
+      '<div class="mini photo-editor-mini"></div>' +
+      '<div class="loc photo-editor-location"></div>' +
+      '<div class="row"><button class="btn small photo-editor-cancel" type="button">' + esc(t('cancel')) + '</button><button class="btn primary small photo-editor-save" type="button">' + esc(t('save')) + '</button><span class="status photo-editor-status"></span></div>';
+    const sel = panel.querySelector('.photo-editor-spot');
     sel.innerHTML = spotOptionsHtml(e.item_num);
-    const miniDiv = panel.querySelector('.pe-mini');
+    const miniDiv = panel.querySelector('.photo-editor-mini');
     const lat0 = typeof e.lat === 'number' ? e.lat : META.center[0];
     const lon0 = typeof e.lon === 'number' ? e.lon : META.center[1];
     const picker = engine.createMiniPicker(miniDiv, { lat: lat0, lon: lon0, zoom: 16 });
     panel._picker = picker;
     const state = { lat: lat0, lon: lon0, source: e.loc_source || 'manual' };
-    const locEl = panel.querySelector('.pe-loc');
-    locEl.innerHTML = locNote(state.source) + ' <span class="loc-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
+    const locEl = panel.querySelector('.photo-editor-location');
+    locEl.innerHTML = locNote(state.source) + ' <span class="location-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
     const setBorder = () => { miniDiv.style.borderColor = spotColorOf(sel.value ? +sel.value : null); };
     setBorder();
     sel.onchange = setBorder;
     const updLoc = (pos) => {
       state.lat = pos.lat; state.lon = pos.lon; state.source = 'manual';
-      locEl.innerHTML = locNote('manual') + ' <span class="loc-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
+      locEl.innerHTML = locNote('manual') + ' <span class="location-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
     };
     picker.onChange(updLoc);
 
-    panel.querySelector('.pe-cancel').onclick = () => {
+    panel.querySelector('.photo-editor-cancel').onclick = () => {
       picker.destroy(); panel._picker = null; panel.style.display = 'none'; panel.innerHTML = '';
       if (opts.onCancel) opts.onCancel();
     };
-    panel.querySelector('.pe-save').onclick = () => submitPhotoEdit(e, {
-      comment: panel.querySelector('.pe-cmt').value,
+    panel.querySelector('.photo-editor-save').onclick = () => submitPhotoEdit(e, {
+      comment: panel.querySelector('.photo-editor-comment').value,
       item_num: sel.value,
       lat: state.lat, lon: state.lon, loc_source: state.source,
     }, panel, picker, opts.onSaved);
@@ -2049,7 +2049,7 @@ window.MapApp = (() => {
     });
   }
   async function submitPhotoEdit(orig, vals, panel, picker, onSaved) {
-    const btn = panel.querySelector('.pe-save'); const status = panel.querySelector('.pe-status');
+    const btn = panel.querySelector('.photo-editor-save'); const status = panel.querySelector('.photo-editor-status');
     btn.disabled = true; status.textContent = t('saving');
     try {
       const fd = new FormData();
@@ -2086,16 +2086,16 @@ window.MapApp = (() => {
     const editor = container.querySelector('.photo-editor'); if (editor) { const p2 = editor._picker; if (p2) p2.destroy(); editor.style.display = 'none'; editor.innerHTML = ''; }
     panel.style.display = 'block';
     const list = (e.editHistory || []).slice().reverse();
-    panel.innerHTML = '<div class="hist-title">' + esc(t('photo_history_title')) + '</div>' +
+    panel.innerHTML = '<div class="entry-history-title">' + esc(t('photo_history_title')) + '</div>' +
       list.map((v, i) => {
         const isOrig = !v.edit_of;
-        return '<div class="hist-item"><div class="hist-meta">' + (i === 0 ? '<b>' + esc(t('latest_tag')) + '</b>・' : '') +
+        return '<div class="entry-history-item"><div class="entry-history-meta">' + (i === 0 ? '<b>' + esc(t('latest_tag')) + '</b>・' : '') +
           (MOD('entryByline') ? esc(bylineText('entry', v.name, v.photo_time || v.created_at)) + '・' : '') +
           (isOrig ? esc(t('original_submission_tag')) : '') +
-          (!EMBED && isMine(v) && !isOrig ? ' <button class="del-btn" type="button" data-id="' + esc(v.id) + '">' + esc(t('delete')) + '</button>' : '') + '</div>' +
-          '<div class="hist-txt">' + (v.comment ? esc(v.comment) : '<span class="sc-empty">' + esc(t('no_comment')) + '</span>') + '</div></div>';
+          (!EMBED && isMine(v) && !isOrig ? ' <button class="entry-delete-btn" type="button" data-id="' + esc(v.id) + '">' + esc(t('delete')) + '</button>' : '') + '</div>' +
+          '<div class="entry-history-text">' + (v.comment ? esc(v.comment) : '<span class="sc-empty">' + esc(t('no_comment')) + '</span>') + '</div></div>';
       }).join('');
-    panel.querySelectorAll('.del-btn[data-id]').forEach(b => b.onclick = () => deleteEntry(b.dataset.id));
+    panel.querySelectorAll('.entry-delete-btn[data-id]').forEach(b => b.onclick = () => deleteEntry(b.dataset.id));
   }
 
   // 說明區的內容版本歷史：versions 是 effectiveSpots() 算出的 contentVersions（舊到新），這裡新到舊列出
@@ -2112,12 +2112,12 @@ window.MapApp = (() => {
         .map(b => { const d = spotContentDef(b); return d && d.summary ? d.summary(b) : ''; }).find(x => x);
       return first ? esc(first.length > 60 ? first.slice(0, 60) + '…' : first) : '<span class="sc-empty">' + esc(t('no_comment')) + '</span>';
     };
-    el.innerHTML = '<div class="hist-title">' + esc(t('desc_history_title')) + '</div>' +
+    el.innerHTML = '<div class="entry-history-title">' + esc(t('desc_history_title')) + '</div>' +
       versions.slice().reverse().map((v, i) =>
-        '<div class="hist-item"><div class="hist-meta">' + (i === 0 ? '<b>' + esc(t('latest_tag')) + '</b>・' : '') +
+        '<div class="entry-history-item"><div class="entry-history-meta">' + (i === 0 ? '<b>' + esc(t('latest_tag')) + '</b>・' : '') +
         (MOD('spotByline') ? esc(bylineText('spot', v.name, v.created_at)) + '・' : '') + esc(t('content_blocks_count', { n: v.blocks.length })) +
         (v.baseline ? esc(t('original_submission_tag')) : '') + '</div>' +
-        '<div class="hist-txt">' + preview(v.blocks) + '</div>' +
+        '<div class="entry-history-text">' + preview(v.blocks) + '</div>' +
         (i > 0 && canRestore ? '<button class="btn small sc-restore" type="button" data-i="' + i + '">' + esc(t('content_history_restore_btn')) + '</button>' : '') +
         '</div>').join('');
     el.querySelectorAll('.sc-restore').forEach(b => {
@@ -2174,7 +2174,7 @@ window.MapApp = (() => {
     if (shotTime) rows.push([t('info_shot_time'), fmtTime(shotTime)]);
     if (e.lat != null && e.lon != null) rows.push([t('info_coords'), (+e.lat).toFixed(5) + ', ' + (+e.lon).toFixed(5)]);
     if (!e.spotBlock) rows.push([t('info_loc_source'), locNote(e.loc_source)]);   // 說明區照片區塊沒有自己的座標
-    return rows.map(r => '<div class="lbi-row"><span class="lbi-k">' + r[0] + '</span><span class="lbi-v">' + r[1] + '</span></div>').join('');
+    return rows.map(r => '<div class="lb-info-row"><span class="lb-info-key">' + r[0] + '</span><span class="lb-info-value">' + r[1] + '</span></div>').join('');
   }
   // 傳整筆投稿資料進來，才能連留言／說明文字一起顯示成卡片（不只圖片+姓名時間）
   function openLightbox(e, url) {
@@ -2216,7 +2216,7 @@ window.MapApp = (() => {
       (!EMBED && isMine(e) ? '<button class="btn small danger entry-icon-action" type="button" id="lbDelBtn" title="' + esc(t('delete')) + '" aria-label="' + esc(t('delete')) + '"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>' : '');
     const cap = document.getElementById('lbCap');
     cap.style.display = '';
-    cap.innerHTML = infoBtn + (who ? '<div class="lb-who byline-text">' + who + '</div>' : '') + txt + (!e.spotBlock ? '<div class="entry-footer"><span class="lb-link-actions"></span>' + (actions ? '<div class="lb-actions">' + actions + '</div>' : '') + entryLicenseHtml(e) + '</div>' : '') +
+    cap.innerHTML = infoBtn + (who ? '<div class="lb-who entry-byline-text">' + who + '</div>' : '') + txt + (!e.spotBlock ? '<div class="entry-footer"><span class="lb-link-actions"></span>' + (actions ? '<div class="lb-actions">' + actions + '</div>' : '') + entryLicenseHtml(e) + '</div>' : '') +
       '<div class="lb-info" id="lbInfo" style="display:none"></div>';
     if (!e.spotBlock) entryActionFns.forEach(fn => { const el = fn(e); if (el?.dataset.entryLink) cap.querySelector('.lb-link-actions').appendChild(el); });
     if (!e.spotBlock) { const footer = cap.querySelector('.entry-footer'); footer.insertBefore(citationButton(e), footer.querySelector('.entry-license')); }
@@ -2287,7 +2287,7 @@ window.MapApp = (() => {
   function srcTone(src) { return (SRC_META[src] || SRC_META.default).tone; }
   function locNote(src) {
     const m = SRC_META[src] || SRC_META.default;
-    return '<span class="loc-src ' + m.tone + '"><i class="fa-solid ' + m.icon + '"></i> ' + esc(t(m.key)) + '</span>';
+    return '<span class="location-source ' + m.tone + '"><i class="fa-solid ' + m.icon + '"></i> ' + esc(t(m.key)) + '</span>';
   }
 
   // 地圖標記角標與「投稿」鈕的數字：所有型別一起算（文字投稿也是一則投稿）
@@ -2377,10 +2377,10 @@ window.MapApp = (() => {
         '</details>';
     }
     document.getElementById('foot').innerHTML =
-      (META.source ? '<div class="foot-src">' + esc(t('source_label', { src: META.source })) + '</div>' : '') +
+      (META.source ? '<div class="ctl-foot-src">' + esc(t('source_label', { src: META.source })) + '</div>' : '') +
       srcLinks +
-      (META.credit ? '<div class="foot-src">' + esc(META.credit) + '</div>' : '') +
-      '<div class="foot-note">' + esc(t('contrib_public_notice')) + '<a href="' + esc(APP.base) + 'privacy" target="_blank" rel="noopener">' + esc(t('privacy_link_text')) + '</a></div>';
+      (META.credit ? '<div class="ctl-foot-src">' + esc(META.credit) + '</div>' : '') +
+      '<div class="ctl-foot-note">' + esc(t('contrib_public_notice')) + '<a href="' + esc(APP.base) + 'privacy" target="_blank" rel="noopener">' + esc(t('privacy_link_text')) + '</a></div>';
 
     rebuildCats();   // 此時 CONTRIB 還是空的，結果就是 SPOTS 的分類；投稿載入後會再算一次
 
@@ -2580,16 +2580,16 @@ window.MapApp = (() => {
 
     // 右上：手機收成漢堡（避免遮住卡片），點外部或 Esc 收合
     const trGroup = document.getElementById('topright');
-    const trToggle = document.getElementById('trToggle');
-    if (trToggle && trGroup) {
-      trToggle.onclick = () => {
+    const topRightToggle = document.getElementById('topRightToggle');
+    if (topRightToggle && trGroup) {
+      topRightToggle.onclick = () => {
         const open = trGroup.classList.toggle('open');
-        trToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        topRightToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       };
       document.addEventListener('click', e => {
         if (trGroup.classList.contains('open') && !trGroup.contains(e.target)) {
           trGroup.classList.remove('open');
-          trToggle.setAttribute('aria-expanded', 'false');
+          topRightToggle.setAttribute('aria-expanded', 'false');
         }
       });
     }
@@ -2658,7 +2658,7 @@ window.MapApp = (() => {
         if (lb && getComputedStyle(lb).display !== 'none') { closeLightbox(); return; }   // 燈箱在最上層，先只關它
         if (closeNavMenu(true)) return;
         closePanel(); closeUnlock(); closePin(); closeAdminRedeem(); closeShortcuts(); emitHook('closeAll');
-        const trG = document.getElementById('topright'), trT = document.getElementById('trToggle');
+        const trG = document.getElementById('topright'), trT = document.getElementById('topRightToggle');
         if (trG) { trG.classList.remove('open'); if (trT) trT.setAttribute('aria-expanded', 'false'); }
       }
       else if (k === 'r') { resetView(); }

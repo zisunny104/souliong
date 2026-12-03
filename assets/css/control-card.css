@@ -71,7 +71,7 @@
 /* 卡片內本來就是不透明表單控制項的區塊（自己有 --bg 底色），墨色維持一般主題色，
    理由同 #panel（spot-panel.css）。.btn 不在這份排除名單裡——按鈕改用專屬的
    --pack-btn-bg/--pack-btn-ink 這組變數（見 .btn 規則），不跟著材質墨色走 */
-.floatcard .name-in,
+.floatcard .field-input,
 .floatcard .chip,
 .floatcard .ctl-row select {
   --fg: var(--fg-base);
@@ -504,7 +504,7 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
 }
 
 /* ---------- 表單元件 ---------- */
-.name-in {
+.field-input {
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   padding: 8px 11px;

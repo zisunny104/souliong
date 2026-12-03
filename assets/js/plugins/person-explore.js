@@ -38,9 +38,9 @@
   document.head.appendChild(style);
 
   /* ---------- 注入自己的 DOM：接在下拉選單後面、卡片註腳前面 ---------- */
-  const ctlBody = document.getElementById('ctlBody');
+  const controlsBody = document.getElementById('controlsBody');
   const foot = document.getElementById('foot');
-  if (!ctlBody) return;
+  if (!controlsBody) return;
   const row = document.createElement('div');
   row.className = 'ctl-row pexp-row';
   row.id = 'pexpRow';
@@ -54,7 +54,7 @@
       <button class="icon-btn" id="pexpNextBtn" type="button" title="${esc(t('explore_next'))}" aria-label="${esc(t('explore_next'))}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
     </div>
   `;
-  if (foot) ctlBody.insertBefore(row, foot); else ctlBody.appendChild(row);
+  if (foot) controlsBody.insertBefore(row, foot); else controlsBody.appendChild(row);
 
   /* ---------- 浮動跳轉列：面板收合時取代卡片內的上一站/下一站 ---------- */
   const floatNav = document.createElement('div');

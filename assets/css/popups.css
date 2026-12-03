@@ -141,7 +141,7 @@
    .btn 不在這份排除名單裡——按鈕改用專屬的 --pack-btn-bg/--pack-btn-ink（見 control-card.css）。
    .shortcuts-list dt 也要算進來：鍵名徽章自己另外鋪了一層 var(--bg) 淺底（見下面 .shortcuts-list
    dt），不是直接坐在對話框材質上，套用材質的墨色（可能是白字）在自己這層淺底上會看不見。 */
-.dialog-box .name-in,
+.dialog-box .field-input,
 .dialog-box textarea,
 .shortcuts-list dt {
   --fg: var(--fg-base);
@@ -251,7 +251,7 @@
   display: flex
 }
 
-.pin-toggle-wrap .name-in {
+.pin-toggle-wrap .field-input {
   padding-right: 34px
 }
 
@@ -259,7 +259,7 @@
    是跟著 color 走的，會一起變透明、整個看不見，所以這裡一定要明講一次顏色。
    letter-spacing 歸零：投稿代碼欄位為了讓數字排得開有加字距，那個字距套到中文 placeholder
    上會把「6 位數字」拉成一個字一個字散開。 */
-.pin-toggle-wrap .name-in::placeholder {
+.pin-toggle-wrap .field-input::placeholder {
   color: var(--muted);
   letter-spacing: normal
 }

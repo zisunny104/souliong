@@ -1,10 +1,10 @@
 /* 選用插件：投稿者身分（見 souliong/docs/EXTENDING.md 第七節）
    訪客由 api/features.php 的 identity 旗標決定是否載入；已登入管理者在一般地圖仍載入，顯示身分與檢視模式；
-   #idToggleBtn／#idFields 仍是 view.php 在 #unlockDialog 裡輸出的既有 DOM，見下方 idBtn 段落；
+   #identityToggleBtn／#identityFields 仍是 view.php 在 #unlockDialog 裡輸出的既有 DOM，見下方 idBtn 段落；
    personExplore 透過 dependsOn 一併隨之關閉，見 souliong_module_on()）。
-   #identity 小標籤改由這裡自己建立、插入 #trItems 的最前面。
+   #identity 小標籤改由這裡自己建立、插入 #topRightItems 的最前面。
    管右上角的身分指示鈕（#identity：顯示暱稱/管理者/匿名預覽名、點按觸發上傳捷徑或解鎖、長按換一個匿名名），
-   以及解鎖對話框裡「建立身分」的展開/收合（#idToggleBtn/#idFields，PIN／暱稱欄位的讀取與重置仍留在核心，
+   以及解鎖對話框裡「建立身分」的展開/收合（#identityToggleBtn/#identityFields，PIN／暱稱欄位的讀取與重置仍留在核心，
    因為它們跟純代碼解鎖共用同一個對話框與送出按鈕，拆不乾淨）。
    contribToken/contribInfo 等「有無設定過 PIN」的實際存取與運算留在核心：submitContribution／deleteEntry／
    photo 編輯等核心自身的送出流程都要用到，且沒設 PIN 時它們本來就是無害的空字串，行為與這個模組開／關無關。 */
@@ -21,7 +21,7 @@
     constructor() { super('identity'); }
 
     mount() {
-      const trItems = document.getElementById('trItems');
+      const topRightItems = document.getElementById('topRightItems');
       const idEl = document.createElement('span');
       idEl.id = 'identity';
       idEl.className = 'idchip';
@@ -36,7 +36,7 @@
 
       // 排在這組按鈕的最前面；不能插在首頁鈕之前，因為首頁鈕是可關閉的模組（homeLink），
       // 關掉時 insertBefore(…, null) 會變成 append，身分標籤就跑到語言選單後面去了。
-      if (trItems) trItems.insertBefore(host, trItems.firstChild);
+      if (topRightItems) topRightItems.insertBefore(host, topRightItems.firstChild);
 
       let idLpTimer = null, idLpFired = false;
       idEl.addEventListener('pointerdown', () => { if (window.APP.moduleState?.identity === false) return; idLpFired = false; idLpTimer = setTimeout(() => { idLpFired = true; this.mapApp.rerollAnon(); }, 600); });
@@ -47,10 +47,10 @@
       idEl.onclick = () => { if (idLpFired) { idLpFired = false; return; } this.mapApp.identityChipClick(); };
       idEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.mapApp.identityChipClick(); } };
 
-      const idBtn = document.getElementById('idToggleBtn'), idFields = document.getElementById('idFields');
-      if (idBtn && idFields) idBtn.onclick = () => {
-        const open = idFields.style.display === 'none';
-        idFields.style.display = open ? '' : 'none';
+      const idBtn = document.getElementById('identityToggleBtn'), identityFields = document.getElementById('identityFields');
+      if (idBtn && identityFields) idBtn.onclick = () => {
+        const open = identityFields.style.display === 'none';
+        identityFields.style.display = open ? '' : 'none';
         idBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       };
 

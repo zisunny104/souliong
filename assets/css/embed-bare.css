@@ -70,18 +70,18 @@ body.embed-bare .dot-pin {
   transition: opacity .25s ease, transform .25s ease
 }
 
-body.embed-bare .dot-pin.eb-dim {
+body.embed-bare .dot-pin.embed-dim {
   opacity: var(--eb-dim-o, .3);
   transform: scale(var(--eb-dim-s, 1))
 }
 
-body.embed-bare .dot-pin.eb-hide {
+body.embed-bare .dot-pin.embed-hide {
   visibility: hidden;
   pointer-events: none
 }
 
-body.embed-bare .dot-pin.eb-dot > span,
-body.embed-bare .dot-pin.eb-dot > .badge {
+body.embed-bare .dot-pin.embed-dot > span,
+body.embed-bare .dot-pin.embed-dot > .badge {
   display: none
 }
 
@@ -90,7 +90,7 @@ body.embed-bare .dot-pin.is-highlight {
   z-index: 2
 }
 
-body.embed-bare .dot-pin.is-highlight.eb-still::after {
+body.embed-bare .dot-pin.is-highlight.embed-still::after {
   animation: none;
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--pulse-color, rgb(20, 184, 166)) 70%, transparent)
 }

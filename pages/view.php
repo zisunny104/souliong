@@ -311,7 +311,7 @@ if ($pack) {
     <?php endif; ?>
     <button id="collapseBtn" class="icon-btn" title="<?= $t('collapse') ?>" aria-label="<?= $t('collapse_aria') ?>"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
   </div>
-  <div class="ctl-body" id="ctlBody">
+  <div class="ctl-body" id="controlsBody">
     <?php if (!$bare && $mod('categoryDirectory')): ?>
     <div class="legend<?= $exhibitHtml !== '' ? ' ctl-exhibit-html' : '' ?>" id="categoryDirectory"><?php echo $exhibitHtml; ?></div>
     <?php elseif ($mod('categoryLegend')): ?>
@@ -340,8 +340,8 @@ if ($pack) {
 </div>
 
 <div id="topright" class="topright-group">
-  <button class="icon-btn topright-toggle" id="trToggle" title="<?= $t('more_options') ?>" aria-label="<?= $t('expand_options_aria') ?>" aria-expanded="false" aria-controls="trItems"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-  <div class="topright-items" id="trItems">
+  <button class="icon-btn topright-toggle" id="topRightToggle" title="<?= $t('more_options') ?>" aria-label="<?= $t('expand_options_aria') ?>" aria-expanded="false" aria-controls="topRightItems"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+  <div class="topright-items" id="topRightItems">
     <?php if ($mod('homeLink')): ?><a class="icon-btn is-hidden-in-embed" id="homeBtn" href="<?= $b ?>" title="<?= $t('back_to_list') ?>" aria-label="<?= $t('back_to_list') ?>"><i class="fa-solid fa-house" aria-hidden="true"></i></a><?php endif; ?>
     <button id="themeBtn" class="icon-btn" title="<?= $t('toggle_theme') ?>" aria-label="<?= $t('toggle_theme_aria') ?>"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
     <button id="shortcutsBtn" class="icon-btn shortcuts-btn" title="<?= $t('shortcuts_btn') ?>" aria-label="<?= $t('shortcuts_btn') ?>"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></button>
@@ -360,21 +360,21 @@ if ($pack) {
 </div>
 
 <?php if ($mod('locate')): ?>
-<button type="button" class="icon-btn mapop-btn" id="locateBtn" title="<?= $t('locate_me') ?>" aria-label="<?= $t('locate_me') ?>"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i></button>
+<button type="button" class="icon-btn map-control-btn" id="locateBtn" title="<?= $t('locate_me') ?>" aria-label="<?= $t('locate_me') ?>"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i></button>
 <?php endif; ?>
-<button class="icon-btn mapop-btn" id="resetBtn" title="<?= $t('reset_view') ?>" aria-label="<?= $t('reset_view_aria') ?>"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></button>
+<button class="icon-btn map-control-btn" id="resetBtn" title="<?= $t('reset_view') ?>" aria-label="<?= $t('reset_view_aria') ?>"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></button>
 
 <input type="text" id="myName" hidden>
 
 <div id="cloudWarn" class="toast" style="display:none"></div>
 
-<div id="panel" role="region" aria-labelledby="pTitle" aria-hidden="true" inert>
+<div id="panel" role="region" aria-labelledby="panelTitle" aria-hidden="true" inert>
   <button class="p-expand" onclick="MapApp.togglePanelSize()" aria-label="<?= $t('expand_panel') ?>" title="<?= $t('expand_panel') ?>"><i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i></button>
   <button class="p-close" onclick="MapApp.closePanel()" aria-label="<?= $t('close') ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
   <div class="p-head">
-    <div class="cat" id="pCat"></div>
-    <h2 id="pTitle"></h2>
-    <div class="sub" id="pSub"></div>
+    <div class="cat" id="panelCat"></div>
+    <h2 id="panelTitle"></h2>
+    <div class="sub" id="panelSub"></div>
     <button class="btn small" id="spotEditBtn" type="button" style="display:none" title="<?= htmlspecialchars($t('adjust_location'), ENT_QUOTES) ?>" aria-label="<?= htmlspecialchars($t('adjust_location'), ENT_QUOTES) ?>"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></button>
     <div class="photo-editor spot-editor" id="spotEditor" style="display:none"></div>
   </div>
@@ -389,15 +389,15 @@ if ($pack) {
   <div class="dialog-box">
     <div class="dialog-head"><b><?= $t('unlock_contrib') ?></b><button class="icon-btn" onclick="MapApp.closeUnlock()" aria-label="<?= $t('close') ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
     <div class="hint"><?= $t('unlock_hint') ?></div>
-    <input id="unlockCodeInput" class="name-in" style="width:100%;letter-spacing:8px;text-align:center;font-size:1.375rem" placeholder="<?= $t('six_digits') ?>" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="6" data-pin-toggle data-pin-slots="6" data-pin-digits-only aria-label="<?= $t('contrib_code') ?>">
+    <input id="unlockCodeInput" class="field-input" style="width:100%;letter-spacing:8px;text-align:center;font-size:1.375rem" placeholder="<?= $t('six_digits') ?>" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="6" data-pin-toggle data-pin-slots="6" data-pin-digits-only aria-label="<?= $t('contrib_code') ?>">
     <div id="unlockMsg" class="hint" role="status"></div>
     <?php if ($mod('identity')): ?>
     <div style="margin-top:10px">
-      <button type="button" class="btn" id="idToggleBtn" aria-expanded="false" aria-controls="idFields"><?= $t('create_identity_btn') ?></button>
-      <div id="idFields" style="display:none;margin-top:8px">
+      <button type="button" class="btn" id="identityToggleBtn" aria-expanded="false" aria-controls="identityFields"><?= $t('create_identity_btn') ?></button>
+      <div id="identityFields" style="display:none;margin-top:8px">
         <div class="hint"><?= $t('identity_hint') ?></div>
-        <input id="unlockPinInput" class="name-in" style="width:100%;margin-top:6px" placeholder="<?= $t('set_pin') ?>" autocomplete="off" data-pin-toggle aria-label="<?= $t('contrib_pin') ?>">
-        <input id="unlockCnameInput" class="name-in" style="width:100%;margin-top:6px" placeholder="<?= $t('display_nickname') ?>" autocomplete="off" maxlength="40" aria-label="<?= $t('contributor_nickname') ?>">
+        <input id="unlockPinInput" class="field-input" style="width:100%;margin-top:6px" placeholder="<?= $t('set_pin') ?>" autocomplete="off" data-pin-toggle aria-label="<?= $t('contrib_pin') ?>">
+        <input id="unlockCnameInput" class="field-input" style="width:100%;margin-top:6px" placeholder="<?= $t('display_nickname') ?>" autocomplete="off" maxlength="40" aria-label="<?= $t('contributor_nickname') ?>">
       </div>
     </div>
     <?php endif; ?>
@@ -416,8 +416,8 @@ if ($pack) {
   <div class="dialog-box">
     <div class="dialog-head"><b><?= $t('admin_redeem_title') ?></b><button class="icon-btn" onclick="MapApp.closeAdminRedeem()" aria-label="<?= $t('close') ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
     <div class="hint"><?= $t('admin_redeem_hint') ?></div>
-    <input id="adminRedeemPinInput" class="name-in" style="width:100%;margin-top:6px" placeholder="<?= $t('admin_set_pin') ?>" autocomplete="off" data-pin-toggle aria-label="<?= $t('admin_set_pin') ?>">
-    <input id="adminRedeemNameInput" class="name-in" style="width:100%;margin-top:6px" placeholder="<?= $t('admin_nickname') ?>" autocomplete="off" maxlength="40" aria-label="<?= $t('admin_nickname') ?>">
+    <input id="adminRedeemPinInput" class="field-input" style="width:100%;margin-top:6px" placeholder="<?= $t('admin_set_pin') ?>" autocomplete="off" data-pin-toggle aria-label="<?= $t('admin_set_pin') ?>">
+    <input id="adminRedeemNameInput" class="field-input" style="width:100%;margin-top:6px" placeholder="<?= $t('admin_nickname') ?>" autocomplete="off" maxlength="40" aria-label="<?= $t('admin_nickname') ?>">
     <div id="adminRedeemMsg" class="hint" role="status"></div>
     <div class="dialog-actions">
       <span class="spacer"></span>
@@ -430,7 +430,7 @@ if ($pack) {
   <div class="dialog-box pin-box">
     <div class="dialog-head"><b><?= $t('admin_login') ?></b><button class="icon-btn" onclick="MapApp.closePin()" aria-label="<?= $t('close') ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
     <form id="pinForm">
-    <input id="pinInput" class="name-in" style="width:100%;text-align:center;font-size:1.125rem" type="password" placeholder="PIN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-pin-toggle data-pin-slots="4" data-pin-keypad aria-label="<?= $t('pin_input_area') ?>">
+    <input id="pinInput" class="field-input" style="width:100%;text-align:center;font-size:1.125rem" type="password" placeholder="PIN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-pin-toggle data-pin-slots="4" data-pin-keypad aria-label="<?= $t('pin_input_area') ?>">
     <div id="pinMsg" class="hint" role="status"></div>
     <div class="dialog-actions">
       <span class="spacer"></span>

@@ -11,13 +11,11 @@ const REGISTERED = new Set([
   'p', 'sc', 'spot', 'entry', 'story', 'photo', 'src',      // 點位卡與內容
   'contrib', 'src',                                         // 投稿
   'sound',                                                  // 聲音卡
-  'nsheet', 'lb', 'audio', 'sound', 'marker', 'identity', 'sr', 'kind', 'embed', 'pin', 'lang', 'icon', 'dialog', 'dot', 'is', 'topright', 'copyright', 'skeleton',
+  'nsheet', 'lb', 'audio', 'sound', 'marker', 'identity', 'sr', 'kind', 'shortcuts', 'map', 'location', 'photo-editor', 'embed', 'pin', 'lang', 'icon', 'dialog', 'dot', 'is', 'topright', 'copyright', 'skeleton',
   'markdown', 'stat', 'has', 'ctl', 'brand', 'sheet', 'toast', 'layer', 'pack', 'tab', 'card', 'btn', 'field',
 ]);
 // 舊名稱：目前還在使用，等對應批次遷移後刪除（見 docs/NAMING.md 遷移批次）
-const LEGACY_PREFIXES = new Set([
-  'name', 'eb', 'lbi', 'del', 'shortcuts', 'mapop', 'foot', 'pt', 'hist', 'edited', 'pe', 'loc', 'byline', // 小元件，各自登記或併入所屬元件
-]);
+const LEGACY_PREFIXES = new Set([]);
 const LEGACY_FILES = new Set([]);
 const LEGACY_CLASSES = new Set([]);
 const THIRD_PARTY = /^(maplibregl|mapboxgl|fa|fas|far|fab|leaflet|ol)(-|$)/;

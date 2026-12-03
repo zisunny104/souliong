@@ -74,7 +74,7 @@
 ## 5. HTML id
 
 - 只用於 JS 要找的錨點；樣式優先用 class。
-- 格式 `<名詞><元素類型>`，不寫縮寫前綴。現有 `pCat`、`pSub`、`pTitle`、`ctlBody`、`trToggle`、`trItems` 是舊名稱，第 9 節遷移。
+- 格式 `<名詞><元素類型>`，不寫縮寫前綴。`lb` 是燈箱的登記縮寫（`lbImg`、`lbMedia`），允許用於 id；其餘不寫縮寫。
 
 ## 6. JavaScript
 
@@ -107,13 +107,15 @@
 | C | 全域名稱：`SouliongContribution`→`SLContribClient`、`PinInput`→`SLPinInput`（`SLContrib` 是投稿型別註冊表，保留） | 中 | contributionuicheck、embedcheck、flowcheck |
 | D | CSS：`c-`→`contrib-card-`、`modal-`→`contrib-modal-`、`queue-`／`license-`／`author-`／`location-`→`contrib-`；`tr-`→`topright-`；`cr-`→`copyright-`；`sk-`→`skeleton-`；模式旗標改 `is-`（已完成） | 中 | layoutcheck、tapcheck、flowcheck 與各元件測試 |
 | E | CSS：`sl-` 拆掉——聲音卡 `sound-`（狀態 `is-sound-*`／`has-sound*`）、音訊播放器 `audio-player-`／`audio-play-`、控制卡 `ctl-`、標記 `marker-`、身分選單 `identity-menu-`、確認對話框 `dialog-confirm-`；CSS 變數 `--sl-*` 改帶元件前綴（已完成） | 中高 | sheetcheck、motioncheck、iconcheck、layoutcheck、ctlheightcheck |
-| F | HTML id 縮寫改全名；小元件前綴（`eb-`、`lbi-`、`hist-`、`pe-` 等）歸屬或登記 | 高 | 全套 |
+| F | 小元件前綴歸屬（`eb-`→`embed-`、`lbi-`→`lb-info-`、`hist-`／`edited-`／`byline-`／`del-`→`entry-…`、`pe-`→`photo-editor-`、`pt-`→`spot-editor-`、`foot-`→`ctl-foot-`、`loc-`→`location-`、`mapop-`→`map-control-`、`name-in`→`field-input`）；id 縮寫 `pCat`／`pSub`／`pTitle`→`panelCat`／`panelSub`／`panelTitle`、`ctlBody`→`controlsBody`、`trToggle`／`trItems`→`topRightToggle`／`topRightItems`、`idFields`／`idToggleBtn`→`identityFields`／`identityToggleBtn`（已完成） | 高 | 全套 |
 | G | 第 7 節 6 個紀錄欄位改 snake_case | 最高 | 全套＋遷移腳本＋備份 |
 
 ## 10. 例外
 
 - MapLibre 的圖層與來源 id（`sl-base`、`sl-ov-*`、`sl-ln-*`）屬引擎內部 id，不是 CSS class，保留 `sl-` 前綴。
 - 第三方樣式（`maplibregl-*`、`fa-*`）不受規範約束。
+
+- 獨立示範頁與工具頁自己的區域 id（`tools/embed-demo.html`、`tools/pack-contrast-checker.html`、`api/manager.php` 的 `toAcct*`／`toPin*`、`api/newproject.php`、`api/exiffix.php`）不套用 id 縮寫規則。
 
 ## 11. 還沒涵蓋
 

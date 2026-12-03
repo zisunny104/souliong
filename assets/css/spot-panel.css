@@ -126,7 +126,7 @@
    #panel 算好的舊 color（材質墨色），沒改到就整段文字變成跟自己底色一樣的顏色、看不見。 */
 #panel .entry,
 #panel .story,
-#panel .name-in,
+#panel .field-input,
 #panel .photo-editor,
 #panel .photo-history,
 #panel .sc-ta,
@@ -281,7 +281,7 @@
   margin: 12px -18px 0;
 }
 
-.p-head .spot-editor .pt-mini {
+.p-head .spot-editor .spot-editor-mini {
   height: 160px;
   border-radius: var(--r-sm);
   overflow: hidden;
@@ -626,7 +626,7 @@
   line-height: 1.6
 }
 
-.del-btn {
+.entry-delete-btn {
   background: none;
   border: none;
   color: #c0392b;
@@ -637,16 +637,16 @@
   margin-top: 4px
 }
 @media (hover: hover) {
-.del-btn:hover {
+.entry-delete-btn:hover {
   text-decoration: underline
 }
 }
-.del-btn:active {
+.entry-delete-btn:active {
   text-decoration: underline
 }
 
 @media (prefers-color-scheme: dark) {
-  .del-btn {
+  .entry-delete-btn {
     color: #ff6b6b
   }
 }
@@ -916,7 +916,7 @@
   margin-top: 12px
 }
 
-.hist-title {
+.entry-history-title {
   font-size: 0.6875rem;
   font-weight: 700;
   color: var(--muted);
@@ -924,17 +924,17 @@
   letter-spacing: .05em
 }
 
-.hist-item {
+.entry-history-item {
   border-top: 1px dashed var(--line);
   padding: 9px 0
 }
 
-.hist-meta {
+.entry-history-meta {
   font-size: 0.6875rem;
   color: var(--muted)
 }
 
-.hist-txt {
+.entry-history-text {
   font-size: 0.8125rem;
   line-height: 1.55;
   white-space: pre-wrap;
@@ -955,7 +955,7 @@
   font-size: 0.6875rem
 }
 
-.edited-tag {
+.entry-edited-tag {
   font-size: 0.625rem;
   font-weight: 600;
   color: var(--muted);
@@ -972,7 +972,7 @@
   background: var(--bg)
 }
 
-.photo-editor textarea.pe-cmt {
+.photo-editor textarea.photo-editor-comment {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -994,7 +994,7 @@
   font-weight: 600
 }
 
-.photo-editor .pe-spot {
+.photo-editor .photo-editor-spot {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
@@ -1006,7 +1006,7 @@
 }
 
 /* 迷你地圖外框顏色跟著目前選定的關聯點位分類走，方便一眼確認位置合不合理 */
-.photo-editor .pe-mini {
+.photo-editor .photo-editor-mini {
   height: 140px;
   border-radius: var(--r-sm);
   overflow: hidden;
@@ -1015,7 +1015,7 @@
   transition: border-color var(--t)
 }
 
-.photo-editor .pe-loc {
+.photo-editor .photo-editor-location {
   font-size: 0.6875rem;
   color: var(--muted);
   margin-bottom: 10px;
@@ -1029,14 +1029,14 @@
   flex-wrap: wrap
 }
 
-.pe-status {
+.photo-editor-status {
   font-size: 0.6875rem;
   color: var(--muted)
 }
 
-/* 定位來源標示（.loc-src／.loc-hint）：卡片與這裡的點位編輯器共用同一組樣式，
+/* 定位來源標示（.location-source／.location-hint）：卡片與這裡的點位編輯器共用同一組樣式，
    所以留在這個檔案；投稿對話框自己的樣式全部在 contrib.css。 */
-.loc-src {
+.location-source {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1044,30 +1044,30 @@
   font-weight: 700
 }
 
-.loc-src.ok {
+.location-source.ok {
   color: #2e9e5b
 }
 
-.loc-src.warn {
+.location-source.warn {
   color: #c47d1a
 }
 
-.loc-src.info {
+.location-source.info {
   color: #2f7ec6
 }
 
-.loc-src.muted {
+.location-source.muted {
   color: var(--muted)
 }
 
-.loc-hint {
+.location-hint {
   font-size: 0.6875rem;
   color: var(--muted);
   margin-left: 6px
 }
 
 @media (prefers-color-scheme: dark) {
-  .loc-src.warn {
+  .location-source.warn {
     color: #e8a54a
   }
 }
@@ -1108,7 +1108,7 @@
   border-radius: var(--r-md)
 }
 
-.byline-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry-byline-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .story-actions:empty { display: none; }
 
 .p-nav-trigger i { font-size: 20px; line-height: 1; }

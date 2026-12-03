@@ -1,6 +1,6 @@
 /* 選用插件：路徑（見 souliong/docs/EXTENDING.md 第七節）
    只在該地圖 meta.json 的 features.route 為 true 時，view.php 才會載入這個檔案。
-   #routeBtn 由這裡自己建立、插入 #ctlBody 的第一個 .ctl-row（旗標關閉時整個檔案不會載入，按鈕自然也不存在）。
+   #routeBtn 由這裡自己建立、插入 #controlsBody 的第一個 .ctl-row（旗標關閉時整個檔案不會載入，按鈕自然也不存在）。
    路徑是單一投稿者的時間路徑：要先選定投稿者才畫，沒選時按「路徑」只提示、不開；取消選擇時路徑開關一併關閉。
    彩蛋：快速連點「路徑」鈕數下，依所有投稿的時間順序，重新走一次整條路徑動畫。 */
 (() => {
@@ -25,7 +25,7 @@
       this.eggTimer = null;
       this.eggRun = 0;
 
-      const row = document.querySelector('#ctlBody .ctl-row');
+      const row = document.querySelector('#controlsBody .ctl-row');
       if (!row) return;
       const btn = document.createElement('button');
       btn.className = 'btn';

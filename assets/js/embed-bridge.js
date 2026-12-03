@@ -510,15 +510,15 @@
         const sid = el.dataset.sid;
         const isHl = !!hl && sid === hl.id;
         el.classList.toggle('is-highlight', isHl);
-        el.classList.toggle('eb-still', isHl && !hl.pulse);
+        el.classList.toggle('embed-still', isHl && !hl.pulse);
         if (isHl && hl.color) el.style.setProperty('--pulse-color', hl.color); else el.style.removeProperty('--pulse-color');
         const dimmed = !!dim && sid !== keep;
-        el.classList.toggle('eb-dim', dimmed);
+        el.classList.toggle('embed-dim', dimmed);
         if (dimmed) { el.style.setProperty('--eb-dim-o', String(dim.opacity)); el.style.setProperty('--eb-dim-s', String(dim.scale)); }
         else { el.style.removeProperty('--eb-dim-o'); el.style.removeProperty('--eb-dim-s'); }
         const hidden = markers.mode === 'none' || (markers.mode === 'only' && !only.has(sid));
-        el.classList.toggle('eb-hide', hidden);
-        el.classList.toggle('eb-dot', markers.mode === 'dots');
+        el.classList.toggle('embed-hide', hidden);
+        el.classList.toggle('embed-dot', markers.mode === 'dots');
       });
     }
 

@@ -342,11 +342,11 @@
       if (isNewSpot) panel.classList.remove('is-sound-full');
       panel.classList.toggle('has-sound', this.hasAudio);
 
-      const catEl = document.getElementById('pCat');
+      const catEl = document.getElementById('panelCat');
       const catText = catEl ? catEl.textContent : '';
       const catColor = catEl ? catEl.style.color : '';
-      const titleText = document.getElementById('pTitle').textContent;
-      const subRaw = document.getElementById('pSub').innerHTML || '';
+      const titleText = document.getElementById('panelTitle').textContent;
+      const subRaw = document.getElementById('panelSub').innerHTML || '';
       const subText = subRaw.replace(/<br\s*\/?>/gi, ' ・ ').trim();
 
       this.mediumCat.textContent = catText;
