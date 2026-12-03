@@ -18,7 +18,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   fs.writeFileSync(path.join(tmp,'api/config.php'),'<?php $c=require '+JSON.stringify(path.join(root,'api/config.example.php'))+'; $c["projects_dir"]='+JSON.stringify(tmp+'/projects')+'; $c["state_dir"]='+JSON.stringify(tmp+'/state')+'; $c["primary_pin"]=""; $c["ip_salt"]="isolated-display-test"; return $c;');
   const meta={embedOrigins:['http://localhost:'+port],title:'測試地圖',features:{upload:true,contentEdit:false,delegation:false,identity:false,map3d:false},contributionAccess:{enabled:true,starts_at:null,expires_at:null},contrib:{kinds:['text'],newSpot:'contributor'}};
   fs.writeFileSync(tmp+'/projects/test/meta.json',JSON.stringify(meta));
-  const spot={id:'spot1',kind:'spot',project:'test',num:1,item_num:1,title:'點位一',cat:'test',catLabel:'測試類別',color:'#aa3311',name:'管理者',lat:24,lon:120,content:[{id:'text1',kind:'text',comment:'初版'}],created_at:'2026-10-07T10:00:00Z'};
+  const spot={id:'spot1',kind:'spot',project:'test',num:1,item_num:1,title:'點位一',cat:'test',cat_label:'測試類別',color:'#aa3311',name:'管理者',lat:24,lon:120,content:[{id:'text1',kind:'text',comment:'初版'}],created_at:'2026-10-07T10:00:00Z'};
   const edit={...spot,id:'spot2',edit_of:'spot1',content:[{id:'text1',kind:'text',comment:'點位介紹'},{id:'audio1',kind:'audio',media:'sound.wav',comment:'聲音說明'}],created_at:'2026-10-07T11:00:00Z'};delete edit.num;
   const entry={id:'entry1',kind:'text',project:'test',item_num:1,name:'投稿者',license:'cc-by-nc',author_url:'https://example.com/author',comment:'原始投稿',created_at:'2026-10-07T10:00:00Z'};
   const entryEdit={...entry,id:'entry2',edit_of:'entry1',comment:'目前投稿',created_at:'2026-10-07T11:00:00Z'};
@@ -26,7 +26,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   fs.writeFileSync(tmp+'/router.php','<?php $p=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH); if(is_file(__DIR__.$p))return false; require __DIR__."/index.php";');
   server=spawn('php',['-S','127.0.0.1:'+port,'-t',tmp,tmp+'/router.php'],{stdio:'ignore'});
   for(let i=0;i<50;i++){try{await fetch(base);break;}catch{await new Promise(r=>setTimeout(r,100));}}
-  browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-features=LocalNetworkAccessChecks']});
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-features=LocalNetworkAccessChecks']});
   const context=await browser.newContext({timezoneId:'Asia/Taipei',locale:'zh-TW'}),page=await context.newPage();
   await context.addInitScript(()=>{window.maplibregl={};});
   page.on('dialog',dialog=>dialog.type()==='beforeunload'?dialog.accept():dialog.dismiss());
@@ -46,7 +46,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
    const modal=page.locator('#contribModal');
    assert.equal(await modal.locator('#submitAllBtn').isDisabled(),true,'空佇列不可送出');
    assert.equal(await modal.locator('#pickBtn').evaluate(el=>el===document.activeElement),true,'開啟後聚焦內容選擇');
-   const close=modal.locator('.modal-head > button');
+   const close=modal.locator('.contrib-modal-head > button');
    await close.focus();await page.keyboard.press('Shift+Tab');
    assert.ok(await modal.evaluate(el=>el.contains(document.activeElement)),'焦點維持於視窗內');
    await page.keyboard.press('Tab');assert.equal(await close.evaluate(el=>el===document.activeElement),true);
@@ -60,11 +60,11 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
    assert.equal(await modal.locator('#ccByChk').inputValue(),'cc0');
    await modal.locator('#modalName').fill('測試作者');
    assert.equal(await modal.locator('#ccByChk').inputValue(),'cc-by-nc');
-   assert.equal(await modal.locator('.author-link').evaluate(el=>el.open),false);
-   await modal.locator('.author-link summary').click();
+   assert.equal(await modal.locator('.contrib-author-link').evaluate(el=>el.open),false);
+   await modal.locator('.contrib-author-link summary').click();
    await modal.locator('#authorUrl').fill('https://example.com/profile');
-   assert.ok(await modal.evaluate(el=>el.querySelector('.modal-box').getBoundingClientRect().right<=innerWidth));
-   assert.ok(await modal.evaluate(el=>el.querySelector('.modal-content').scrollWidth<=el.querySelector('.modal-content').clientWidth+1));
+   assert.ok(await modal.evaluate(el=>el.querySelector('.contrib-modal-box').getBoundingClientRect().right<=innerWidth));
+   assert.ok(await modal.evaluate(el=>el.querySelector('.contrib-modal-content').scrollWidth<=el.querySelector('.contrib-modal-content').clientWidth+1));
    assert.ok(await modal.locator('#submitAllBtn').evaluate(el=>{const r=el.getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0}));
    if(width===390&&theme==='light')await page.screenshot({path:'/tmp/souliong-submission-modal.png'});
    await page.evaluate(()=>MapApp.closeModal());
@@ -72,17 +72,17 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
    await page.locator('#createBtn').click();
    const spotModal=page.locator('#spotModal');
    await spotModal.waitFor({state:'visible'});
-   assert.equal(await spotModal.locator('.modal-head input').count(),0);
-   await spotModal.locator('#spotAddMore').click();
+   assert.equal(await spotModal.locator('.contrib-modal-head input').count(),0);
+   await spotModal.locator('#pickBtn').click();
    if(width===390&&theme==='light'){
     await spotModal.locator('#spotSubmitAll').click();
     await spotModal.locator('.status.err').waitFor();
     assert.equal(await spotModal.locator('.card').count(),1,'驗證失敗保留卡片');
     assert.equal(await spotModal.locator('#spotSubmitAll').isDisabled(),false,'失敗可重試');
    }
-   await spotModal.locator('.c-title').fill('新點位測試');
-   await spotModal.locator('.c-cmt').fill('點位說明');
-   assert.ok(await spotModal.locator('.card').evaluate(el=>!!(el.querySelector('.c-cmt').compareDocumentPosition(el.querySelector('.card-attribution')) & Node.DOCUMENT_POSITION_FOLLOWING)),'主要內容在個別署名之前');
+   await spotModal.locator('.contrib-card-title').fill('新點位測試');
+   await spotModal.locator('.contrib-card-comment').fill('點位說明');
+   assert.ok(await spotModal.locator('.card').evaluate(el=>!!(el.querySelector('.contrib-card-comment').compareDocumentPosition(el.querySelector('.card-attribution')) & Node.DOCUMENT_POSITION_FOLLOWING)),'主要內容在個別署名之前');
    const help=spotModal.locator('[data-markdown-help]');
    assert.equal((await help.textContent()).trim(),'');
    assert.equal(await help.getAttribute('aria-label'),'Markdown 語法說明');
@@ -97,25 +97,25 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
    assert.equal(await page.locator('#markdownGuide').evaluate(el=>el.open),false);
    assert.equal(await spotModal.isVisible(),true);
    assert.equal(await spotModal.locator('[data-markdown-help]').evaluate(el=>el===document.activeElement),true);
-   const location=await spotModal.locator('.location-tools').evaluate(el=>{const a=el.querySelector('.loc').getBoundingClientRect(),b=el.querySelector('button').getBoundingClientRect();return a.right<=b.left||a.bottom<=b.top});
+   const location=await spotModal.locator('.contrib-location-tools').evaluate(el=>{const a=el.querySelector('.loc').getBoundingClientRect(),b=el.querySelector('button').getBoundingClientRect();return a.right<=b.left||a.bottom<=b.top});
    assert.ok(location,'定位提示與還原按鈕不相疊');
-   assert.ok(await spotModal.evaluate(el=>el.querySelector('.modal-content').scrollWidth<=el.querySelector('.modal-content').clientWidth+1));
+   assert.ok(await spotModal.evaluate(el=>el.querySelector('.contrib-modal-content').scrollWidth<=el.querySelector('.contrib-modal-content').clientWidth+1));
    if(width===390&&theme==='light')await page.screenshot({path:'/tmp/souliong-create-modal.png'});
-   assert.ok(await spotModal.evaluate(el=>el.querySelector('.modal-box').getBoundingClientRect().right<=innerWidth));
+   assert.ok(await spotModal.evaluate(el=>el.querySelector('.contrib-modal-box').getBoundingClientRect().right<=innerWidth));
    await page.evaluate(()=>MapApp.closeSpotModal());
    await page.evaluate(()=>{localStorage.removeItem('myName');localStorage.removeItem('prefLicense');});
   }
   await page.goto(base+'/test');await page.waitForSelector('#uploadBtn');await page.locator('#uploadBtn').click();
-  await page.locator('#modalName').fill('筆名作者');await page.locator('.author-link summary').click();await page.locator('#authorUrl').fill('https://example.com/profile');
-  await page.locator('#addMoreBtn').click();await page.locator('#queue .c-cmt').fill('測試署名投稿');
-  assert.equal(await page.locator('#queue .c-name').inputValue(),'筆名作者');
+  await page.locator('#modalName').fill('筆名作者');await page.locator('.contrib-author-link summary').click();await page.locator('#authorUrl').fill('https://example.com/profile');
+  await page.locator('#contribModal #pickBtn').click();await page.locator('#queue .contrib-card-comment').fill('測試署名投稿');
+  assert.equal(await page.locator('#queue .contrib-card-name').inputValue(),'筆名作者');
   assert.equal(await page.evaluate(()=>{const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);return event.defaultPrevented;}),true,'未送出的內容提醒離開');
   await page.route('**/*api=upload*',async route=>{await new Promise(resolve=>setTimeout(resolve,500));await route.fulfill({status:503,json:{error:'temporary'}});},{times:1});
   await page.locator('#submitAllBtn').click();
   assert.equal(await page.locator('#modalName').isDisabled(),true,'送出期間鎖定共用設定');
   assert.equal(await page.locator('#submitAllBtn').isDisabled(),true);
   await page.locator('#queue .status.err').waitFor();
-  assert.equal(await page.locator('#queue .c-cmt').inputValue(),'測試署名投稿');
+  assert.equal(await page.locator('#queue .contrib-card-comment').inputValue(),'測試署名投稿');
   assert.equal(await page.locator('#authorUrl').inputValue(),'https://example.com/profile');
   assert.equal(await page.locator('#submitAllBtn').isDisabled(),false);
   assert.equal(await page.locator('#modalName').isDisabled(),false);
@@ -127,13 +127,13 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   assert.equal(uploaded.name,'筆名作者');assert.equal(uploaded.license,'cc-by-sa');assert.equal(uploaded.author_url,'https://example.com/profile');
   assert.equal(await page.locator('#submitAllBtn').isDisabled(),true);
   await page.locator('#modalName').fill('另一個名字');
-  assert.equal(await page.locator('#queue .c-name').inputValue(),'筆名作者');
+  assert.equal(await page.locator('#queue .contrib-card-name').inputValue(),'筆名作者');
   await page.locator('#modalName').fill('筆名作者');
   await page.reload();await page.waitForSelector('#uploadBtn');await page.locator('#uploadBtn').click();
   assert.equal(await page.locator('#modalName').inputValue(),'筆名作者');
   assert.equal(await page.locator('#ccByChk').inputValue(),'cc-by-sa');
-  await page.locator('#modalName').fill('');await page.locator('#addMoreBtn').click();
-  await page.locator('#queue .c-cmt').fill('未署名投稿測試');
+  await page.locator('#modalName').fill('');await page.locator('#contribModal #pickBtn').click();
+  await page.locator('#queue .contrib-card-comment').fill('未署名投稿測試');
   assert.equal(await page.locator('#ccByChk').inputValue(),'cc0');
   await Promise.all([page.waitForResponse(r=>r.url().includes('api=upload')&&r.request().method()==='POST'),page.locator('#submitAllBtn').click()]);
   await page.waitForSelector('#queue .card.done');
@@ -143,7 +143,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   await page.evaluate(()=>document.getElementById('authorUrl').value='javascript:invalid');
   await page.locator('#createBtn').click();
   assert.equal(await page.locator('#authorUrl').inputValue(),'javascript:invalid','建立點位不更動其他視窗的設定');
-  await page.locator('#spotAddMore').click();await page.locator('#spotQueue .c-title').fill('流程測試點位');
+  await page.locator('#spotModal #pickBtn').click();await page.locator('#spotQueue .contrib-card-title').fill('流程測試點位');
   const [created]=await Promise.all([page.waitForResponse(r=>r.url().includes('api=newspot')&&r.request().method()==='POST'),page.locator('#spotSubmitAll').click()]);
   assert.equal(created.status(),200,'建立點位不受投稿個人連結影響');
   await page.waitForSelector('#spotQueue .card.done');
@@ -153,12 +153,12 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   for (const width of [320,1280]) {
    await page.setViewportSize({width,height:700});
    await page.goto(base+'/test?embed=1&ui=submit');await page.locator('#contribModal.open').waitFor();
-   assert.equal(await page.locator('#contribModal .modal-head > .btn').isVisible(),false);
-   await page.locator('#addMoreBtn').click();await page.locator('#queue [data-markdown-help]').click();
+   assert.equal(await page.locator('#contribModal .contrib-modal-head > .btn').isVisible(),false);
+   await page.locator('#contribModal #pickBtn').click();await page.locator('#queue [data-markdown-help]').click();
    await page.keyboard.press('Escape');assert.equal(await page.locator('#contribModal').isVisible(),true);
    await page.locator('#submitAllBtn').focus();await page.keyboard.press('Escape');
    assert.equal(await page.locator('#contribModal').isVisible(),true,'嵌入投稿不能被 Escape 關成空白');
-   assert.ok(await page.locator('#contribModal .modal-box').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1));
+   assert.ok(await page.locator('#contribModal .contrib-modal-box').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1));
    await page.goto(base+'/test?embed=1');await page.waitForFunction(()=>!!window.MapApp);
    assert.equal(await page.locator('#uploadBtn').isVisible(),false);
    assert.equal(await page.locator('#createBtn').isVisible(),false);
@@ -167,7 +167,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   }
   await context.clearCookies();
   await page.goto('http://localhost:'+port+'/embed-test');
-  const frame=page.frameLocator('iframe');await frame.locator('#contribModal.open').waitFor();await frame.locator('#addMoreBtn').click();await frame.locator('#queue .c-cmt').fill('跨來源無 Cookie 投稿');
+  const frame=page.frameLocator('iframe');await frame.locator('#contribModal.open').waitFor();await frame.locator('#contribModal #pickBtn').click();await frame.locator('#queue .contrib-card-comment').fill('跨來源無 Cookie 投稿');
   await frame.locator('#submitAllBtn').click();await frame.locator('#queue .card.done').waitFor();
   await page.waitForFunction(()=>messages.some(m=>m.ns==='souliong'&&m.type==='contribSubmitted'&&m.ok===1));
   assert.ok(fs.readFileSync(tmp+'/projects/test/entries.jsonl','utf8').includes('跨來源無 Cookie 投稿'));

@@ -10,7 +10,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'/w
  const root=path.resolve(__dirname,'..');
  const source='**經典日常**\n李奕智\n作品簡述\n\n第二段說明\n\n```\n  第一行\n    第二行\n```';
  const html=execFileSync('php',['-r','require $argv[1]; echo Markdown::toHtml($argv[2]);',root+'/api/markdown.php',source],{encoding:'utf8'});
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  try {
   const page=await browser.newPage();
   for(const width of [390,1280]){

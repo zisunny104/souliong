@@ -6,7 +6,7 @@
  *   power  電塔、電桿與高壓／配電線路 → power.geojson
  * 欄位定義見 api/roofslib.php、api/treeslib.php、api/powerlib.php；資料集登記表見 api/osmdata.php。
  *
- * 用法：php tools/osm_fetch.php <project> [--kind=roofs|trees|power] [--bbox=南,西,北,東] [--endpoint=<url>] [--contact=<信箱或網址>] [--dry-run]
+ * 用法：php tools/osm-fetch.php <project> [--kind=roofs|trees|power] [--bbox=南,西,北,東] [--endpoint=<url>] [--contact=<信箱或網址>] [--dry-run]
  *   不指定 --kind 就依序抓全部資料集。
  *   範圍預設取這張地圖點位的外框加 25% 邊距；沒有點位就用 meta.json 的 center 上下左右各約 500 公尺。
  *   --dry-run 只印查詢與範圍，不連線、不寫檔。
@@ -50,7 +50,7 @@ $kinds = souliong_osm_kinds();
 $want = isset($opts['kind']) ? [$opts['kind']] : array_keys($kinds);
 $probe = souliong_osm_path($cfg, $proj, $want[0]);
 if ($probe === null || !is_dir(dirname($probe))) {
-    osm_die('用法：php tools/osm_fetch.php <project> [--kind=' . implode('|', array_keys($kinds)) . "] [--bbox=S,W,N,E] [--dry-run]\n找不到專案或資料集：$proj");
+    osm_die('用法：php tools/osm-fetch.php <project> [--kind=' . implode('|', array_keys($kinds)) . "] [--bbox=S,W,N,E] [--dry-run]\n找不到專案或資料集：$proj");
 }
 $dir = dirname($probe);
 

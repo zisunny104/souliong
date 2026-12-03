@@ -117,7 +117,7 @@ window.MapApp = (() => {
   }
 
   // 擁有者標記（此裝置）：用於「只刪自己的」。90 天後自動更換（過期即無法再刪舊內容）。
-  function ownerToken() { return SouliongContribution.ownerToken(); }
+  function ownerToken() { return SLContribClient.ownerToken(); }
 
   let myOwnerHash = '';
   async function computeMyHash() {
@@ -183,7 +183,7 @@ window.MapApp = (() => {
       const common = { project: PROJECT, owner: ownerToken(), code: storedCode() };
       if (APP.csrf) common.csrf = APP.csrf;
       const ct = contribToken(); if (ct) common.ctoken = ct;
-      const res = await SouliongContribution.request(apiUrl('upload'), fields, common);
+      const res = await SLContribClient.request(apiUrl('upload'), fields, common);
       if (res.status === 429 && attempt < maxRetry) {
         const wait = parseInt(res.headers.get('Retry-After') || '10', 10) || 10;
         if (opts.onRetry) await opts.onRetry(wait, attempt + 1, maxRetry);
@@ -226,14 +226,14 @@ window.MapApp = (() => {
   function confirmDialog(message, okLabel, cancelLabel, opts) {
     return new Promise(resolve => {
       const prev = document.activeElement;
-      const id = 'sl-cfm-' + (++cfmUid);
+      const id = 'dialog-confirm-' + (++cfmUid);
       const dlg = document.createElement('div');
       dlg.className = 'dialog open';
       dlg.setAttribute('role', 'alertdialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', id);
-      dlg.innerHTML = '<div class="dialog-box"><p class="sl-cfm-msg" id="' + id + '">' + esc(message) + '</p>' +
-        '<div class="sl-cfm-actions"><button type="button" class="btn sl-cfm-cancel">' + esc(cancelLabel) + '</button>' +
-        '<button type="button" class="btn primary sl-cfm-ok">' + esc(okLabel) + '</button></div></div>';
-      const ok = dlg.querySelector('.sl-cfm-ok'), cancel = dlg.querySelector('.sl-cfm-cancel');
+      dlg.innerHTML = '<div class="dialog-box"><p class="dialog-confirm-msg" id="' + id + '">' + esc(message) + '</p>' +
+        '<div class="dialog-confirm-actions"><button type="button" class="btn dialog-confirm-cancel">' + esc(cancelLabel) + '</button>' +
+        '<button type="button" class="btn primary dialog-confirm-ok">' + esc(okLabel) + '</button></div></div>';
+      const ok = dlg.querySelector('.dialog-confirm-ok'), cancel = dlg.querySelector('.dialog-confirm-cancel');
       const done = (value) => {
         dlg.removeEventListener('keydown', onKey);
         dlg.remove();
@@ -496,9 +496,9 @@ window.MapApp = (() => {
     document.getElementById('unlockCodeInput').value = '';
     const msg = document.getElementById('unlockMsg'); msg.textContent = ''; msg.style.color = '';
     document.getElementById('scanBox').style.display = 'none';
-    const pinEl = document.getElementById('unlockPinInput'), nameEl = document.getElementById('unlockCnameInput'), idFields = document.getElementById('idFields'), idBtn = document.getElementById('idToggleBtn');
+    const pinEl = document.getElementById('unlockPinInput'), nameEl = document.getElementById('unlockCnameInput'), identityFields = document.getElementById('identityFields'), idBtn = document.getElementById('identityToggleBtn');
     if (pinEl) pinEl.value = ''; if (nameEl) nameEl.value = '';
-    if (idFields) idFields.style.display = 'none'; if (idBtn) idBtn.setAttribute('aria-expanded', 'false');
+    if (identityFields) identityFields.style.display = 'none'; if (idBtn) idBtn.setAttribute('aria-expanded', 'false');
     document.getElementById('unlockDialog').classList.add('open');
     setTimeout(() => document.getElementById('unlockCodeInput').focus(), 60);
   }
@@ -645,11 +645,11 @@ window.MapApp = (() => {
   function entryBylineHtml(e) {
     if (!MOD('entryByline')) return '';
     const stamp = e.photo_time || e.created_at;
-    const edited = e.edited ? ' <span class="edited-tag">' + esc(t('edited_tag')) + '</span>' : '';
+    const edited = e.edited ? ' <span class="entry-edited-tag">' + esc(t('edited_tag')) + '</span>' : '';
     if (APP.bylineFormats?.entry === '{name}\n{datetime}') {
       return '<div class="who">' + esc(e.name || t('anon_fallback')) + edited + '</div><div class="time">' + fmtTime(stamp) + '</div>';
     }
-    return '<div class="who byline-text">' + esc(bylineText('entry', e.name, stamp)) + edited + '</div>';
+    return '<div class="who entry-byline-text">' + esc(bylineText('entry', e.name, stamp)) + edited + '</div>';
   }
   // 點位的顯示名稱。欄位名稱依資料來源而異（部分地圖是 theme／chair，一般地圖是 title，
   // 訪客建立的點位也是 title），下拉選單與標題都走這一個函式，加新來源時只要改這裡。
@@ -798,7 +798,7 @@ window.MapApp = (() => {
       });
       eff.content = asBlocks(eff.content);
       return {
-        ...eff, cat: o.cat || 'new', color: SouliongMarkerColors.spot(META, eff), categoryColor: SouliongMarkerColors.spot(META, { ...eff, markerColor: '' }),
+        ...eff, cat: o.cat || 'new', color: SouliongMarkerColors.spot(META, eff), categoryColor: SouliongMarkerColors.spot(META, { ...eff, marker_color: '' }),
         addedBy: o.name, addedAt: o.created_at,
         posEdited: eff.lat !== o.lat || eff.lon !== o.lon, origLat: o.lat, origLon: o.lon,
         contentVersions, contentRev,
@@ -826,7 +826,7 @@ window.MapApp = (() => {
   }
   // pinMark='image' 時，所有標記統一換成後台上傳的同一張圖（圓形裁切），取代編號／留空／幾何圖形
   const PIN_MARK_IMAGE_URL = apiUrl('pinmark') + '&project=' + encodeURIComponent(PROJECT);
-  // pinSize：圓點直徑——sm/lg 對應 CSS 的 .sl-sz-sm/.sl-sz-lg 修飾類別，沒設或非白名單值就是預設 24px
+  // pinSize：圓點直徑——sm/lg 對應 CSS 的 .marker-size-sm/.marker-size-lg 修飾類別，沒設或非白名單值就是預設 24px
   const PIN_SIZE_PX = { sm: 18, lg: 32 };
   // 網址深層連結（?spot=、?entry=）剛進站時：縮放到該地點，並讓那個點位與那則投稿的標記脈衝幾下，之後自動停止。
   // 狀態放在這裡、由圖示函式讀取，標記因縮放重畫時脈衝不會中斷。
@@ -841,14 +841,14 @@ window.MapApp = (() => {
   function spotIcon(c, count, badgeColor) {
     const badgeBg = SouliongMarkerColors.badge(META, badgeColor);
     const badge = count ? '<div class="badge" style="background:' + badgeBg + '">' + count + '</div>' : '';
-    const sizeCls = META.pinSize === 'sm' ? ' sl-sz-sm' : META.pinSize === 'lg' ? ' sl-sz-lg' : '';
+    const sizeCls = META.pinSize === 'sm' ? ' marker-size-sm' : META.pinSize === 'lg' ? ' marker-size-lg' : '';
     // pinBorder：白色外框開關，沒設過就預設為 true
-    const borderCls = META.pinBorder === false ? ' sl-noborder' : '';
+    const borderCls = META.pinBorder === false ? ' marker-no-border' : '';
     // has-audio：這個點位掛了聲音；is-playing：其中一則正在播放，脈衝光暈只在播放中顯示（見 map-markers.css）
     const cls = 'dot-pin' + sizeCls + borderCls + (count ? ' has-contrib' : '') + (audioSpots.has(c.num) ? ' has-audio' : '') + (playingSpots.has(c.num) ? ' is-playing' : '') + (deepPulse && deepPulse.spotId && deepPulse.spotId === String(c.id || '') ? ' is-highlight' : '');
     // pinMark：地圖上圓點裡要放什麼——number（預設，顯示編號）／blank（留空）／shape（依 num 固定配一個幾何圖形）／image（自訂圖片取代整個標記）
     const isImage = META.pinMark === 'image';
-    const pinMark = isImage || META.pinMark === 'blank' ? '' : META.pinMark === 'icon' ? '<span class="sl-pin-icon">' + SouliongPinIcons.svg(APP.pinIcons, (META.categoryIcons || {})[c.cat || 'new']) + '</span>' : META.pinMark === 'shape' ? '<span>' + pinShapeSvg(c.num) + '</span>' : '<span>' + c.num + '</span>';
+    const pinMark = isImage || META.pinMark === 'blank' ? '' : META.pinMark === 'icon' ? '<span class="marker-pin-icon">' + SouliongPinIcons.svg(APP.pinIcons, (META.categoryIcons || {})[c.cat || 'new']) + '</span>' : META.pinMark === 'shape' ? '<span>' + pinShapeSvg(c.num) + '</span>' : '<span>' + c.num + '</span>';
     const bg = isImage ? 'url(' + PIN_MARK_IMAGE_URL + ') center/cover' : (c.color || '#888');
     const px = PIN_SIZE_PX[META.pinSize] || 24, half = px / 2;
     return {
@@ -910,8 +910,8 @@ window.MapApp = (() => {
     const dimensions = 'width:' + sz + 'px;height:' + sz + 'px;';
     const html = url
       ? '<div class="' + cls + '" style="' + dimensions + 'background-image:url(' + esc(url) + ')">' +
-        (def.box === 'video' && thumb ? '<span class="sl-mk-play"><i class="fa-solid fa-play"></i></span>' : '') + '</div>'
-      : '<div class="' + cls + ' sl-mk-ico" style="' + dimensions + '"><i class="fa-solid ' + def.icon + '"></i></div>';
+        (def.box === 'video' && thumb ? '<span class="marker-play"><i class="fa-solid fa-play"></i></span>' : '') + '</div>'
+      : '<div class="' + cls + ' marker-icon" style="' + dimensions + '"><i class="fa-solid ' + def.icon + '"></i></div>';
     return { size: [sz, sz], anchor: [half, half], html: html };
   }
   // 精選以點位為顯示錨點，像素偏移只改 marker anchor，不寫回投稿座標。
@@ -937,14 +937,14 @@ window.MapApp = (() => {
       const screen = engine.projectPoint ? engine.projectPoint(spot.lat, spot.lon) : null;
       return { id: spot.num, lat: spot.lat, lon: spot.lon, x: screen?.[0], y: screen?.[1], slots: n ? Math.min(n, 3) + (n > 3 ? 1 : 0) : 0 };
     }), engine.getZoom(), { pinPx: pinPx, size: size });
-    // 預覽的外框固定在點位中心，真正的位置由內層 .sl-move 的 transform 決定，所以縮放後換位置只改 transform，
-    // 瀏覽器用 CSS 緩動滑過去，不重建標記、不閃。煙是 .sl-tie：從點位邊緣依角度與長度伸向預覽，同樣只靠 transform。
+    // 預覽的外框固定在點位中心，真正的位置由內層 .marker-move 的 transform 決定，所以縮放後換位置只改 transform，
+    // 瀏覽器用 CSS 緩動滑過去，不重建標記、不閃。煙是 .marker-tie：從點位邊緣依角度與長度伸向預覽，同樣只靠 transform。
     const moveStyle = off => 'transform:translate(' + off.x.toFixed(1) + 'px,' + off.y.toFixed(1) + 'px)';
     const angleOf = off => Math.atan2(off.y, off.x) * 180 / Math.PI;
     const tieStyle = (off, angle) => 'transform:rotate(' + (angle != null ? angle : angleOf(off)).toFixed(1) + 'deg) translateX(' + (pinPx / 2 + 1) + 'px) scaleX(' + (Math.max(4, Math.hypot(off.x, off.y) - pinPx / 2 - 1) / 100).toFixed(3) + ')';
     const withTie = (html, off, label) =>
-      '<div class="sl-tie" data-angle="' + angleOf(off).toFixed(1) + '" style="top:' + (size / 2 - 5.5) + 'px;left:' + size / 2 + 'px;' + tieStyle(off) + '"></div>' +
-      '<div class="sl-move"' + (label ? ' role="button" tabindex="0" aria-label="' + esc(label) + '"' : '') + ' style="' + moveStyle(off) + '"><div class="sl-featured-body">' + html + '</div></div>';
+      '<div class="marker-tie" data-angle="' + angleOf(off).toFixed(1) + '" style="top:' + (size / 2 - 5.5) + 'px;left:' + size / 2 + 'px;' + tieStyle(off) + '"></div>' +
+      '<div class="marker-move"' + (label ? ' role="button" tabindex="0" aria-label="' + esc(label) + '"' : '') + ' style="' + moveStyle(off) + '"><div class="marker-featured-body">' + html + '</div></div>';
     const anchorOf = () => [size / 2, size / 2];
     shown.forEach(spot => {
       const selected = picked.get(spot.num), offs = layout.get(spot.num);
@@ -953,15 +953,15 @@ window.MapApp = (() => {
       selected.slice(0, visible).forEach((e, index) => {
         const icon = entryIcon(e, size), url = entryFullUrl(e);
         specs.push({
-          id: e.id, spotNum: spot.num, lat: spot.lat, lon: spot.lon, html: withTie(icon.html, offs[index], e.name || t('featured_entry')), size: icon.size, className: 'sl-featured-marker', off: offs[index], tieStyle: tieStyle, moveStyle: moveStyle, angleOf: angleOf,
+          id: e.id, spotNum: spot.num, lat: spot.lat, lon: spot.lon, html: withTie(icon.html, offs[index], e.name || t('featured_entry')), size: icon.size, className: 'marker-featured-marker', off: offs[index], tieStyle: tieStyle, moveStyle: moveStyle, angleOf: angleOf,
           anchor: anchorOf(),
           onClick: () => { if (!openEntryCard(e)) { if (url) openLightbox(e, url); else openSpot(spot); } },
         });
       });
       if (selected.length > visible) specs.push({
         id: 'featured-more-' + spot.num, spotNum: spot.num, lat: spot.lat, lon: spot.lon,
-        html: withTie('<button type="button" class="sl-featured-more" aria-label="' + esc(t('featured_entry')) + ' +' + (selected.length - visible) + '">+' + (selected.length - visible) + '</button>', offs[visible], ''),
-        size: [size, size], anchor: anchorOf(), className: 'sl-featured-marker', off: offs[visible], tieStyle: tieStyle, moveStyle: moveStyle, angleOf: angleOf,
+        html: withTie('<button type="button" class="marker-featured-more" aria-label="' + esc(t('featured_entry')) + ' +' + (selected.length - visible) + '">+' + (selected.length - visible) + '</button>', offs[visible], ''),
+        size: [size, size], anchor: anchorOf(), className: 'marker-featured-marker', off: offs[visible], tieStyle: tieStyle, moveStyle: moveStyle, angleOf: angleOf,
         onClick: () => openSpot(spot),
       });
     });
@@ -1002,7 +1002,7 @@ window.MapApp = (() => {
   function snapshotFeatured() {
     const snap = new Map();
     engine.markerElements('contrib').forEach((el, id) => {
-      const move = el.querySelector('.sl-move');
+      const move = el.querySelector('.marker-move');
       if (move) { const r = move.getBoundingClientRect(); if (r.width) snap.set(id, r); }
     });
     return snap;
@@ -1011,7 +1011,7 @@ window.MapApp = (() => {
     if (!snap.size || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const moves = [];
     engine.markerElements('contrib').forEach((el, id) => {
-      const before = snap.get(id), move = el.querySelector('.sl-move');
+      const before = snap.get(id), move = el.querySelector('.marker-move');
       if (!before || !move) return;
       const now = move.getBoundingClientRect();
       if (!now.width) return;
@@ -1043,7 +1043,7 @@ window.MapApp = (() => {
     specs.forEach(sp => {
       const el = els.get(String(sp.id));
       if (!el) return;
-      const move = el.querySelector('.sl-move'), tie = el.querySelector('.sl-tie');
+      const move = el.querySelector('.marker-move'), tie = el.querySelector('.marker-tie');
       if (move) move.style.cssText = sp.moveStyle(sp.off);
       if (tie) {
         // 角度取與上一次最接近的等價值，避免從 170° 轉到 -170° 時繞遠路轉一整圈
@@ -1145,7 +1145,7 @@ window.MapApp = (() => {
       const point = !photoLayerOn && option.value ? effectiveSpots().find(p => String(p.num) === option.value) : null;
       if (point && MOD('spotListMarkers')) {
         const marker = document.createElement('span');
-        marker.className = 'sl-list-marker';
+        marker.className = 'ctl-list-marker';
         marker.setAttribute('aria-hidden', 'true');
         marker.innerHTML = spotIcon(point, 0).html;
         button.appendChild(marker);
@@ -1153,7 +1153,7 @@ window.MapApp = (() => {
       const label = document.createElement('span');
       label.textContent = option.textContent;
       button.appendChild(label);
-      button.className = 'sl-filter-option';
+      button.className = 'ctl-filter-option';
       button.setAttribute('aria-current', String(option.selected));
       button.onclick = () => { sel.value = option.value; close(); sel.dispatchEvent(new Event('change')); syncFilterMenu(); trigger.focus(); };
       options.appendChild(button);
@@ -1176,15 +1176,15 @@ window.MapApp = (() => {
   function renderSpotList(box) {
     const pts = effectiveSpots().sort((a, b) => a.num - b.num);
     box.style.display = '';
-    box.innerHTML = '<div class="sl-spot-list-heading">' + esc(t('spot_list_heading')) + ' <span class="sl-spot-count">' + pts.length + '</span></div>' +
+    box.innerHTML = '<div class="ctl-spot-list-heading">' + esc(t('spot_list_heading')) + ' <span class="ctl-spot-count">' + pts.length + '</span></div>' +
       pts.map(p =>
-        '<button type="button" class="sl-spot-list-item" data-num="' + p.num + '">' +
-          (MOD('spotListMarkers') ? '<span class="sl-list-marker" aria-hidden="true">' + spotIcon(p, 0).html + '</span>' : '') +
-          '<span class="sl-spot-list-label">' + spotNumLabel(p) + '</span>' +
-          (p.area ? '<span class="sl-spot-list-area">' + esc(p.area) + '</span>' : '') +
+        '<button type="button" class="ctl-spot-list-item" data-num="' + p.num + '">' +
+          (MOD('spotListMarkers') ? '<span class="ctl-list-marker" aria-hidden="true">' + spotIcon(p, 0).html + '</span>' : '') +
+          '<span class="ctl-spot-list-label">' + spotNumLabel(p) + '</span>' +
+          (p.area ? '<span class="ctl-spot-list-area">' + esc(p.area) + '</span>' : '') +
         '</button>'
       ).join('');
-    box.querySelectorAll('.sl-spot-list-item').forEach(btn => {
+    box.querySelectorAll('.ctl-spot-list-item').forEach(btn => {
       btn.onclick = () => {
         const pt = effectiveSpots().find(p => p.num === +btn.dataset.num);
         if (pt) { emitHook('panelReset'); openPanel(pt); revealSpot(pt); }
@@ -1194,14 +1194,14 @@ window.MapApp = (() => {
 
   // 類別名稱只供顯示；內部 key、篩選與樣式維持原值。
   function categoryDisplayName(item) {
-    const label = typeof item.catLabel === 'string' ? item.catLabel.trim() : '';
+    const label = typeof item.cat_label === 'string' ? item.cat_label.trim() : '';
     return label && !(item.cat === 'new' && ['new', '新增點位'].includes(label))
       ? label : String(META.title || '').trim();
   }
 
   /* ---------- legend ---------- */
   // 圖例的分類清單。用 effectiveSpots() 而非 SPOTS：訪客建立的點位可能帶了一個這張地圖
-  // 原本沒有的分類（newspot.php 已把 catLabel／color 存進紀錄），不從這裡推導的話，
+  // 原本沒有的分類（newspot.php 已把 cat_label／color 存進紀錄），不從這裡推導的話，
   // 那些點會畫在地圖上、圖例卻沒有對應的一格可以開關。投稿載入後會再跑一次。
   const urlCats = (params.get('cat') || '').split(',').map(s => s.trim()).filter(Boolean);
   const catDefaulted = {};   // ?cat= 的預設只對「第一次出現」的分類套用，不覆蓋使用者後來按過的開關
@@ -1228,14 +1228,14 @@ window.MapApp = (() => {
       const listId = 'category-directory-' + index;
       const config = APP.categoryDirectory?.[category.key];
       const label = typeof config?.label === 'string' && config.label.trim() ? config.label : category.label;
-      section.className = 'sl-directory-section';
+      section.className = 'ctl-directory-section';
       section.innerHTML =
-        '<button type="button" class="sl-directory-toggle" aria-expanded="' + expanded + '" aria-controls="' + listId + '">' +
+        '<button type="button" class="ctl-directory-toggle" aria-expanded="' + expanded + '" aria-controls="' + listId + '">' +
           '<span>' + esc(label) + '</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>' +
-        '<div class="sl-directory-content" id="' + listId + '"' + (expanded ? '' : ' hidden') + '></div>';
+        '<div class="ctl-directory-content" id="' + listId + '"' + (expanded ? '' : ' hidden') + '></div>';
       const toggle = section.querySelector('button');
       toggle.style.setProperty('--directory-color', category.color);
-      const list = section.querySelector('.sl-directory-content');
+      const list = section.querySelector('.ctl-directory-content');
       const appendText = (tag, text) => {
         if (typeof text !== 'string' || !text.trim()) return;
         const element = document.createElement(tag);
@@ -1245,7 +1245,7 @@ window.MapApp = (() => {
       const appendPoints = groupPoints => {
         if (!groupPoints.length) return;
         const items = document.createElement('ul');
-        items.className = 'sl-directory-list';
+        items.className = 'ctl-directory-list';
         groupPoints.forEach(point => {
           const item = document.createElement('li');
           const button = document.createElement('button');
@@ -1274,7 +1274,7 @@ window.MapApp = (() => {
       appendPoints([...remaining.values()]);
       toggle.onclick = () => {
         const expand = openDirectoryCategory !== category.key;
-        const previous = directory.querySelector('.sl-directory-toggle[aria-expanded="true"]');
+        const previous = directory.querySelector('.ctl-directory-toggle[aria-expanded="true"]');
         if (previous) {
           previous.setAttribute('aria-expanded', 'false');
           document.getElementById(previous.getAttribute('aria-controls')).hidden = true;
@@ -1291,7 +1291,7 @@ window.MapApp = (() => {
   function buildLegend() {
     const directory = document.getElementById('categoryDirectory');
     if (directory) {
-      if (directory.classList.contains('sl-exhibit-html')) {
+      if (directory.classList.contains('ctl-exhibit-html')) {
         const labels = new Map(CATS.map(category => [category.key, category.label]));
         directory.querySelectorAll('[data-exhibit-category]').forEach(element => {
           const label = labels.get(element.dataset.exhibitCategory);
@@ -1330,25 +1330,25 @@ window.MapApp = (() => {
       panelRevealFrame = requestAnimationFrame(() => { panelRevealFrame = 0; if (!panelUserMoved && current) revealSpot(current, true, true, deepZoom || undefined); });
     }).observe(panel);
   }
-  // 手機底部卡片（點位卡、迷你列）升起時，左上卡的高度只到它的上緣：把上緣位置寫進 --sl-sheet-top，
+  // 手機底部卡片（點位卡、迷你列）升起時，左上卡的高度只到它的上緣：把上緣位置寫進 --sheet-top，
   // control-card.css 拿來限制左上卡的 max-height，內容超過就在卡片裡捲動，不會被底部卡片蓋住又捲不到。
   // 用版面尺寸推算（底部固定、高度已知），不讀進場動畫中的實際位置，拖曳時位移也不影響。
   function syncSheetTop() {
     const root = document.documentElement;
-    if (!window.matchMedia(MOBILE_MQ).matches) { root.style.removeProperty('--sl-sheet-top'); return; }
+    if (!window.matchMedia(MOBILE_MQ).matches) { root.style.removeProperty('--sheet-top'); return; }
     let top = Infinity;
     const panel = document.getElementById('panel');
     if (panel && panel.classList.contains('open')) top = Math.min(top, window.innerHeight - (parseFloat(getComputedStyle(panel).bottom) || 0) - panel.offsetHeight);
-    const mini = document.querySelector('.sl-mp-mini:not([hidden])');
+    const mini = document.querySelector('.sound-mini:not([hidden])');
     if (mini) top = Math.min(top, window.innerHeight - (parseFloat(getComputedStyle(mini).bottom) || 0) - mini.offsetHeight);
-    if (top === Infinity) root.style.removeProperty('--sl-sheet-top');
-    else root.style.setProperty('--sl-sheet-top', Math.round(top) + 'px');
+    if (top === Infinity) root.style.removeProperty('--sheet-top');
+    else root.style.setProperty('--sheet-top', Math.round(top) + 'px');
   }
   function watchSheetTop() {
     if (EMBED || BARE) return;
     const panel = document.getElementById('panel');
     if (panel && window.ResizeObserver) new ResizeObserver(syncSheetTop).observe(panel);
-    // 迷你列的出現與高度由聲音外掛改 body 的 class 與 --sl-mini-gap，跟著它們同步
+    // 迷你列的出現與高度由聲音外掛改 body 的 class 與 --sound-mini-gap，跟著它們同步
     if (window.MutationObserver) new MutationObserver(syncSheetTop).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
     window.addEventListener('resize', syncSheetTop);
     syncSheetTop();
@@ -1392,10 +1392,10 @@ window.MapApp = (() => {
     panel.removeAttribute('inert'); panel.removeAttribute('aria-hidden');
     current = c;
     const cat = CATS.find(x => x.key === c.cat) || { label: '', color: '' };
-    document.getElementById('pCat').textContent = categoryDisplayName(c);
-    document.getElementById('pCat').style.color = c.markerColor ? c.color : cat.color; // 單點有自訂色時，類別字樣跟著這個顏色
-    document.getElementById('pTitle').textContent = spotTitle(c);
-    document.getElementById('pSub').innerHTML = spotSub(c);
+    document.getElementById('panelCat').textContent = categoryDisplayName(c);
+    document.getElementById('panelCat').style.color = c.marker_color ? c.color : cat.color; // 單點有自訂色時，類別字樣跟著這個顏色
+    document.getElementById('panelTitle').textContent = spotTitle(c);
+    document.getElementById('panelSub').innerHTML = spotSub(c);
     const panelWasOpen = document.getElementById('panel').classList.contains('open');
     document.getElementById('panel').classList.add('open');
     if (!panelWasOpen) emitHook('panelOpen');   // 從關閉到打開才通知，同一張卡重畫不算
@@ -1422,8 +1422,8 @@ window.MapApp = (() => {
       if (!card) return;
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       card.classList.add('entry-highlight');
-      const playBtn = card.querySelector('.sl-play-btn');
-      if (playBtn) playBtn.classList.add('sl-invite');
+      const playBtn = card.querySelector('.audio-play-btn');
+      if (playBtn) playBtn.classList.add('is-invited');
       setTimeout(() => card.classList.remove('entry-highlight'), o.highlightMs || 2400);
     });
     return true;
@@ -1597,13 +1597,13 @@ window.MapApp = (() => {
     const c = current;
     const lat0 = c.lat, lon0 = c.lon;
     el.innerHTML =
-      '<label>' + esc(t('spot_marker_color')) + ' <input type="color" class="pt-color" value="' + esc(c.color) + '"></label><label><input type="checkbox" class="pt-inherit-color"' + (c.markerColor ? '' : ' checked') + '> ' + esc(t('spot_marker_inherit')) + '</label>' +
-      '<div class="mini pt-mini"></div><div class="spot-links-editor"><div class="spot-link-rows"></div><button type="button" class="btn small add-spot-link">' + esc(t('spot_link_add')) + '</button></div>' +
+      '<label>' + esc(t('spot_marker_color')) + ' <input type="color" class="spot-editor-color" value="' + esc(c.color) + '"></label><label><input type="checkbox" class="spot-editor-inherit-color"' + (c.marker_color ? '' : ' checked') + '> ' + esc(t('spot_marker_inherit')) + '</label>' +
+      '<div class="mini spot-editor-mini"></div><div class="spot-links-editor"><div class="spot-link-rows"></div><button type="button" class="btn small add-spot-link">' + esc(t('spot_link_add')) + '</button></div>' +
       '<div class="row">' +
-      '<button class="btn small pt-revert" type="button">' + esc(t('reset_location_btn')) + '</button>' +
-      '<button class="btn small pt-cancel" type="button">' + esc(t('cancel')) + '</button>' +
-      '<button class="btn primary small pt-save" type="button">' + esc(t('save_spot_btn')) + '</button>' +
-      '<span class="status pt-status"></span></div>';
+      '<button class="btn small spot-editor-revert" type="button">' + esc(t('reset_location_btn')) + '</button>' +
+      '<button class="btn small spot-editor-cancel" type="button">' + esc(t('cancel')) + '</button>' +
+      '<button class="btn primary small spot-editor-save" type="button">' + esc(t('save_spot_btn')) + '</button>' +
+      '<span class="status spot-editor-status"></span></div>';
     const rows = el.querySelector('.spot-link-rows');
     const addButton = el.querySelector('.add-spot-link');
     function addLink(value = {}) {
@@ -1615,29 +1615,29 @@ window.MapApp = (() => {
     }
     (Array.isArray(c.links) ? c.links : []).slice(0, 30).forEach(addLink);
     addButton.onclick = () => { if (rows.children.length < 30) { addLink(); rows.lastElementChild.querySelector('input').focus(); } };
-    const colorInput = el.querySelector('.pt-color');
-    const inheritColor = el.querySelector('.pt-inherit-color');
+    const colorInput = el.querySelector('.spot-editor-color');
+    const inheritColor = el.querySelector('.spot-editor-inherit-color');
     colorInput.disabled = inheritColor.checked;
     inheritColor.onchange = () => { colorInput.disabled = inheritColor.checked; };
-    const miniDiv = el.querySelector('.pt-mini');
+    const miniDiv = el.querySelector('.spot-editor-mini');
     const picker = engine.createMiniPicker(miniDiv, { lat: lat0, lon: lon0, zoom: 17 });
     el._picker = picker;
     const state = { lat: lat0, lon: lon0 };
     picker.onChange(pos => { state.lat = pos.lat; state.lon = pos.lon; });
 
-    el.querySelector('.pt-revert').onclick = () => {
+    el.querySelector('.spot-editor-revert').onclick = () => {
       picker.setPosition({ lat: c.origLat, lon: c.origLon }, { pan: true });
       state.lat = c.origLat; state.lon = c.origLon;
     };
-    el.querySelector('.pt-cancel').onclick = () => resetSpotEditor();
-    el.querySelector('.pt-save').onclick = () => savePositionEdit(c, state, el);
+    el.querySelector('.spot-editor-cancel').onclick = () => resetSpotEditor();
+    el.querySelector('.spot-editor-save').onclick = () => savePositionEdit(c, state, el);
   }
   async function savePositionEdit(orig, state, panel) {
-    const btn = panel.querySelector('.pt-save'); const status = panel.querySelector('.pt-status');
+    const btn = panel.querySelector('.spot-editor-save'); const status = panel.querySelector('.spot-editor-status');
     btn.disabled = true; status.textContent = t('saving');
     try {
       const links = [...panel.querySelectorAll('.spot-link-row')].map(row => ({ icon: row.querySelector('select').value, url: row.querySelector('input').value.trim() })).filter(link => link.url);
-      await submitSpotEdit(orig.num, { lat: state.lat, lon: state.lon, links, markerColor: panel.querySelector('.pt-inherit-color').checked ? '' : panel.querySelector('.pt-color').value });
+      await submitSpotEdit(orig.num, { lat: state.lat, lon: state.lon, links, marker_color: panel.querySelector('.spot-editor-inherit-color').checked ? '' : panel.querySelector('.spot-editor-color').value });
       resetSpotEditor();
     } catch (err) {
       status.textContent = t('save_failed', { err: err.message });
@@ -1649,8 +1649,8 @@ window.MapApp = (() => {
     const updated = effectiveSpots().find(p => p.num === itemNum);
     if (!updated) return;
     current = updated;
-    document.getElementById('pTitle').textContent = spotTitle(updated);
-    document.getElementById('pSub').innerHTML = spotSub(updated);
+    document.getElementById('panelTitle').textContent = spotTitle(updated);
+    document.getElementById('panelSub').innerHTML = spotSub(updated);
     renderNav(updated);
     renderEntries();
   }
@@ -1663,7 +1663,7 @@ window.MapApp = (() => {
     fd.append('name', fields.name || displayName());
     if (APP.csrf) fd.append('csrf', APP.csrf);
     ['lat', 'lon'].forEach(k => { if (fields[k] !== undefined && fields[k] !== null) fd.append(k, fields[k]); });
-    if (fields.markerColor !== undefined) fd.append('markerColor', fields.markerColor);
+    if (fields.marker_color !== undefined) fd.append('marker_color', fields.marker_color);
     if (fields.links !== undefined) fd.append('links', JSON.stringify(fields.links));
     const res = await fetch(apiUrl('editspot'), { method: 'POST', body: fd });
     const j = await res.json().catch(() => ({ error: 'HTTP ' + res.status }));
@@ -1767,7 +1767,7 @@ window.MapApp = (() => {
     const vs = spot.contentVersions || [];
     const last = vs[vs.length - 1] || { name: spot.addedBy, created_at: spot.addedAt };
     if (!last.name) return '';
-    return '<div class="story-by byline-text">' + esc(bylineText('spot', last.name, last.created_at)) + '</div>';
+    return '<div class="story-by entry-byline-text">' + esc(bylineText('spot', last.name, last.created_at)) + '</div>';
   }
   function addFeaturedStar(card, entry) {
     const editable = !EMBED && can('manage_contrib');
@@ -1862,7 +1862,7 @@ window.MapApp = (() => {
     gwrap.className = 'gallery';   // 大卡片模式時靠這個 class 排成多欄
     if (!entries.length && MOD('upload') && (APP.gated || APP.contributionAccess?.open)) gwrap.innerHTML = '<div class="sc-empty" style="margin-top:12px">' + esc(t('photos_empty')) + '</div>';
     entries.forEach(e => {
-      const d = document.createElement('div'); d.className = 'entry sl-kind-' + kindOf(e); d.dataset.entryId = e.id;
+      const d = document.createElement('div'); d.className = 'entry entry-kind-' + kindOf(e); d.dataset.entryId = e.id;
       const alt = esc(e.comment || (current.chair || current.theme || t('contrib_photo_alt')));
       const canEdit = canEditEntry(e);
       // 只有預覽區依型別換掉，底下的 meta／編輯／刪除／歷史四段所有型別完全共用
@@ -1870,19 +1870,19 @@ window.MapApp = (() => {
         (e.comment ? (['text', 'photo'].includes(kindOf(e)) && e.html ? '<div class="txt sc-md">' + e.html + '</div>' : '<div class="txt">' + esc(e.comment) + '</div>') : '') +
         '<div class="entry-footer"><span class="entry-link-actions"></span><div class="entry-actions">' +
         (canEdit ? '<button class="btn small entry-icon-action edit-btn" type="button" title="' + esc(t('edit')) + '" aria-label="' + esc(t('edit')) + '"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>' : '') +
-        (!EMBED && MOD('entryHistory') && e.editHistory && e.editHistory.length > 1 ? '<button class="btn small entry-icon-action hist-btn" type="button" title="' + esc(t('history_versions', { n: e.editHistory.length })) + '" aria-label="' + esc(t('history_versions', { n: e.editHistory.length })) + '"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></button>' : '') +
-        (!EMBED && isMine(e) ? '<button class="btn small danger entry-icon-action del-btn" type="button" title="' + esc(t('delete')) + '" aria-label="' + esc(t('delete')) + '"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>' : '') + '</div>' + entryLicenseHtml(e) + '</div>' +
+        (!EMBED && MOD('entryHistory') && e.editHistory && e.editHistory.length > 1 ? '<button class="btn small entry-icon-action entry-history-btn" type="button" title="' + esc(t('history_versions', { n: e.editHistory.length })) + '" aria-label="' + esc(t('history_versions', { n: e.editHistory.length })) + '"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></button>' : '') +
+        (!EMBED && isMine(e) ? '<button class="btn small danger entry-icon-action entry-delete-btn" type="button" title="' + esc(t('delete')) + '" aria-label="' + esc(t('delete')) + '"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>' : '') + '</div>' + entryLicenseHtml(e) + '</div>' +
         '</div><div class="photo-editor" style="display:none"></div><div class="photo-history" style="display:none"></div>';
       addFeaturedStar(d, e);
-      const open = d.querySelector('.sl-open');   // 文字與音訊沒有這個元素：文字不開燈箱，音訊直接在卡片上聽
+      const open = d.querySelector('.entry-preview-open');   // 文字與音訊沒有這個元素：文字不開燈箱，音訊直接在卡片上聽
       if (open) {
         open.onclick = () => openLightbox(e);
         open.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openLightbox(e); } };
       }
-      if (d.querySelector('.sl-aplay')) wireAudioPlayer(d, e.item_num);
-      const del = d.querySelector('.del-btn'); if (del) del.onclick = () => deleteEntry(e.id);
+      if (d.querySelector('.audio-player')) wireAudioPlayer(d, e.item_num);
+      const del = d.querySelector('.entry-delete-btn'); if (del) del.onclick = () => deleteEntry(e.id);
       const edbtn = d.querySelector('.edit-btn'); if (edbtn) edbtn.onclick = () => togglePhotoEditor(e, d);
-      const hbtn = d.querySelector('.hist-btn'); if (hbtn) hbtn.onclick = () => togglePhotoEditHistory(e, d);
+      const hbtn = d.querySelector('.entry-history-btn'); if (hbtn) hbtn.onclick = () => togglePhotoEditHistory(e, d);
       const actions = d.querySelector('.entry-actions');
       if (actions) entryActionFns.forEach(fn => { const el = fn(e); if (el) (el.dataset.entryLink ? d.querySelector('.entry-link-actions') : actions).appendChild(el); });
       const footer = d.querySelector('.entry-footer');
@@ -1908,25 +1908,25 @@ window.MapApp = (() => {
     };
     return b;
   }
-  // 卡片牆的預覽區。`.sl-open` 是「點了會開燈箱」的標記，只有需要放大／播放的型別才給。
+  // 卡片牆的預覽區。`.entry-preview-open` 是「點了會開燈箱」的標記，只有需要放大／播放的型別才給。
   function entryPreviewHtml(e, alt) {
     const def = kindDef(e);
-    const dur = e.duration ? '<span class="sl-dur">' + esc(fmtDur(e.duration)) + '</span>' : '';
+    const dur = e.duration ? '<span class="audio-duration">' + esc(fmtDur(e.duration)) + '</span>' : '';
     if (def.box === 'image') {
-      return '<img class="sl-open" src="' + esc(entryThumbUrl(e) || '') + '" loading="lazy" decoding="async" alt="' + alt + '" role="button" aria-haspopup="dialog" tabindex="0">';
+      return '<img class="entry-preview-open" src="' + esc(entryThumbUrl(e) || '') + '" loading="lazy" decoding="async" alt="' + alt + '" role="button" aria-haspopup="dialog" tabindex="0">';
     }
     if (def.box === 'video') {
       // 只鋪封面圖不放 <video>：一個點位可能有十幾則投稿，全部掛播放器等於同時開十幾條連線
       const poster = entryThumbUrl(e);
-      return '<div class="sl-prev sl-prev-video sl-open" role="button" tabindex="0" aria-label="' + alt + '">' +
+      return '<div class="entry-preview entry-preview-video entry-preview-open" role="button" tabindex="0" aria-label="' + alt + '">' +
         (poster
           ? '<img src="' + esc(poster) + '" loading="lazy" decoding="async" alt="' + alt + '">'
-          : '<div class="sl-prev-blank"><i class="fa-solid ' + def.icon + '"></i></div>') +
-        '<span class="sl-play"><i class="fa-solid fa-play"></i></span>' + dur + '</div>';
+          : '<div class="entry-preview-blank"><i class="fa-solid ' + def.icon + '"></i></div>') +
+        '<span class="audio-play"><i class="fa-solid fa-play"></i></span>' + dur + '</div>';
     }
     if (def.box === 'audio') {
       // 音訊反過來：沒有東西好放大，直接在卡片上聽最省事
-      return '<div class="sl-prev sl-prev-audio">' + audioPlayerHtml(entryFullUrl(e), e.duration) + '</div>';
+      return '<div class="entry-preview entry-preview-audio">' + audioPlayerHtml(entryFullUrl(e), e.duration) + '</div>';
     }
     return '';   // 文字投稿沒有預覽區，內容就是底下 meta 裡的 .txt
   }
@@ -1934,27 +1934,27 @@ window.MapApp = (() => {
   // 卡片牆與說明區的主要聲音內容共用同一個元件；headless 的 <audio> 仍吃 preload=none，捲過不會下載。
   function audioPlayerHtml(src, dur, opts) {
     opts = opts || {};
-    return '<div class="sl-aplay' + (opts.big ? ' sl-aplay-lg' : '') + '">' +
+    return '<div class="audio-player' + (opts.big ? ' audio-player-lg' : '') + '">' +
       '<audio preload="none" src="' + esc(src || '') + '"></audio>' +
-      '<button class="sl-play-btn sl-aplay-btn" type="button" aria-label="' + esc(t('play_audio_btn')) + '"><i class="fa-solid fa-play"></i></button>' +
-      '<div class="sl-aplay-main">' +
-        '<div class="sl-aplay-bar"><div class="sl-aplay-fill"></div></div>' +
-        '<div class="sl-aplay-time"><span class="sl-aplay-cur">0:00</span><span class="sl-aplay-dur">' + esc(dur ? fmtDur(dur) : '') + '</span></div>' +
+      '<button class="audio-play-btn audio-player-btn" type="button" aria-label="' + esc(t('play_audio_btn')) + '"><i class="fa-solid fa-play"></i></button>' +
+      '<div class="audio-player-main">' +
+        '<div class="audio-player-bar"><div class="audio-player-fill"></div></div>' +
+        '<div class="audio-player-time"><span class="audio-player-cur">0:00</span><span class="audio-player-dur">' + esc(dur ? fmtDur(dur) : '') + '</span></div>' +
       '</div></div>';
   }
-  // 幫一顆 .sl-aplay 接上互動：播放鍵切換、進度條點擊／拖曳定位、目前時間更新；
+  // 幫一顆 .audio-player 接上互動：播放鍵切換、進度條點擊／拖曳定位、目前時間更新；
   // itemNum 有給值時順便接上 bindAudioPlayState()，讓地圖標記的播放脈衝對這顆播放器也生效。
   function wireAudioPlayer(root, itemNum) {
-    const wrap = root.querySelector('.sl-aplay'); if (!wrap) return;
+    const wrap = root.querySelector('.audio-player'); if (!wrap) return;
     const audio = wrap.querySelector('audio');
-    const btn = wrap.querySelector('.sl-aplay-btn');
+    const btn = wrap.querySelector('.audio-player-btn');
     const icon = btn.querySelector('i');
-    const bar = wrap.querySelector('.sl-aplay-bar');
-    const fill = wrap.querySelector('.sl-aplay-fill');
-    const curEl = wrap.querySelector('.sl-aplay-cur');
-    const durEl = wrap.querySelector('.sl-aplay-dur');
+    const bar = wrap.querySelector('.audio-player-bar');
+    const fill = wrap.querySelector('.audio-player-fill');
+    const curEl = wrap.querySelector('.audio-player-cur');
+    const durEl = wrap.querySelector('.audio-player-dur');
     btn.onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
-    audio.addEventListener('play', () => { icon.className = 'fa-solid fa-pause'; btn.classList.remove('sl-invite'); });
+    audio.addEventListener('play', () => { icon.className = 'fa-solid fa-pause'; btn.classList.remove('is-invited'); });
     audio.addEventListener('pause', () => { icon.className = 'fa-solid fa-play'; });
     audio.addEventListener('ended', () => { icon.className = 'fa-solid fa-play'; });
     audio.addEventListener('timeupdate', () => {
@@ -1986,37 +1986,37 @@ window.MapApp = (() => {
   function buildPhotoEditorPanel(e, panel, opts) {
     opts = opts || {};
     panel.innerHTML =
-      '<textarea class="pe-cmt" placeholder="' + esc(t('write_something_placeholder')) + '">' + esc(e.comment || '') + '</textarea>' +
-      '<label class="c-lab">' + esc(t('related_spot_label')) + '</label>' +
-      '<select class="pe-spot"></select>' +
-      '<div class="mini pe-mini"></div>' +
-      '<div class="loc pe-loc"></div>' +
-      '<div class="row"><button class="btn small pe-cancel" type="button">' + esc(t('cancel')) + '</button><button class="btn primary small pe-save" type="button">' + esc(t('save')) + '</button><span class="status pe-status"></span></div>';
-    const sel = panel.querySelector('.pe-spot');
+      '<textarea class="photo-editor-comment" placeholder="' + esc(t('write_something_placeholder')) + '">' + esc(e.comment || '') + '</textarea>' +
+      '<label class="contrib-card-label">' + esc(t('related_spot_label')) + '</label>' +
+      '<select class="photo-editor-spot"></select>' +
+      '<div class="mini photo-editor-mini"></div>' +
+      '<div class="loc photo-editor-location"></div>' +
+      '<div class="row"><button class="btn small photo-editor-cancel" type="button">' + esc(t('cancel')) + '</button><button class="btn primary small photo-editor-save" type="button">' + esc(t('save')) + '</button><span class="status photo-editor-status"></span></div>';
+    const sel = panel.querySelector('.photo-editor-spot');
     sel.innerHTML = spotOptionsHtml(e.item_num);
-    const miniDiv = panel.querySelector('.pe-mini');
+    const miniDiv = panel.querySelector('.photo-editor-mini');
     const lat0 = typeof e.lat === 'number' ? e.lat : META.center[0];
     const lon0 = typeof e.lon === 'number' ? e.lon : META.center[1];
     const picker = engine.createMiniPicker(miniDiv, { lat: lat0, lon: lon0, zoom: 16 });
     panel._picker = picker;
     const state = { lat: lat0, lon: lon0, source: e.loc_source || 'manual' };
-    const locEl = panel.querySelector('.pe-loc');
-    locEl.innerHTML = locNote(state.source) + ' <span class="loc-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
+    const locEl = panel.querySelector('.photo-editor-location');
+    locEl.innerHTML = locNote(state.source) + ' <span class="location-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
     const setBorder = () => { miniDiv.style.borderColor = spotColorOf(sel.value ? +sel.value : null); };
     setBorder();
     sel.onchange = setBorder;
     const updLoc = (pos) => {
       state.lat = pos.lat; state.lon = pos.lon; state.source = 'manual';
-      locEl.innerHTML = locNote('manual') + ' <span class="loc-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
+      locEl.innerHTML = locNote('manual') + ' <span class="location-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
     };
     picker.onChange(updLoc);
 
-    panel.querySelector('.pe-cancel').onclick = () => {
+    panel.querySelector('.photo-editor-cancel').onclick = () => {
       picker.destroy(); panel._picker = null; panel.style.display = 'none'; panel.innerHTML = '';
       if (opts.onCancel) opts.onCancel();
     };
-    panel.querySelector('.pe-save').onclick = () => submitPhotoEdit(e, {
-      comment: panel.querySelector('.pe-cmt').value,
+    panel.querySelector('.photo-editor-save').onclick = () => submitPhotoEdit(e, {
+      comment: panel.querySelector('.photo-editor-comment').value,
       item_num: sel.value,
       lat: state.lat, lon: state.lon, loc_source: state.source,
     }, panel, picker, opts.onSaved);
@@ -2049,7 +2049,7 @@ window.MapApp = (() => {
     });
   }
   async function submitPhotoEdit(orig, vals, panel, picker, onSaved) {
-    const btn = panel.querySelector('.pe-save'); const status = panel.querySelector('.pe-status');
+    const btn = panel.querySelector('.photo-editor-save'); const status = panel.querySelector('.photo-editor-status');
     btn.disabled = true; status.textContent = t('saving');
     try {
       const fd = new FormData();
@@ -2086,16 +2086,16 @@ window.MapApp = (() => {
     const editor = container.querySelector('.photo-editor'); if (editor) { const p2 = editor._picker; if (p2) p2.destroy(); editor.style.display = 'none'; editor.innerHTML = ''; }
     panel.style.display = 'block';
     const list = (e.editHistory || []).slice().reverse();
-    panel.innerHTML = '<div class="hist-title">' + esc(t('photo_history_title')) + '</div>' +
+    panel.innerHTML = '<div class="entry-history-title">' + esc(t('photo_history_title')) + '</div>' +
       list.map((v, i) => {
         const isOrig = !v.edit_of;
-        return '<div class="hist-item"><div class="hist-meta">' + (i === 0 ? '<b>' + esc(t('latest_tag')) + '</b>・' : '') +
+        return '<div class="entry-history-item"><div class="entry-history-meta">' + (i === 0 ? '<b>' + esc(t('latest_tag')) + '</b>・' : '') +
           (MOD('entryByline') ? esc(bylineText('entry', v.name, v.photo_time || v.created_at)) + '・' : '') +
           (isOrig ? esc(t('original_submission_tag')) : '') +
-          (!EMBED && isMine(v) && !isOrig ? ' <button class="del-btn" type="button" data-id="' + esc(v.id) + '">' + esc(t('delete')) + '</button>' : '') + '</div>' +
-          '<div class="hist-txt">' + (v.comment ? esc(v.comment) : '<span class="sc-empty">' + esc(t('no_comment')) + '</span>') + '</div></div>';
+          (!EMBED && isMine(v) && !isOrig ? ' <button class="entry-delete-btn" type="button" data-id="' + esc(v.id) + '">' + esc(t('delete')) + '</button>' : '') + '</div>' +
+          '<div class="entry-history-text">' + (v.comment ? esc(v.comment) : '<span class="sc-empty">' + esc(t('empty_comment')) + '</span>') + '</div></div>';
       }).join('');
-    panel.querySelectorAll('.del-btn[data-id]').forEach(b => b.onclick = () => deleteEntry(b.dataset.id));
+    panel.querySelectorAll('.entry-delete-btn[data-id]').forEach(b => b.onclick = () => deleteEntry(b.dataset.id));
   }
 
   // 說明區的內容版本歷史：versions 是 effectiveSpots() 算出的 contentVersions（舊到新），這裡新到舊列出
@@ -2110,14 +2110,14 @@ window.MapApp = (() => {
       // 文字區塊的內容優先當預覽，沒有文字才退回其他區塊的說明文字
       const first = blocks.slice().sort((a, b) => (b.kind === 'text') - (a.kind === 'text'))
         .map(b => { const d = spotContentDef(b); return d && d.summary ? d.summary(b) : ''; }).find(x => x);
-      return first ? esc(first.length > 60 ? first.slice(0, 60) + '…' : first) : '<span class="sc-empty">' + esc(t('no_comment')) + '</span>';
+      return first ? esc(first.length > 60 ? first.slice(0, 60) + '…' : first) : '<span class="sc-empty">' + esc(t('empty_comment')) + '</span>';
     };
-    el.innerHTML = '<div class="hist-title">' + esc(t('desc_history_title')) + '</div>' +
+    el.innerHTML = '<div class="entry-history-title">' + esc(t('desc_history_title')) + '</div>' +
       versions.slice().reverse().map((v, i) =>
-        '<div class="hist-item"><div class="hist-meta">' + (i === 0 ? '<b>' + esc(t('latest_tag')) + '</b>・' : '') +
+        '<div class="entry-history-item"><div class="entry-history-meta">' + (i === 0 ? '<b>' + esc(t('latest_tag')) + '</b>・' : '') +
         (MOD('spotByline') ? esc(bylineText('spot', v.name, v.created_at)) + '・' : '') + esc(t('content_blocks_count', { n: v.blocks.length })) +
         (v.baseline ? esc(t('original_submission_tag')) : '') + '</div>' +
-        '<div class="hist-txt">' + preview(v.blocks) + '</div>' +
+        '<div class="entry-history-text">' + preview(v.blocks) + '</div>' +
         (i > 0 && canRestore ? '<button class="btn small sc-restore" type="button" data-i="' + i + '">' + esc(t('content_history_restore_btn')) + '</button>' : '') +
         '</div>').join('');
     el.querySelectorAll('.sc-restore').forEach(b => {
@@ -2174,7 +2174,7 @@ window.MapApp = (() => {
     if (shotTime) rows.push([t('info_shot_time'), fmtTime(shotTime)]);
     if (e.lat != null && e.lon != null) rows.push([t('info_coords'), (+e.lat).toFixed(5) + ', ' + (+e.lon).toFixed(5)]);
     if (!e.spotBlock) rows.push([t('info_loc_source'), locNote(e.loc_source)]);   // 說明區照片區塊沒有自己的座標
-    return rows.map(r => '<div class="lbi-row"><span class="lbi-k">' + r[0] + '</span><span class="lbi-v">' + r[1] + '</span></div>').join('');
+    return rows.map(r => '<div class="lb-info-row"><span class="lb-info-key">' + r[0] + '</span><span class="lb-info-value">' + r[1] + '</span></div>').join('');
   }
   // 傳整筆投稿資料進來，才能連留言／說明文字一起顯示成卡片（不只圖片+姓名時間）
   function openLightbox(e, url) {
@@ -2216,7 +2216,7 @@ window.MapApp = (() => {
       (!EMBED && isMine(e) ? '<button class="btn small danger entry-icon-action" type="button" id="lbDelBtn" title="' + esc(t('delete')) + '" aria-label="' + esc(t('delete')) + '"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>' : '');
     const cap = document.getElementById('lbCap');
     cap.style.display = '';
-    cap.innerHTML = infoBtn + (who ? '<div class="lb-who byline-text">' + who + '</div>' : '') + txt + (!e.spotBlock ? '<div class="entry-footer"><span class="lb-link-actions"></span>' + (actions ? '<div class="lb-actions">' + actions + '</div>' : '') + entryLicenseHtml(e) + '</div>' : '') +
+    cap.innerHTML = infoBtn + (who ? '<div class="lb-who entry-byline-text">' + who + '</div>' : '') + txt + (!e.spotBlock ? '<div class="entry-footer"><span class="lb-link-actions"></span>' + (actions ? '<div class="lb-actions">' + actions + '</div>' : '') + entryLicenseHtml(e) + '</div>' : '') +
       '<div class="lb-info" id="lbInfo" style="display:none"></div>';
     if (!e.spotBlock) entryActionFns.forEach(fn => { const el = fn(e); if (el?.dataset.entryLink) cap.querySelector('.lb-link-actions').appendChild(el); });
     if (!e.spotBlock) { const footer = cap.querySelector('.entry-footer'); footer.insertBefore(citationButton(e), footer.querySelector('.entry-license')); }
@@ -2287,7 +2287,7 @@ window.MapApp = (() => {
   function srcTone(src) { return (SRC_META[src] || SRC_META.default).tone; }
   function locNote(src) {
     const m = SRC_META[src] || SRC_META.default;
-    return '<span class="loc-src ' + m.tone + '"><i class="fa-solid ' + m.icon + '"></i> ' + esc(t(m.key)) + '</span>';
+    return '<span class="location-source ' + m.tone + '"><i class="fa-solid ' + m.icon + '"></i> ' + esc(t(m.key)) + '</span>';
   }
 
   // 地圖標記角標與「投稿」鈕的數字：所有型別一起算（文字投稿也是一則投稿）
@@ -2347,7 +2347,7 @@ window.MapApp = (() => {
       });
       // 投稿裡可能含 kind:'newspot'（訪客建立的點位），分類與圖例得重算一次才看得到那些點
       refreshMapAndFilters(); emitHook('stateChange');
-      if (current && document.querySelector('#categoryDirectory.sl-exhibit-html')) refreshCurrentSpot(current.num);
+      if (current && document.querySelector('#categoryDirectory.ctl-exhibit-html')) refreshCurrentSpot(current.num);
       // 注意：這裡不因為 filterPerson 記得先前篩選就把地圖對焦過去——那樣專案層級的進站縮放
       // 會被投稿者自己散落各地的投稿位置拉開，核心點位範圍反而被壓縮成一小塊。進站永遠維持
       // boot() 那份只看 SPOTS 的縮放；使用者自己從下拉選單「重新選取」投稿者時（見下方
@@ -2377,10 +2377,10 @@ window.MapApp = (() => {
         '</details>';
     }
     document.getElementById('foot').innerHTML =
-      (META.source ? '<div class="foot-src">' + esc(t('source_label', { src: META.source })) + '</div>' : '') +
+      (META.source ? '<div class="ctl-foot-src">' + esc(t('source_label', { src: META.source })) + '</div>' : '') +
       srcLinks +
-      (META.credit ? '<div class="foot-src">' + esc(META.credit) + '</div>' : '') +
-      '<div class="foot-note">' + esc(t('contrib_public_notice')) + '<a href="' + esc(APP.base) + 'privacy" target="_blank" rel="noopener">' + esc(t('privacy_link_text')) + '</a></div>';
+      (META.credit ? '<div class="ctl-foot-src">' + esc(META.credit) + '</div>' : '') +
+      '<div class="ctl-foot-note">' + esc(t('contrib_public_notice')) + '<a href="' + esc(APP.base) + 'privacy" target="_blank" rel="noopener">' + esc(t('privacy_link_text')) + '</a></div>';
 
     rebuildCats();   // 此時 CONTRIB 還是空的，結果就是 SPOTS 的分類；投稿載入後會再算一次
 
@@ -2477,7 +2477,7 @@ window.MapApp = (() => {
       : savedCollapsed !== null ? savedCollapsed === '1'
       : window.matchMedia(MOBILE_MQ).matches;
     if (startCollapsed) { controls.classList.add('collapsed'); document.getElementById('collapseBtn').innerHTML = chevron(true); }
-    const htmlDirectory = document.querySelector('#categoryDirectory.sl-exhibit-html');
+    const htmlDirectory = document.querySelector('#categoryDirectory.ctl-exhibit-html');
     if (htmlDirectory) {
       htmlDirectory.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -2489,7 +2489,7 @@ window.MapApp = (() => {
     const directoryExpand = document.getElementById('directoryExpandBtn');
     const setDirectoryExpanded = expanded => {
       if (!directoryExpand) return;
-      controls.classList.toggle('sl-directory-expanded', expanded);
+      controls.classList.toggle('ctl-directory-expanded', expanded);
       directoryExpand.setAttribute('aria-pressed', String(expanded));
       directoryExpand.firstElementChild.classList.toggle('fa-expand', !expanded);
       directoryExpand.firstElementChild.classList.toggle('fa-compress', expanded);
@@ -2499,7 +2499,7 @@ window.MapApp = (() => {
         setDirectoryExpanded(true);
       }
       directoryExpand.onclick = () => {
-        controls.classList.add('sl-directory-resizable');
+        controls.classList.add('ctl-directory-resizable');
         setDirectoryExpanded(directoryExpand.getAttribute('aria-pressed') !== 'true');
       };
     }
@@ -2511,7 +2511,10 @@ window.MapApp = (() => {
     };
 
     // 手機上點位卡（含聲音卡）從下面升起時，左上卡讓位：自動收合，不寫回偏好；之後使用者自己展開就照他的
+    // 網址明確帶 ?collapsed=0 時，進站那一次的開卡不收合（使用者指定要展開）
+    let keepExpandedOnce = urlCollapsed === '0';
     onHook('panelOpen', () => {
+      if (keepExpandedOnce) { keepExpandedOnce = false; return; }
       if (!window.matchMedia(MOBILE_MQ).matches || controls.classList.contains('collapsed')) return;
       controls.classList.add('collapsed');
       setDirectoryExpanded(false);
@@ -2535,7 +2538,7 @@ window.MapApp = (() => {
         photoLayerOn = on;
         plb.classList.toggle('on', on);
         apb.classList.toggle('on', !on);
-        document.body.classList.toggle('focus-contrib', on);
+        document.body.classList.toggle('is-focus-contrib', on);
         if (!on) filterPerson = '';   // 切回「全部」時，下拉選單改為點位清單，投稿者篩選狀態一併清掉
         rebuildPersonFilter();
         renderContribLayer();
@@ -2577,16 +2580,16 @@ window.MapApp = (() => {
 
     // 右上：手機收成漢堡（避免遮住卡片），點外部或 Esc 收合
     const trGroup = document.getElementById('topright');
-    const trToggle = document.getElementById('trToggle');
-    if (trToggle && trGroup) {
-      trToggle.onclick = () => {
+    const topRightToggle = document.getElementById('topRightToggle');
+    if (topRightToggle && trGroup) {
+      topRightToggle.onclick = () => {
         const open = trGroup.classList.toggle('open');
-        trToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        topRightToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       };
       document.addEventListener('click', e => {
         if (trGroup.classList.contains('open') && !trGroup.contains(e.target)) {
           trGroup.classList.remove('open');
-          trToggle.setAttribute('aria-expanded', 'false');
+          topRightToggle.setAttribute('aria-expanded', 'false');
         }
       });
     }
@@ -2604,7 +2607,7 @@ window.MapApp = (() => {
           if (!Number.isFinite(lat) || !Number.isFinite(lon)) { alert(t('locate_failed')); return; }
           engine.setMarkerLayer('location', [{
             id: 'me', lat, lon, size: [20, 20], anchor: [10, 10],
-            html: '<div class="sl-user-location" role="img" aria-label="' + esc(t('locate_here')) + '"></div>',
+            html: '<div class="marker-user-location" role="img" aria-label="' + esc(t('locate_here')) + '"></div>',
           }]);
           engine.setView([lat, lon], Math.max(16, engine.getZoom()), { animate: true });
         } finally { finish(); }
@@ -2655,7 +2658,7 @@ window.MapApp = (() => {
         if (lb && getComputedStyle(lb).display !== 'none') { closeLightbox(); return; }   // 燈箱在最上層，先只關它
         if (closeNavMenu(true)) return;
         closePanel(); closeUnlock(); closePin(); closeAdminRedeem(); closeShortcuts(); emitHook('closeAll');
-        const trG = document.getElementById('topright'), trT = document.getElementById('trToggle');
+        const trG = document.getElementById('topright'), trT = document.getElementById('topRightToggle');
         if (trG) { trG.classList.remove('open'); if (trT) trT.setAttribute('aria-expanded', 'false'); }
       }
       else if (k === 'r') { resetView(); }
@@ -2742,8 +2745,8 @@ window.MapApp = (() => {
     emitHook('blockFocus', id);
     const el = [...document.querySelectorAll('#entries .sc-block')].find(x => x.dataset.blockId === id);
     if (!el) return;
-    const play = el.querySelector('.sl-play-btn');
-    if (play) play.classList.add('sl-invite');
+    const play = el.querySelector('.audio-play-btn');
+    if (play) play.classList.add('is-invited');
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   function hideSkeleton() {

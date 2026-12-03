@@ -1,9 +1,9 @@
 <?php
 // 設定管理者登入（CLI only）。秘密一律從終端機輸入，不經參數與指令歷史，只存雜湊於 state/。
-//   php tools/admin_setup.php status
-//   php tools/admin_setup.php pin
-//   php tools/admin_setup.php account
-//   php tools/admin_setup.php strip-pin   已有雜湊登入時，自動移除 config.php 裡的明文 primary_pin
+//   php tools/admin-setup.php status
+//   php tools/admin-setup.php pin
+//   php tools/admin-setup.php account
+//   php tools/admin-setup.php strip-pin   已有雜湊登入時，自動移除 config.php 裡的明文 primary_pin
 if (PHP_SAPI !== 'cli') { fwrite(STDERR, "CLI only\n"); exit(1); }
 require_once __DIR__ . '/../api/security.php';
 require_once __DIR__ . '/../api/accounts.php';
@@ -92,5 +92,5 @@ if ($cmd === 'account') {
     echo "已建立主要帳號 {$userid}\n";
     exit(0);
 }
-fwrite(STDERR, "usage: php admin_setup.php status | pin | account\n");
+fwrite(STDERR, "usage: php admin-setup.php status | pin | account\n");
 exit(1);

@@ -180,5 +180,5 @@
   }
 
   // 供動態插入的欄位（例如對話框開啟時才建立的 input）事後呼叫
-  window.PinInput = { scan: scan };
+  window.SLPinInput = { scan: scan };
 })();

@@ -6,7 +6,7 @@ function souliong_hex_color(mixed $value, string $fallback): string
 }
 function souliong_spot_color(array $meta, array $spot): string
 {
-    if (is_string($spot['markerColor'] ?? null) && preg_match('/^#[0-9a-f]{6}$/iD', $spot['markerColor'])) return strtolower($spot['markerColor']);
+    if (is_string($spot['marker_color'] ?? null) && preg_match('/^#[0-9a-f]{6}$/iD', $spot['marker_color'])) return strtolower($spot['marker_color']);
     $cat = (string)($spot['cat'] ?? '');
     $category = souliong_hex_color($meta['categoryColors'][$cat] ?? null, '');
     if ($category !== '') return $category;

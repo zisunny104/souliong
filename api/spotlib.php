@@ -15,7 +15,7 @@ require_once __DIR__ . '/routes.php';
  *  spot_append_version() 與其呼叫端都以這份清單為準，不要各自硬編一份欄位名單。 */
 function spot_overridable_fields(): array
 {
-    return ['lat', 'lon', 'content', 'links', 'markerColor'];
+    return ['lat', 'lon', 'content', 'links', 'marker_color'];
 }
 
 /**
@@ -196,7 +196,7 @@ function spot_links_validate($links): array {
 /** 僅解析顯示名稱，不改寫分類識別碼或原始資料。 */
 function spot_category_display_name(array $meta, array $spot): string
 {
-    $label = trim((string)($spot['catLabel'] ?? ''));
+    $label = trim((string)($spot['cat_label'] ?? ''));
     if ($label === '' || (($spot['cat'] ?? '') === 'new' && in_array($label, ['new', '新增點位'], true))) {
         return trim((string)($meta['title'] ?? ''));
     }

@@ -33,7 +33,7 @@ license, owner_hash, src_hash, contrib_id, contrib_hash, edit_of, created_at
 - **公開網址代號與別名**（`api/aliases.php`，後台每張地圖的「網址設定」）：`meta.json` 的 `slug`（網址上顯示的名稱）與 `aliases`（別名清單）。資料不動、隨時可改。頁面網址（`<base>/<代號>[/…]`、`<base>/manager/<代號>[/…]`、`?p=<代號>`）用別名或舊代號開啟時，`index.php` 會 301 導向公開代號的同一位置，路徑其餘部分與 query 原樣帶過去（`#fragment` 由瀏覽器保留）；資料端點（`?api=…`、`list/`、`photo`、`layer/`…）與所有 POST 不導向，直接把別名換成內部代號處理，舊的圖片網址與表單送出照常運作。程式內組網址一律走 `Route`（它會自動換成公開代號），自己拼網址時用 `Route::pub($id)`。
 - **改名**（`<base>/renameproject`，僅主管理者）：真的把資料夾與資料裡的代號改掉（紀錄的 `project`、`photo`／`thumb`／`media` 路徑、專案 PIN 清單、社群預覽快取），舊代號自動變別名。執行前先做全站備份；改名後專案 PIN 登入與訪客投稿代碼解鎖會失效。
 
-點位紀錄欄位：`num, item_num, title, cat, catLabel, color, lat, lon, content`（非椅子主題可自訂欄位；`spotSub()` 會退回 `sub` 欄位。）
+點位紀錄欄位：`num, item_num, title, cat, cat_label, color, lat, lon, content`（非椅子主題可自訂欄位；`spotSub()` 會退回 `sub` 欄位。）
 
 ## 三、投稿型別（kind）：一個殼 ＋ 一組型別檔
 
@@ -75,7 +75,7 @@ license, owner_hash, src_hash, contrib_id, contrib_hash, edit_of, created_at
 ### 3.3 擷取在插件、呈現在核心
 
 投稿的「**擷取**」（選檔、轉檔、錄音、送出）整套受 `upload` 模組旗標控制，關掉就完全不該存在 → 留在插件。
-投稿的「**呈現**」（地圖圖層、卡片牆、燈箱）唯讀地圖也要看得到 → 必須在核心 `viewer.core.js`。
+投稿的「**呈現**」（地圖圖層、卡片牆、燈箱）唯讀地圖也要看得到 → 必須在核心 `viewer-core.js`。
 所以型別的知識刻意拆兩邊，沒有試圖用同一組 class 兩邊共用。
 
 擷取端：`assets/js/plugins/contribution.js` 是**與型別無關的殼**（批次佇列、進度、429 限流重試、
@@ -143,7 +143,7 @@ license, owner_hash, src_hash, contrib_id, contrib_hash, edit_of, created_at
   `spot_append_version()` 寫一筆稀疏版本紀錄：只帶這次改的欄位，沒提到的欄位不寫、也不會被蓋掉。
   寫入前會掃 `spots.jsonl` 找同 `item_num` 的起點紀錄來解析 `edit_of`；找不到起點紀錄就把 `edit_of` 留空，
   退回用 `item_num` 取最新一筆覆蓋——這是唯一沒辦法納入 `edit_of` 鏈的情況。
-- **`effectiveSpots()`**（`viewer.core.js`）比照 `effectiveEntries()`
+- **`effectiveSpots()`**（`viewer-core.js`）比照 `effectiveEntries()`
   的 origins/edits 分組演算法：有 `title` 的是起點，`edit_of` 指向它的是版本鏈，取最新一筆疊加顯示；
   沒有起點可循的（`item_num` 覆蓋那批）疊到對應 `num` 的起點上。
 
@@ -203,7 +203,7 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 
 - **後台**（`manager.php`）：`souliong_modules()` 逐一畫勾選框，送出後寫回 `meta.json`。
 - **樣板**（`view.php`）：`$mod = fn($key) => souliong_module_on($meta, $key);`，模組關閉時直接不輸出對應的按鈕／彈窗 HTML（不是用 CSS 藏起來）。
-- **前端邏輯**（`viewer.core.js`）：`MOD(key)` 讀 `window.APP.meta.features[key]`（同樣「沒設定＝開」），`canPost()` 把 `MOD('upload')` 併進解鎖判斷；凡是對應 DOM 可能不存在的地方都要 `if (el)` 再綁事件，全域鍵盤快速鍵／Esc 關閉等會不分模組狀態一律觸發的路徑也要能安全跳過（見各 `close*()` 函式的 null 檢查）。
+- **前端邏輯**（`viewer-core.js`）：`MOD(key)` 讀 `window.APP.meta.features[key]`（同樣「沒設定＝開」），`canPost()` 把 `MOD('upload')` 併進解鎖判斷；凡是對應 DOM 可能不存在的地方都要 `if (el)` 再綁事件，全域鍵盤快速鍵／Esc 關閉等會不分模組狀態一律觸發的路徑也要能安全跳過（見各 `close*()` 函式的 null 檢查）。
 
 `delegation`（管理者邀請登入）跟上面那些有專屬插件檔的模組不一樣（`homeLink` 也是，它只是核心模板裡的一顆連結），不是插件檔案，而是核心裡兩段既有 UI 的開關：地圖頁品牌區塊的彩蛋入口（連點六下開啟 `#pinDialog`，見 `setupBrandEgg()`）與邀請連結兌換彈窗 `#adminRedeemDialog`（見 `handleRedeemFragment()`）。關閉後這張地圖不會再讓人透過網址 fragment 兌換出新的專案 PIN，地圖頁上也不再有快速登入入口——但完全不影響 `config['primary_pin']`／`state/pins.json` 的主 PIN：主 PIN 是全域權限，一律能從 `/manager` 直接登入任何專案，這條路由不經過 `view.php`，不受這個旗標影響（見 `api/security.php` 的「主 PIN／專案 PIN」兩層設計）。適合「僅檢視、只有超級管理者能更新內容，不需要專案 PIN 或邀請代理」的部署。旗標關閉時，`manager.php` 不允許建立邀請連結與專案 PIN，`api/auth.php` 也不採用該專案的帳號型管理者與專案 PIN。
 
@@ -213,14 +213,14 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 
 ## 七、插件標準（plugin standard）
 
-有些功能不是每個專案都需要，做成「插件」比寫死在核心程式裡更乾淨：核心不認識任何特定插件，只提供一組掛勾點與一個基底類別；插件是 `assets/js/plugins/` 底下**獨立的檔案**，自己管理自己的 state、DOM、CSS，只在對應模組旗標開啟時才由 `view.php` 用 `<?php if ($mod('xxx')): ?>` 條件載入（讀完核心 `viewer.core.js` 之後）。關閉時整個檔案不會被讀進頁面，不留任何 HTML／`<script>` 痕跡——這是插件形式比原本散落在核心裡的 `if (MOD('xxx'))` 分支更乾淨的地方。
+有些功能不是每個專案都需要，做成「插件」比寫死在核心程式裡更乾淨：核心不認識任何特定插件，只提供一組掛勾點與一個基底類別；插件是 `assets/js/plugins/` 底下**獨立的檔案**，自己管理自己的 state、DOM、CSS，只在對應模組旗標開啟時才由 `view.php` 用 `<?php if ($mod('xxx')): ?>` 條件載入（讀完核心 `viewer-core.js` 之後）。關閉時整個檔案不會被讀進頁面，不留任何 HTML／`<script>` 痕跡——這是插件形式比原本散落在核心裡的 `if (MOD('xxx'))` 分支更乾淨的地方。
 
 一個合格的插件必須符合：
 
 1. **位置與命名**：`assets/js/plugins/<kebab-case-檔名>.js`，檔名中性、避免品牌名稱（例如 `share-link.js` 而非帶特定服務商名稱）；模組旗標的 key 維持 camelCase，跟 `api/features.php` 的 `souliong_modules()` 一致。
 2. **繼承共用基底類別**：核心提供 `MapApp.Plugin`（即 `SouliongPlugin`），插件寫 `class XxxPlugin extends MapApp.Plugin`，只需覆寫 `mount()`——插件自己的 DOM／事件綁定都在這裡建立。載入時由核心（或插件檔案自己，見參考實作）`new XxxPlugin().init(window.MapApp)`；`init()` 是基底類別定義的生命週期，會存好 `this.mapApp` 再呼叫 `mount()`，插件不需要重複寫這段。
 3. **自我管理**：state 放在 `this` 底下（不用模組層級的全域變數）、DOM 由 `mount()` 自己建立插入、CSS 用 `document.createElement('style')` 自己注入（不加進 `assets/css/*.css`——那些檔案是核心一定會載入的層疊樣式，插件的樣式必須跟著插件一起關掉）。
-4. **只透過 `window.MapApp` 溝通**：插件不可讀寫核心內部的 closure 變數，只能呼叫下面公開的 API。需要掛進既有版位時，可以直接用文件裡列出的容器 id（例如 `#ctlBody`）當掛勾點，不需要核心另外開一個「註冊按鈕」的 API——這就是 `person-explore.js` 已經在用的作法。
+4. **只透過 `window.MapApp` 溝通**：插件不可讀寫核心內部的 closure 變數，只能呼叫下面公開的 API。需要掛進既有版位時，可以直接用文件裡列出的容器 id（例如 `#controlsBody`）當掛勾點，不需要核心另外開一個「註冊按鈕」的 API——這就是 `person-explore.js` 已經在用的作法。
 5. **核心原生功能 vs. 模組專屬工具**：判斷「訪客能不能寫入」這類跟裝置權限有關的能力（`isUnlocked()`、`owner_hash`）是**核心原生功能**，任何模組都可以依賴；但某個模組自己專屬的工具函式（例如上傳模組的 `canPost()`、`resetQueue()`）**不算**核心原生功能，其他模組不可以呼叫它——即使當下剛好在同一個檔案裡摸得到。這條規則是為了避免模組之間互相耦合。
 
 `window.MapApp`（核心）目前對插件公開：
@@ -234,19 +234,19 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 參考實作：
 - `assets/js/plugins/embed-code.js`（`embed` 旗標——產生 `<iframe>` 嵌入代碼；`class EmbedCodePlugin extends MapApp.Plugin` 寫法，是目前符合完整標準的範例）。
 - `assets/js/plugins/share-link.js`（`share` 旗標——全螢幕分享卡片＋QR code；`class ShareLinkPlugin extends MapApp.Plugin` 寫法。連帶的 vendor 函式庫 `qrcode-generator.js` 也一併只在 `share` 開啟時由 `view.php` 條件載入，避免關閉時仍多載一支用不到的腳本）。
-- `assets/js/plugins/route-tour.js`（`route` 旗標——多投稿者路徑／單人路徑／連點彩蛋動畫；`class RouteTourPlugin extends MapApp.Plugin` 寫法。資料或篩選狀態一變，核心就發送 `'stateChange'`，插件訂閱它自己決定要不要重繪，核心不認得「路徑」這個概念。`#routeBtn` 由插件在 `mount()` 建立並插入 `#ctlBody` 第一個 `.ctl-row`）。
+- `assets/js/plugins/route-tour.js`（`route` 旗標——多投稿者路徑／單人路徑／連點彩蛋動畫；`class RouteTourPlugin extends MapApp.Plugin` 寫法。資料或篩選狀態一變，核心就發送 `'stateChange'`，插件訂閱它自己決定要不要重繪，核心不認得「路徑」這個概念。`#routeBtn` 由插件在 `mount()` 建立並插入 `#controlsBody` 第一個 `.ctl-row`）。
 - `assets/js/plugins/content-editor.js`（`contentEdit` 旗標——點位內容區塊的編輯：新增／修改／刪除／排序 text、audio、photo 區塊，整體送 `spotcontent.php` 的 `op=save`；寫入權限看 `edit_spots`，旗標只決定前端顯不顯示入口）。
-- 點投稿與 `?entry=<投稿id>` 連結（核心 `viewer.core.js` 的 `openEntryCard()`，不是插件）：開啟投稿所屬點位的卡片，捲到那則投稿並短暫高亮，音訊只邀請點擊播放、不自動出聲；**不開滿版檢視**，滿版（燈箱）只由使用者在卡片上手動點開，網址與地圖標記都不直接觸發。投稿沒有所屬點位（`item_num` 空）時，地圖標記才退回滿版檢視，`?entry=` 則安靜略過。連結格式 `<地圖網址>?p=<專案>&entry=<id>`，寫真之村的海報「圖片投稿連結」就是這種網址。
+- 點投稿與 `?entry=<投稿id>` 連結（核心 `viewer-core.js` 的 `openEntryCard()`，不是插件）：開啟投稿所屬點位的卡片，捲到那則投稿並短暫高亮，音訊只邀請點擊播放、不自動出聲；**不開滿版檢視**，滿版（燈箱）只由使用者在卡片上手動點開，網址與地圖標記都不直接觸發。投稿沒有所屬點位（`item_num` 空）時，地圖標記才退回滿版檢視，`?entry=` 則安靜略過。連結格式 `<地圖網址>?p=<專案>&entry=<id>`，寫真之村的海報「圖片投稿連結」就是這種網址。
 - `assets/js/plugins/info-pages.js`（`pages` 旗標，預設關——專案說明頁：左上角地圖名稱旁一顆按鈕，開啟多分頁面板，每頁一份 Markdown，自由命名、新增、刪除、排序，最多 12 頁）。資料存 `projects/<id>/pages.json`（`{rev, updated_at, by, pages:[{id,title,md}]}`），讀寫都走 `api/pages.php`：`GET` 公開（具 `edit_pages` 的身分加 `&edit=1` 才拿得到 md 原文）；`POST` 的 `op=save`（整份儲存，`base_rev` 不符回 409）、`op=preview`（伺服器算繪預覽，編輯器的「對照」用）、`op=upload`（貼上或選取的圖片，存進該專案 `photos/`）都要 `edit_pages`＋CSRF。權限是專案層級的 `edit_pages`（預設關，可個別下放，見第十三節），旗標只決定前端顯不顯示入口。編輯器有「編輯／對照／檢視」三個模式；沒有任何分頁又沒有編輯權限的訪客看不到按鈕。圖片：說明頁的 Markdown 開了 `images`（見 `api/markdown.php`），外部 http／https 圖片照放行，貼上的圖寫成 `souliong-photo:<專案>/<檔名>`，算繪時才換成目前部署的 `photo.php` 網址；點位內容等其他地方的 Markdown 仍不開圖片。
 - `assets/js/plugins/contribution.js`（`upload` 旗標——目前最大的一個插件，同一個類別依範圍開兩個實例：投稿視窗（`#contribModal`）與建立點位視窗（`#spotModal`），各有自己的右下角入口鈕。投稿按鈕、分頁式批次投稿視窗、每張卡片的小地圖／定位來源／點位下拉、送出（含 429 限流自動重試）。型別專屬的知識（EXIF、WebP 轉檔、抽影格、錄音、建立點位表單）全都不在這個檔案裡，而在 `assets/js/contrib/kind-*.js`，見第三節。`#uploadBtn`/`#unlockFab`/`#pickImages`（插在 `#resetBtn` 之後）與批次投稿彈窗 `#contribModal`（插在 `#panel` 之後）由插件在 `mount()` 的 `injectDom()` 建立並插入，`view.php` 不輸出這幾段 HTML。解鎖對話框（掃碼／投稿代碼／PIN）與 `?code=` 網址參數自動解鎖仍留在核心，完全不受此旗標影響——「能不能寫入」是核心原生功能，「怎麼上傳」才是這個模組的範圍，見上面第 5 點規則。嵌入投稿（`?embed=1&ui=submit`，見 EMBED-API.md）時只顯示投稿對話框，由 `submitEmbed()`／`mountSubmitEmbed()` 處理。身分小標籤點擊快速開啟批次視窗透過 `'identityUploadShortcut'` 事件，`u` 鍵快速鍵與點位卡片裡的「投稿到這個點」按鈕都用 `MapApp.getCurrentSpot()`／`MapApp.isUnlocked()` 等核心原生功能拿到需要的狀態，不假設自己知道核心內部變數）。
-- `assets/js/plugins/contributor-identity.js`（`identity` 旗標——右上角身分小標籤的渲染（暱稱／管理者／匿名預覽名、解鎖狀態圖示）、點擊與長按換名的事件綁定、解鎖對話框裡「建立身分」PIN／暱稱欄位的展開收合按鈕。`#identity` 小標籤由插件在 `mount()` 建立並插入 `#trItems` 的最前面，`view.php` 不輸出這段 HTML；旗標關閉時整個檔案不會被載入，`#identity` 自然不存在。`#idToggleBtn`/`#idFields` 仍是 `view.php` 在 `#unlockDialog` 裡輸出的既有 HTML（原因見下段），解鎖對話框其餘部分（投稿代碼輸入、QR 掃描）不受影響，純代碼解鎖照常可用。PIN／暱稱欄位本身的讀取（送出解鎖時）與重置（對話框重開時）仍留在核心——它們跟純代碼解鎖共用同一個對話框與送出按鈕，沒有乾淨的切點，且已對 DOM 是否存在做防呆（`if (el)`），旗標關閉時安全略過；`contribToken`/`contribInfo`/`myContribId` 這些「有無設定過 PIN」的實際存取也留在核心，因為 `submitContribution`／刪除／照片編輯等核心自身送出流程都要用到，且沒設 PIN 時它們本來就是無害的空字串，不受這個模組開關影響。`personExplore` 透過 `dependsOn` 相依這個模組，見下一節）。
-- `assets/js/plugins/person-explore.js`（`personExplore` 旗標——選了投稿者後可依序探索他的點位／零散照片時間軸；這個檔案沒有使用 `extends` 寫法，但其餘規則——旗標自我檢查、`<style>` 自己注入、DOM 自己插入 `#ctlBody`——仍是有效範例）。
+- `assets/js/plugins/contributor-identity.js`（`identity` 旗標——右上角身分小標籤的渲染（暱稱／管理者／匿名預覽名、解鎖狀態圖示）、點擊與長按換名的事件綁定、解鎖對話框裡「建立身分」PIN／暱稱欄位的展開收合按鈕。`#identity` 小標籤由插件在 `mount()` 建立並插入 `#topRightItems` 的最前面，`view.php` 不輸出這段 HTML；旗標關閉時整個檔案不會被載入，`#identity` 自然不存在。`#identityToggleBtn`/`#identityFields` 仍是 `view.php` 在 `#unlockDialog` 裡輸出的既有 HTML（原因見下段），解鎖對話框其餘部分（投稿代碼輸入、QR 掃描）不受影響，純代碼解鎖照常可用。PIN／暱稱欄位本身的讀取（送出解鎖時）與重置（對話框重開時）仍留在核心——它們跟純代碼解鎖共用同一個對話框與送出按鈕，沒有乾淨的切點，且已對 DOM 是否存在做防呆（`if (el)`），旗標關閉時安全略過；`contribToken`/`contribInfo`/`myContribId` 這些「有無設定過 PIN」的實際存取也留在核心，因為 `submitContribution`／刪除／照片編輯等核心自身送出流程都要用到，且沒設 PIN 時它們本來就是無害的空字串，不受這個模組開關影響。`personExplore` 透過 `dependsOn` 相依這個模組，見下一節）。
+- `assets/js/plugins/person-explore.js`（`personExplore` 旗標——選了投稿者後可依序探索他的點位／零散照片時間軸；這個檔案沒有使用 `extends` 寫法，但其餘規則——旗標自我檢查、`<style>` 自己注入、DOM 自己插入 `#controlsBody`——仍是有效範例）。
 
 ### 模組相依
 
-當一個模組的存在前提是另一個模組開著，`souliong_modules()` 的模組定義可以加一個 `'dependsOn' => 'otherKey'`；`souliong_module_on()` 判斷時，父模組關閉就一併視為關閉，不管自己的旗標是什麼。因為 `view.php`（PHP 端 `$mod()`）與 `viewer.core.js`（JS 端 `MOD()`）都要算出一致的結果，`$APP` 會多帶一份 `moduleState`（每個模組 key 對應解析後的布林值，PHP 端用 `$mod()` 算好），JS 的 `MOD(key)` 直接讀這份資料，不在前端重算一次預設值／相依邏輯——避免兩邊各自判斷、日後兜不起來。
+當一個模組的存在前提是另一個模組開著，`souliong_modules()` 的模組定義可以加一個 `'dependsOn' => 'otherKey'`；`souliong_module_on()` 判斷時，父模組關閉就一併視為關閉，不管自己的旗標是什麼。因為 `view.php`（PHP 端 `$mod()`）與 `viewer-core.js`（JS 端 `MOD()`）都要算出一致的結果，`$APP` 會多帶一份 `moduleState`（每個模組 key 對應解析後的布林值，PHP 端用 `$mod()` 算好），JS 的 `MOD(key)` 直接讀這份資料，不在前端重算一次預設值／相依邏輯——避免兩邊各自判斷、日後兜不起來。
 
-目前接上這個機制的有兩組：`personExplore`（依序探索）相依 `identity`（投稿者身分）——只有訪客能設定具名身分時，「選了某人、依序探索他的點位」才有意義；`identity` 相依 `upload`（上傳投稿）——身分小標籤點擊後的「快速上傳」捷徑、與解鎖對話框裡「建立身分」的 PIN／暱稱欄位（`#idToggleBtn`/`#idFields`）都只在 `#unlockDialog` 存在（即 `upload` 開啟）時才有意義，核心 `identityChipClick()` 本來就已經用 `MOD('upload')` 判斷過一次（見上一節），這裡只是把既有的耦合明文化。兩段相依會串連：`upload` 關閉 → `identity` 一併關閉 → `personExplore` 也跟著關閉，即使該地圖的 `personExplore`／`identity` 旗標本身仍是開著的（後台勾選框仍會顯示、但不生效）。
+目前接上這個機制的有兩組：`personExplore`（依序探索）相依 `identity`（投稿者身分）——只有訪客能設定具名身分時，「選了某人、依序探索他的點位」才有意義；`identity` 相依 `upload`（上傳投稿）——身分小標籤點擊後的「快速上傳」捷徑、與解鎖對話框裡「建立身分」的 PIN／暱稱欄位（`#identityToggleBtn`/`#identityFields`）都只在 `#unlockDialog` 存在（即 `upload` 開啟）時才有意義，核心 `identityChipClick()` 本來就已經用 `MOD('upload')` 判斷過一次（見上一節），這裡只是把既有的耦合明文化。兩段相依會串連：`upload` 關閉 → `identity` 一併關閉 → `personExplore` 也跟著關閉，即使該地圖的 `personExplore`／`identity` 旗標本身仍是開著的（後台勾選框仍會顯示、但不生效）。
 
 ## 八、地圖圖層（底圖／疊圖）
 
@@ -278,7 +278,7 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 | id | 用途 |
 | --- | --- |
 | `paper-ink` | 向量底圖（MapLibre），淺色如紙、深色如墨，道路加寬。`default_layers` 的預設值。 |
-| `paper-ink-nolabels` | 紙墨的無標註版本（拿掉所有地名、路名、水域名、門牌）。由 `php tools/paper_ink_nolabels.php` 從 `paper-ink` 產生，紙墨更新後重跑即可同步。 |
+| `paper-ink-nolabels` | 紙墨的無標註版本（拿掉所有地名、路名、水域名、門牌）。由 `php tools/paper-ink-nolabels.php` 從 `paper-ink` 產生，紙墨更新後重跑即可同步。 |
 | `openfreemap-liberty` | OpenFreeMap 的 Liberty 向量底圖，深色模式換其 Dark 風格。 |
 | `nlsc-photo` | 內政部國土測繪中心的臺灣正射影像（衛星影像），免金鑰，只涵蓋臺灣。 |
 | `nlsc-labels` | 國土測繪中心電子地圖的透明疊圖（地名、路名、POI），疊在 `nlsc-photo` 上。會同時畫出道路線與單行箭頭。 |
@@ -315,7 +315,7 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 
 ### 8.4 前端：引擎抽象與圖層掛載
 
-檢視器只有一個引擎實作 `MapLibreEngine`，隔在 `MapEngine` 抽象基底（`assets/js/engine/map-engine.js`）後面：marker、路線、面板、篩選等通用邏輯都經由同一組方法（`setMarkerLayer()`／`drawPolyline()`／`createMiniPicker()`…），呼叫端（`viewer.core.js`、各 plugin）一律只認 `MapApp.getEngine()` 給的這組介面。
+檢視器只有一個引擎實作 `MapLibreEngine`，隔在 `MapEngine` 抽象基底（`assets/js/engine/map-engine.js`）後面：marker、路線、面板、篩選等通用邏輯都經由同一組方法（`setMarkerLayer()`／`drawPolyline()`／`createMiniPicker()`…），呼叫端（`viewer-core.js`、各 plugin）一律只認 `MapApp.getEngine()` 給的這組介面。
 
 #### 8.4.1 `MapLibreEngine`（`assets/js/engine/maplibre-engine.js`）
 
@@ -526,7 +526,7 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 
 3D 模式要畫的建築外觀（屋頂造型 `roof:shape`、`building:levels`、顏色與材質；有任一項的整棟建築與全部分件才輸出）、樹木（`natural=tree`、`tree_row`）與電力設施（`power=tower`／`pole`／`line`／`minor_line`）來自 OpenStreetMap，但**不在訪客端即時查 Overpass**：公開 Overpass 有配額與逾時，會拖慢頁面，也把流量丟給公益服務。管理者在維護時用命令列抓一次，落地成專案資料：
 
-- `php tools/osm_fetch.php <project> [--kind=roofs|trees|power] [--bbox=南,西,北,東] [--contact=…] [--dry-run]` → `projects/<p>/roofs.geojson`、`trees.geojson`、`power.geojson`。範圍預設是點位外框加邊距；一次一個請求、自訂 User-Agent、逾時與重試；筆數超過資料集上限（範圍太大）或回應被截斷時不動既有檔案。
+- `php tools/osm-fetch.php <project> [--kind=roofs|trees|power] [--bbox=南,西,北,東] [--contact=…] [--dry-run]` → `projects/<p>/roofs.geojson`、`trees.geojson`、`power.geojson`。範圍預設是點位外框加邊距；一次一個請求、自訂 User-Agent、逾時與重試；筆數超過資料集上限（範圍太大）或回應被截斷時不動既有檔案。
 - 供應端點 `Route::osm($project, $kind)`＝`<base>/osm/<project>/<roofs|trees|power>`（實作在 `api/osmfile.php`），公開讀取，no-cache 加 ETag；檔案不存在回空的 FeatureCollection，不是 404。`pages/view.php` 把已抓過的網址放進 `APP.map3d.roofsUrl`／`treesUrl`／`powerUrl`，沒抓過是 `null`。
 - 資料集登記表與共用驗證在 `api/osmdata.php`，欄位規則在 `api/roofslib.php`、`api/treeslib.php`、`api/powerlib.php`。屬性都已驗證並正規化（長度轉公尺、顏色統一成 `#rrggbb`、無法解析的欄位直接省略），前端不必再處理 OSM 的各種寫法。
 
@@ -578,7 +578,7 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 
 圖層圖檔網址（`<base>/layer/<project>/<id>/<路徑>`，見 8.5）由 `Route::layerFile()` 產生。
 
-要產生網址就呼叫 `Route::manager()`／`Route::logout()`／`Route::backupAll()`／`Route::backupProject()`／`Route::backupPack()`／`Route::backupLayer()`／`Route::backupRegion3d()`／`Route::tool()`／`Route::map()`／`Route::api()`／`Route::layerFile()`，**不要自己黏字串**。前端也一樣：`view.php` 把 `Route::manager($proj)` 放進 `APP.manager`，`viewer.core.js` 讀 `MANAGER_URL` 就好。
+要產生網址就呼叫 `Route::manager()`／`Route::logout()`／`Route::backupAll()`／`Route::backupProject()`／`Route::backupPack()`／`Route::backupLayer()`／`Route::backupRegion3d()`／`Route::tool()`／`Route::map()`／`Route::api()`／`Route::layerFile()`，**不要自己黏字串**。前端也一樣：`view.php` 把 `Route::manager($proj)` 放進 `APP.manager`，`viewer-core.js` 讀 `MANAGER_URL` 就好。
 
 網址集中在這一份，是因為分散寫死時，改一次網址形狀就得全域搜尋，漏改的地方不會報錯，只會在某些部署下連到錯的地方。
 
@@ -597,6 +597,7 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 - 平台：**Souliong｜循跡**（原創詞，靈感取自客語拼音音韻與 Soul＝地方精神；非客語單字）。
 - Slogan：Every place leaves traces. Every trace tells a story.（每個地方都留下痕跡，每一道痕跡都有故事。）
 - 署名：© 2026 prjToka。
+- 程式命名（CSS class、id、JS、PHP、資料欄位、i18n 鍵的規則與元件前綴註冊表）見 [`NAMING.md`](NAMING.md)；`node tools/namingcheck.js` 會檢查，已併入 `checkall`。
 
 ## 十一、全站容量統計：快取，不是即時計算
 

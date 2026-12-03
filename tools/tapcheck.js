@@ -19,7 +19,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     fs.writeFileSync(path.join(tmp, 'api/config.php'), '<?php $c=require ' + JSON.stringify(path.join(root, 'api/config.example.php')) + '; $c["projects_dir"]=' + JSON.stringify(tmp + '/projects') + '; $c["state_dir"]=' + JSON.stringify(tmp + '/state') + '; return $c;');
     fs.writeFileSync(tmp + '/projects/test/meta.json', JSON.stringify({ title: '測試地圖', features: { upload: false, contentEdit: false, delegation: false, identity: false, map3d: false, pages: true, categoryDirectory: true }, contrib: { kinds: ['text'] } }));
     fs.writeFileSync(tmp + '/projects/test/pages.json', JSON.stringify({ rev: 'r1', pages: [{ id: 'p1', title: '關於', md: '說明' }] }));
-    const spot = { id: 'spot1', kind: 'spot', project: 'test', num: 1, item_num: 1, title: '點位一', cat: 'c', catLabel: '類別', color: '#aa3311', name: '管理者', lat: 24, lon: 120, created_at: '2026-10-07T10:00:00Z' };
+    const spot = { id: 'spot1', kind: 'spot', project: 'test', num: 1, item_num: 1, title: '點位一', cat: 'c', cat_label: '類別', color: '#aa3311', name: '管理者', lat: 24, lon: 120, created_at: '2026-10-07T10:00:00Z' };
     fs.writeFileSync(tmp + '/projects/test/spots.jsonl', JSON.stringify(spot) + '\n');
     fs.writeFileSync(tmp + '/router.php', '<?php $p=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH); if(is_file(__DIR__.$p))return false; require __DIR__."/index.php";');
     server = spawn('php', ['-S', '127.0.0.1:' + port, '-t', tmp, tmp + '/router.php'], { stdio: 'ignore' });
@@ -46,7 +46,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
       await page.waitForTimeout(500);
       await page.evaluate(() => { const c = document.getElementById('controls'); if (c && c.classList.contains('collapsed')) document.getElementById('collapseBtn').click(); });
       await page.waitForTimeout(400);
-      for (const sel of ['#collapseBtn', '#pagesBtn', '#trToggle', '#panel .p-close', '#title', '.foot-note a']) {
+      for (const sel of ['#collapseBtn', '#pagesBtn', '#topRightToggle', '#panel .p-close', '#title', '.ctl-foot-note a']) {
         const h = await effectiveHeight(page, sel);
         if (expectTall) assert.ok(h >= 42, `${sel} 可點高度要約 44，實際 ${h}`);
         else assert.ok(h <= 34, `滑鼠環境 ${sel} 的可點範圍不該被撐大，實際 ${h}`);

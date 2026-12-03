@@ -11,9 +11,9 @@ body.embed-submit .toast,
 body.embed-submit .maplibregl-ctrl-top-left,
 body.embed-submit .maplibregl-ctrl-top-right,
 body.embed-submit .maplibregl-ctrl-bottom-left,
-body.embed-submit .cr-bar,
+body.embed-submit .copyright-bar,
 body.embed-submit #unlockDialog .dialog-head .icon-btn,
-body.embed-submit #contribModal .modal-head > .btn {
+body.embed-submit #contribModal .contrib-modal-head > .btn {
   display: none !important
 }
 
@@ -29,7 +29,7 @@ body.embed-submit #unlockDialog {
   padding: 0
 }
 
-body.embed-submit #contribModal .modal-box {
+body.embed-submit #contribModal .contrib-modal-box {
   max-width: none;
   height: 100dvh;
   max-height: none;

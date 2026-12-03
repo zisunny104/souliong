@@ -19,7 +19,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     fs.writeFileSync(path.join(tmp, 'api/config.php'), '<?php $c=require ' + JSON.stringify(path.join(root, 'api/config.example.php')) + '; $c["projects_dir"]=' + JSON.stringify(tmp + '/projects') + '; $c["state_dir"]=' + JSON.stringify(tmp + '/state') + '; $c["primary_pin"]=""; $c["ip_salt"]="isolated-flow-test"; return $c;');
     const meta = { title: '測試地圖', features: { upload: true, contentEdit: true, delegation: false, identity: false, map3d: false }, contributionAccess: { enabled: true, starts_at: null, expires_at: null }, contrib: { kinds: ['text'], newSpot: 'contributor' } };
     fs.writeFileSync(tmp + '/projects/test/meta.json', JSON.stringify(meta));
-    const spot = { id: 'spot1', kind: 'spot', project: 'test', num: 1, item_num: 1, title: '點位一', cat: 'test', catLabel: '測試類別', color: '#aa3311', name: '管理者', lat: 24, lon: 120, content: [{ id: 'text1', kind: 'text', comment: '初版' }], created_at: '2026-10-07T10:00:00Z' };
+    const spot = { id: 'spot1', kind: 'spot', project: 'test', num: 1, item_num: 1, title: '點位一', cat: 'test', cat_label: '測試類別', color: '#aa3311', name: '管理者', lat: 24, lon: 120, content: [{ id: 'text1', kind: 'text', comment: '初版' }], created_at: '2026-10-07T10:00:00Z' };
     fs.writeFileSync(tmp + '/projects/test/spots.jsonl', JSON.stringify(spot) + '\n');
     fs.writeFileSync(tmp + '/router.php', '<?php $p=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH); if(is_file(__DIR__.$p))return false; require __DIR__."/index.php";');
     server = spawn('php', ['-S', '127.0.0.1:' + port, '-t', tmp, tmp + '/router.php'], { stdio: 'ignore' });
@@ -50,20 +50,20 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     const attr = (sel, a) => card.locator(sel).first().getAttribute(a);
 
     // 1. 說明空白：欄位標紅、焦點進去、錯誤訊息接到欄位；開始輸入後標記消失
-    await card.locator('.c-send').click(); await p.waitForTimeout(200);
-    assert.equal(await attr('.c-cmt', 'aria-invalid'), 'true', '缺說明時，說明欄要標 aria-invalid');
+    await card.locator('.contrib-card-send').click(); await p.waitForTimeout(200);
+    assert.equal(await attr('.contrib-card-comment', 'aria-invalid'), 'true', '缺說明時，說明欄要標 aria-invalid');
     const sid = await card.locator('.status').getAttribute('id');
-    assert.ok(sid && await attr('.c-cmt', 'aria-describedby') === sid, '欄位要用 aria-describedby 接到錯誤訊息');
-    assert.equal(await p.evaluate(() => document.activeElement.classList.contains('c-cmt')), true, '焦點要落在有問題的欄位');
-    await card.locator('.c-cmt').first().fill('內容'); 
-    assert.equal(await attr('.c-cmt', 'aria-invalid'), null, '開始輸入後要拿掉標記');
+    assert.ok(sid && await attr('.contrib-card-comment', 'aria-describedby') === sid, '欄位要用 aria-describedby 接到錯誤訊息');
+    assert.equal(await p.evaluate(() => document.activeElement.classList.contains('contrib-card-comment')), true, '焦點要落在有問題的欄位');
+    await card.locator('.contrib-card-comment').first().fill('內容'); 
+    assert.equal(await attr('.contrib-card-comment', 'aria-invalid'), null, '開始輸入後要拿掉標記');
     assert.ok(!(await card.locator('.status').textContent()).trim(), '同一則錯誤要一併清掉');
 
     // 2. 作者連結格式錯：展開摺疊、標在 #authorUrl，不是卡片上的「儲存失敗」
     await p.locator('#authorUrl').evaluate(el => { el.type = 'text'; el.value = 'ftp://x'; });
-    assert.equal(await p.locator('#contribModal details.author-link').evaluate(el => el.open), false, '前提：摺疊原本是收起的');
-    await card.locator('.c-send').click(); await p.waitForTimeout(200);
-    assert.equal(await p.locator('#contribModal details.author-link').evaluate(el => el.open), true, '作者連結有錯時要展開摺疊');
+    assert.equal(await p.locator('#contribModal details.contrib-author-link').evaluate(el => el.open), false, '前提：摺疊原本是收起的');
+    await card.locator('.contrib-card-send').click(); await p.waitForTimeout(200);
+    assert.equal(await p.locator('#contribModal details.contrib-author-link').evaluate(el => el.open), true, '作者連結有錯時要展開摺疊');
     assert.equal(await p.locator('#authorUrl').getAttribute('aria-invalid'), 'true', '作者連結欄要標 aria-invalid');
     assert.equal(await p.evaluate(() => document.activeElement.id), 'authorUrl', '焦點要落在作者連結欄');
     assert.ok((await card.locator('.status').textContent()).includes('http'), '訊息要是連結格式提示，不是儲存失敗：' + await card.locator('.status').textContent());

@@ -144,12 +144,12 @@
   line-height: 1.7
 }
 
-#lb .cap .lb-info .lbi-row {
+#lb .cap .lb-info .lb-info-row {
   display: flex;
   gap: 10px
 }
 
-#lb .cap .lb-info .lbi-k {
+#lb .cap .lb-info .lb-info-key {
   opacity: .65;
   flex: 0 0 4.5em
 }
@@ -174,7 +174,7 @@
   background: rgba(255, 255, 255, .24)
 }
 
-#lb .cap .lb-actions .del-btn {
+#lb .cap .lb-actions .entry-delete-btn {
   font-size: 0.6875rem;
   font-weight: 600;
   color: #ff8080;
@@ -184,11 +184,11 @@
   padding: 4px 0
 }
 @media (hover: hover) {
-#lb .cap .lb-actions .del-btn:hover {
+#lb .cap .lb-actions .entry-delete-btn:hover {
   text-decoration: underline
 }
 }
-#lb .cap .lb-actions .del-btn:active {
+#lb .cap .lb-actions .entry-delete-btn:active {
   text-decoration: underline
 }
 

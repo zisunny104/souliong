@@ -14,24 +14,24 @@ $newSpotPolicy = souliong_contrib_cfg($meta)['newSpot'];
   <input type="hidden" name="project" value="<?= $esc($p) ?>">
   <input type="hidden" name="csrf" value="<?= $esc_csrf ?>">
   <input type="hidden" name="contrib_newspot_submitted" value="1">
-  <label><input type="checkbox" name="contrib_free_enabled" <?= !empty($accessPolicy['enabled']) ? 'checked' : '' ?>> <?= $t('contribution_free_switch') ?></label>
-  <p class="hint"><?= $t('contribution_current_state') ?><?= $t('contribution_period_' . $accessState['state']) ?><?= !souliong_module_on($meta, 'upload') ? ' · ' . $t('contribution_upload_disabled') : '' ?></p>
+  <label><input type="checkbox" name="contrib_free_enabled" <?= !empty($accessPolicy['enabled']) ? 'checked' : '' ?>> <?= $t('contrib_free_switch') ?></label>
+  <p class="hint"><?= $t('contrib_current_state') ?><?= $t('contrib_period_' . $accessState['state']) ?><?= !souliong_module_on($meta, 'upload') ? ' · ' . $t('contrib_upload_disabled') : '' ?></p>
   <div class="contrib-access-body" <?= empty($accessPolicy['enabled']) ? 'hidden' : '' ?>>
-    <p class="hint"><?= $t('contribution_free_hint') ?></p>
-    <label><?= $t('contribution_period_mode') ?>
+    <p class="hint"><?= $t('contrib_free_hint') ?></p>
+    <label><?= $t('contrib_period_mode') ?>
       <select name="contrib_free_mode">
-      <?php foreach (['long', 'period', 'scheduled'] as $mode): ?><option value="<?= $mode ?>" <?= $accessMode === $mode ? 'selected' : '' ?>><?= $t('contribution_mode_' . $mode) ?></option><?php endforeach; ?>
+      <?php foreach (['long', 'period', 'scheduled'] as $mode): ?><option value="<?= $mode ?>" <?= $accessMode === $mode ? 'selected' : '' ?>><?= $t('contrib_mode_' . $mode) ?></option><?php endforeach; ?>
       </select>
     </label>
     <div class="contrib-access-dates" <?= $accessMode === 'long' ? 'hidden' : '' ?>>
-      <label><?= $t('contribution_start_label') ?><input type="datetime-local" name="contrib_free_start" value="<?= $esc($accessTime($accessPolicy['starts_at'] ?? null)) ?>"></label>
-      <label><?= $t('contribution_end_label') ?><input type="datetime-local" name="contrib_free_end" value="<?= $esc($accessTime($accessPolicy['expires_at'] ?? null)) ?>"></label>
+      <label><?= $t('contrib_start_label') ?><input type="datetime-local" name="contrib_free_start" value="<?= $esc($accessTime($accessPolicy['starts_at'] ?? null)) ?>"></label>
+      <label><?= $t('contrib_end_label') ?><input type="datetime-local" name="contrib_free_end" value="<?= $esc($accessTime($accessPolicy['expires_at'] ?? null)) ?>"></label>
     </div>
-    <label><input type="checkbox" name="contrib_allow_newspot" <?= $newSpotPolicy === 'contributor' ? 'checked' : '' ?>> <?= $t('contribution_allow_newspot') ?></label>
-    <p class="hint"><?= $t('contribution_newspot_shared_hint') ?></p>
-    <?php if ($newSpotPolicy === 'admin'): ?><p class="hint"><?= $t('contribution_admin_newspot_kept') ?></p><?php endif; ?>
+    <label><input type="checkbox" name="contrib_allow_newspot" <?= $newSpotPolicy === 'contributor' ? 'checked' : '' ?>> <?= $t('contrib_allow_newspot') ?></label>
+    <p class="hint"><?= $t('contrib_newspot_shared_hint') ?></p>
+    <?php if ($newSpotPolicy === 'admin'): ?><p class="hint"><?= $t('contrib_admin_newspot_kept') ?></p><?php endif; ?>
   </div>
-  <div class="contrib-access-actions"><button class="btn" type="submit"><?= $t('contribution_save') ?></button><a class="btn" target="_blank" rel="noopener" href="<?= $esc(Route::map($p) . '?embed=1&ui=submit') ?>"><?= $t('contribution_embed_preview') ?></a></div>
+  <div class="contrib-access-actions"><button class="btn" type="submit"><?= $t('contrib_save') ?></button><a class="btn" target="_blank" rel="noopener" href="<?= $esc(Route::map($p) . '?embed=1&ui=submit') ?>"><?= $t('contrib_embed_preview') ?></a></div>
 </form>
 <script>
 (function () {

@@ -41,9 +41,9 @@ $canProj = fn(string $p): bool => $projectExists($p) && Auth::can($cfg, $p, 'edi
 // 寫入動作共用的關卡：專案存在、具備 edit_layers、CSRF 相符（Auth::require 一次做完）。
 $requireProj = function (string $p) use ($cfg, $projectExists, $tr): Actor {
     if (!$projectExists($p)) {
-        json_out(['error' => $tr('no_permission_title')], 403);
+        json_out(['error' => $tr('error_permission_title')], 403);
     }
-    return Auth::require($cfg, $p, 'edit_layers', true, $tr('no_permission_title'));
+    return Auth::require($cfg, $p, 'edit_layers', true, $tr('error_permission_title'));
 };
 
 /** 這個圖層在磁碟上的位置；專案不合法或 projects_dir 沒設回 null。 */

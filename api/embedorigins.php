@@ -56,7 +56,7 @@ function embed_origins_parse($input): array
     return ['valid' => $valid, 'invalid' => $invalid];
 }
 
-/** 全站層清單檔，由 tools/embed_allow.php 維護。 */
+/** 全站層清單檔，由 tools/embed-allow.php 維護。 */
 function embed_origins_file(array $cfg): string
 {
     return rtrim((string)($cfg['state_dir'] ?? ''), '/\\') . '/embed_origins.json';

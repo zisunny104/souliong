@@ -26,32 +26,32 @@
 }
 
 /* 標記尺寸：small／large 兩個修飾類別，沒有的話就是預設（原本的 24px） */
-.dot-pin.sl-sz-sm {
+.dot-pin.marker-size-sm {
   width: 18px;
   height: 18px;
   border-width: 2px
 }
 
-.dot-pin.sl-sz-sm span {
+.dot-pin.marker-size-sm span {
   font-size: 0.5625rem
 }
 
-.dot-pin.sl-sz-lg {
+.dot-pin.marker-size-lg {
   width: 32px;
   height: 32px;
   border-width: 3px
 }
 
-.dot-pin.sl-sz-lg span {
+.dot-pin.marker-size-lg span {
   font-size: 0.8125rem
 }
 
 /* 白色外框開關：這條要排在尺寸規則後面，才能連同尺寸修飾一起蓋掉 border-width */
-.dot-pin.sl-noborder {
+.dot-pin.marker-no-border {
   border: none
 }
 
-/* 脈衝光暈：有聲音內容的點位播放中（is-playing 由 viewer.core.js 依 <audio> 播放狀態切換），以及嵌入
+/* 脈衝光暈：有聲音內容的點位播放中（is-playing 由 viewer-core.js 依 <audio> 播放狀態切換），以及嵌入
    橋接強調的點位（is-highlight，見 embed-bridge.js）共用同一組宣告。
    用 box-shadow 擴散半徑做，不是實心圓＋scale：::after 本身完全透明、只帶 box-shadow，陰影只會畫在
    盒子外面，不會蓋到盒子裡的圖示（實心圓 background 會蓋住，box-shadow 不會）。inset:0 讓光暈起點跟
@@ -65,16 +65,16 @@
   inset: 0;
   border-radius: 50%;
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse-color, rgb(20, 184, 166)) 55%, transparent);
-  animation: sl-pulse 2.2s ease-out infinite;
+  animation: marker-pulse 2.2s ease-out infinite;
   pointer-events: none;
 }
 
-.dot-pin.sl-sz-sm.has-audio.is-playing::after,
-.dot-pin.sl-sz-sm.is-highlight::after { --pulse-max: 16px }
-.dot-pin.sl-sz-lg.has-audio.is-playing::after,
-.dot-pin.sl-sz-lg.is-highlight::after { --pulse-max: 26px }
+.dot-pin.marker-size-sm.has-audio.is-playing::after,
+.dot-pin.marker-size-sm.is-highlight::after { --pulse-max: 16px }
+.dot-pin.marker-size-lg.has-audio.is-playing::after,
+.dot-pin.marker-size-lg.is-highlight::after { --pulse-max: 26px }
 
-@keyframes sl-pulse {
+@keyframes marker-pulse {
   0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse-color, rgb(20, 184, 166)) 55%, transparent) }
   70%  { box-shadow: 0 0 0 var(--pulse-max, 20px) color-mix(in srgb, var(--pulse-color, rgb(20, 184, 166)) 0%, transparent) }
   100% { box-shadow: 0 0 0 var(--pulse-max, 20px) color-mix(in srgb, var(--pulse-color, rgb(20, 184, 166)) 0%, transparent) }
@@ -112,7 +112,7 @@
 }
 
 /* 影片標記的播放角標（縮圖模式才畫，小方塊模式塞不下） */
-.sl-mk-play {
+.marker-play {
   position: absolute;
   right: -3px;
   bottom: -3px;
@@ -129,7 +129,7 @@
 }
 
 /* 沒有縮圖可用的型別（音訊，以及抽不出封面的影片）：同尺寸的圖示方塊 */
-.sl-mk-ico {
+.marker-icon {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -138,7 +138,7 @@
   font-size: 0.8125rem
 }
 
-.sl-mk-ico.plain {
+.marker-icon.plain {
   font-size: 0.4375rem
 }
 
@@ -152,24 +152,24 @@
 }
 
 
-.dot-pin .sl-pin-icon { display: flex; align-items: center; justify-content: center; font-size: 14px; }
-.dot-pin.sl-sz-sm .sl-pin-icon { font-size: 10px; }
-.dot-pin.sl-sz-lg .sl-pin-icon { font-size: 19px; }
+.dot-pin .marker-pin-icon { display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.dot-pin.marker-size-sm .marker-pin-icon { font-size: 10px; }
+.dot-pin.marker-size-lg .marker-pin-icon { font-size: 19px; }
 
-/* 精選預覽：外框固定在點位中心且不擋點擊，縮圖在 .sl-move 裡，換位置時 transform 以緩動滑過去（先快後慢，不閃） */
-.sl-featured-marker { pointer-events: none; }
-.sl-featured-marker .sl-move { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: auto; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+/* 精選預覽：外框固定在點位中心且不擋點擊，縮圖在 .marker-move 裡，換位置時 transform 以緩動滑過去（先快後慢，不閃） */
+.marker-featured-marker { pointer-events: none; }
+.marker-featured-marker .marker-move { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: auto; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
 /* 連回點位的「煙」：一條模糊的漸層帶，從點位邊緣伸向預覽，靠點位那端淡出；顏色跟深淺主題走，不接收點擊 */
-.sl-tie {
+.marker-tie {
   position: absolute; width: 100px; height: 11px; border-radius: 6px; pointer-events: none; z-index: 0;
   transform-origin: 0 50%; color: var(--fg-base, #1b1b1d); opacity: .85; filter: blur(3px);
   background: linear-gradient(90deg, transparent 0, currentColor 100%);
   transition: transform .6s cubic-bezier(.22, 1, .36, 1);
 }
-@media (prefers-reduced-motion: reduce) { .sl-featured-marker .sl-move, .sl-tie { transition: none; } }
-.sl-featured-body { position: relative; z-index: 1; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .marker-featured-marker .marker-move, .marker-tie { transition: none; } }
+.marker-featured-body { position: relative; z-index: 1; width: 100%; height: 100%; }
 /* 精選預覽的收合入口，尺寸跟相鄰縮圖一致。 */
-.sl-featured-more { width: 100%; height: 100%; padding: 0; border: 1px solid #fff; border-radius: 4px; background: var(--panel-bg, #fff); color: var(--text, #333); font-size: 11px; cursor: pointer; }
+.marker-featured-more { width: 100%; height: 100%; padding: 0; border: 1px solid #fff; border-radius: 4px; background: var(--panel-bg, #fff); color: var(--text, #333); font-size: 11px; cursor: pointer; }
 
-.sl-user-location { width: 20px; height: 20px; border: 3px solid #fff; border-radius: 50%; background: #1677d2; box-sizing: border-box; box-shadow: 0 0 0 7px #1677d233, 0 1px 5px #0005; }
+.marker-user-location { width: 20px; height: 20px; border: 3px solid #fff; border-radius: 50%; background: #1677d2; box-sizing: border-box; box-shadow: 0 0 0 7px #1677d233, 0 1px 5px #0005; }
 #locateBtn:disabled { opacity: .55; cursor: progress; }

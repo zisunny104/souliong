@@ -21,7 +21,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     const n = 8000, wav = Buffer.alloc(44 + n * 2); wav.write('RIFF', 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40);
     fs.writeFileSync(tmp + '/projects/test/sound.wav', wav);
     const cats = ['古蹟', '小吃', '公園', '市集', '廟宇', '老街', '學校', '車站'];
-    const spots = cats.map((c, k) => ({ id: 'spot' + (k + 1), kind: 'spot', project: 'test', num: k + 1, item_num: k + 1, title: '點位' + (k + 1) + '名稱比較長一點的地方', cat: 'c' + k, catLabel: c, color: '#aa3311', name: '管理者', lat: 24 + k * .01, lon: 120 + k * .01, created_at: '2026-10-07T10:00:00Z' }));
+    const spots = cats.map((c, k) => ({ id: 'spot' + (k + 1), kind: 'spot', project: 'test', num: k + 1, item_num: k + 1, title: '點位' + (k + 1) + '名稱比較長一點的地方', cat: 'c' + k, cat_label: c, color: '#aa3311', name: '管理者', lat: 24 + k * .01, lon: 120 + k * .01, created_at: '2026-10-07T10:00:00Z' }));
     const edit = { ...spots[0], id: 'edit1', edit_of: 'spot1', content: [{ id: 't1', kind: 'text', comment: '點位介紹。'.repeat(20) }, { id: 'a1', kind: 'audio', media: 'sound.wav', comment: '聲音說明' }], created_at: '2026-10-07T11:00:00Z' }; delete edit.num;
     fs.writeFileSync(tmp + '/projects/test/spots.jsonl', spots.concat([edit]).map(JSON.stringify).join('\n') + '\n');
     fs.writeFileSync(tmp + '/router.php', '<?php $p=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH); if(is_file(__DIR__.$p))return false; require __DIR__."/index.php";');
@@ -46,7 +46,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     };
     const openSheetAndExpandCard = async () => {
       await page.evaluate(() => window.testLayers.spots[0].onClick());
-      await page.waitForSelector('#panel.open.sl-has-audio .sl-mp-handle', { timeout: 8000 });
+      await page.waitForSelector('#panel.open.has-sound .sound-handle', { timeout: 8000 });
       await page.waitForTimeout(700);
       if (await page.locator('#controls.collapsed').count()) await page.locator('#collapseBtn').click();   // 打開卡片會自動收合左上卡，使用者再展開
       await page.waitForTimeout(500);
@@ -56,17 +56,17 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     await open(360, 740);
     await openSheetAndExpandCard();
     assert.ok(await bottomOf('#controls') <= await topOf('#panel') + 1, `左上卡底 ${await bottomOf('#controls')} 不該超過聲音卡頂 ${await topOf('#panel')}`);
-    const scroll = await page.evaluate(() => { const b = document.getElementById('ctlBody'); return { total: b.scrollHeight, view: b.clientHeight }; });
+    const scroll = await page.evaluate(() => { const b = document.getElementById('controlsBody'); return { total: b.scrollHeight, view: b.clientHeight }; });
     assert.ok(scroll.total > scroll.view, '內容比可視範圍高時，左上卡要能捲動：' + JSON.stringify(scroll));
-    await page.evaluate(() => { const b = document.getElementById('ctlBody'); b.scrollTop = b.scrollHeight; });
+    await page.evaluate(() => { const b = document.getElementById('controlsBody'); b.scrollTop = b.scrollHeight; });
     await page.waitForTimeout(200);
-    const lastVisible = await page.evaluate(() => { const b = document.getElementById('ctlBody'), r = b.getBoundingClientRect(), last = [...b.querySelectorAll('button, a, .btn')].filter(e => e.getBoundingClientRect().width > 0).pop(); return last ? last.getBoundingClientRect().bottom <= r.bottom + 1 : true; });
+    const lastVisible = await page.evaluate(() => { const b = document.getElementById('controlsBody'), r = b.getBoundingClientRect(), last = [...b.querySelectorAll('button, a, .btn')].filter(e => e.getBoundingClientRect().width > 0).pop(); return last ? last.getBoundingClientRect().bottom <= r.bottom + 1 : true; });
     assert.ok(lastVisible, '捲到底後，最後一個控制項要在左上卡的可視範圍內');
 
     // 2. 聲音卡展開成全卡（變高）：左上卡跟著變矮，仍不重疊
-    await page.locator('#panel .sl-mp-handle').click();
+    await page.locator('#panel .sound-handle').click();
     await page.waitForTimeout(700);
-    assert.equal(await page.evaluate(() => document.getElementById('panel').classList.contains('sl-full')), true, '要變成全卡');
+    assert.equal(await page.evaluate(() => document.getElementById('panel').classList.contains('is-sound-full')), true, '要變成全卡');
     assert.ok(await bottomOf('#controls') <= await topOf('#panel') + 1, `全卡時左上卡底 ${await bottomOf('#controls')} 不該超過聲音卡頂 ${await topOf('#panel')}`);
 
     // 3. 視窗變矮（轉橫向或縮放）：仍不重疊
@@ -74,33 +74,33 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     await page.waitForTimeout(500);
     assert.ok(await bottomOf('#controls') <= await topOf('#panel') + 1 || (await bottomOf('#controls') - await topOf('#controls')) <= 121, '視窗變矮後左上卡要跟著調整（下限 120 點）');
 
-    // 4. 關掉點位卡：有聲音的點位會退成迷你列，--sl-sheet-top 就改成迷你列的頂；沒有任何底部卡片時才拿掉
+    // 4. 關掉點位卡：有聲音的點位會退成迷你列，--sheet-top 就改成迷你列的頂；沒有任何底部卡片時才拿掉
     await page.evaluate(() => MapApp.closePanel());
     await page.waitForTimeout(500);
-    const afterClose = await page.evaluate(() => { const m = document.querySelector('.sl-mp-mini:not([hidden])'); return { v: document.documentElement.style.getPropertyValue('--sl-sheet-top'), miniTop: m ? Math.round(m.getBoundingClientRect().top) : null }; });
-    if (afterClose.miniTop === null) assert.equal(afterClose.v, '', '沒有底部卡片時不該留著 --sl-sheet-top');
-    else assert.equal(afterClose.v, afterClose.miniTop + 'px', '退成迷你列後 --sl-sheet-top 要等於迷你列的頂：' + JSON.stringify(afterClose));
-    await page.evaluate(() => { const m = document.querySelector('.sl-mp-mini'); if (m) m.hidden = true; document.body.classList.remove('sl-mini-open'); });
+    const afterClose = await page.evaluate(() => { const m = document.querySelector('.sound-mini:not([hidden])'); return { v: document.documentElement.style.getPropertyValue('--sheet-top'), miniTop: m ? Math.round(m.getBoundingClientRect().top) : null }; });
+    if (afterClose.miniTop === null) assert.equal(afterClose.v, '', '沒有底部卡片時不該留著 --sheet-top');
+    else assert.equal(afterClose.v, afterClose.miniTop + 'px', '退成迷你列後 --sheet-top 要等於迷你列的頂：' + JSON.stringify(afterClose));
+    await page.evaluate(() => { const m = document.querySelector('.sound-mini'); if (m) m.hidden = true; document.body.classList.remove('is-sound-mini-open'); });
     await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--sl-sheet-top')), '', '迷你列收掉後要拿掉 --sl-sheet-top');
+    assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--sheet-top')), '', '迷你列收掉後要拿掉 --sheet-top');
 
     // 5. 迷你列：播放後關掉點位卡，迷你列出現，左上卡底不超過迷你列的頂
     await open(360, 740);
     await page.evaluate(() => window.testLayers.spots[0].onClick());
-    await page.waitForSelector('#panel.open.sl-has-audio', { timeout: 8000 }); await page.waitForTimeout(600);
-    await page.evaluate(() => { const b = document.querySelector('.sl-aplay-btn'); if (b) b.click(); });
+    await page.waitForSelector('#panel.open.has-sound', { timeout: 8000 }); await page.waitForTimeout(600);
+    await page.evaluate(() => { const b = document.querySelector('.audio-player-btn'); if (b) b.click(); });
     await page.waitForTimeout(600);
     await page.evaluate(() => MapApp.closePanel());
-    await page.waitForSelector('.sl-mp-mini:not([hidden])', { timeout: 5000 }); await page.waitForTimeout(500);
+    await page.waitForSelector('.sound-mini:not([hidden])', { timeout: 5000 }); await page.waitForTimeout(500);
     if (await page.locator('#controls.collapsed').count()) await page.locator('#collapseBtn').click();
     await page.waitForTimeout(500);
-    assert.ok(await bottomOf('#controls') <= await topOf('.sl-mp-mini') + 1, `左上卡底 ${await bottomOf('#controls')} 不該超過迷你列頂 ${await topOf('.sl-mp-mini')}`);
+    assert.ok(await bottomOf('#controls') <= await topOf('.sound-mini') + 1, `左上卡底 ${await bottomOf('#controls')} 不該超過迷你列頂 ${await topOf('.sound-mini')}`);
 
-    // 6. 桌機：不設 --sl-sheet-top，左上卡高度不受影響
+    // 6. 桌機：不設 --sheet-top，左上卡高度不受影響
     await open(1280, 800);
     await page.evaluate(() => window.testLayers.spots[0].onClick());
     await page.waitForTimeout(600);
-    assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--sl-sheet-top')), '', '桌機不該設 --sl-sheet-top');
+    assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--sheet-top')), '', '桌機不該設 --sheet-top');
     assert.deepEqual(errors, [], '頁面錯誤：' + errors.join(' | '));
     console.log('PASS：底部卡片升起時左上卡只長到它的上緣、可捲到底、全卡與迷你列與視窗變矮都跟著調整、桌機不受影響');
   } finally {
