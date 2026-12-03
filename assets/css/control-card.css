@@ -286,13 +286,20 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
 @media (max-width: 640px) {
   #controls.sl-directory-expanded {
     width: calc(100vw - 28px);
-    max-height: min(70dvh, calc(100dvh - 28px));
+    max-height: max(120px, min(70dvh, calc(100dvh - 28px), calc(var(--sl-sheet-top, 100dvh) - 22px)));
   }
 
   /* 右上漢堡群組（寬約 46，離邊 14）在手機上會蓋到左上卡。
      收起時卡片窄一點讓開；展開成全寬時改在標題列右邊留位置，收合鈕才點得到。 */
   #controls:not(.sl-directory-expanded) {
     max-width: calc(100vw - 82px);
+  }
+
+  /* 底部卡片（點位卡、迷你列）升起時，左上卡只長到它的上緣，內容超過就在卡片裡捲動。
+     --sl-sheet-top 由 viewer.core.js 的 syncSheetTop() 量；沒有底部卡片時沒設，就回到原本的上限。
+     下限 120 點，底部卡片很高（全卡）時至少留得下標題列加一小段內容。 */
+  #controls {
+    max-height: max(120px, min(calc(100dvh - 28px), calc(var(--sl-sheet-top, 100dvh) - 22px)));
   }
 
   #controls.sl-directory-expanded .ctl-head {

@@ -1293,6 +1293,29 @@ window.MapApp = (() => {
       panelRevealFrame = requestAnimationFrame(() => { panelRevealFrame = 0; if (!panelUserMoved && current) revealSpot(current, true, true, deepZoom || undefined); });
     }).observe(panel);
   }
+  // 手機底部卡片（點位卡、迷你列）升起時，左上卡的高度只到它的上緣：把上緣位置寫進 --sl-sheet-top，
+  // control-card.css 拿來限制左上卡的 max-height，內容超過就在卡片裡捲動，不會被底部卡片蓋住又捲不到。
+  // 用版面尺寸推算（底部固定、高度已知），不讀進場動畫中的實際位置，拖曳時位移也不影響。
+  function syncSheetTop() {
+    const root = document.documentElement;
+    if (!window.matchMedia(MOBILE_MQ).matches) { root.style.removeProperty('--sl-sheet-top'); return; }
+    let top = Infinity;
+    const panel = document.getElementById('panel');
+    if (panel && panel.classList.contains('open')) top = Math.min(top, window.innerHeight - (parseFloat(getComputedStyle(panel).bottom) || 0) - panel.offsetHeight);
+    const mini = document.querySelector('.sl-mp-mini:not([hidden])');
+    if (mini) top = Math.min(top, window.innerHeight - (parseFloat(getComputedStyle(mini).bottom) || 0) - mini.offsetHeight);
+    if (top === Infinity) root.style.removeProperty('--sl-sheet-top');
+    else root.style.setProperty('--sl-sheet-top', Math.round(top) + 'px');
+  }
+  function watchSheetTop() {
+    if (EMBED || BARE) return;
+    const panel = document.getElementById('panel');
+    if (panel && window.ResizeObserver) new ResizeObserver(syncSheetTop).observe(panel);
+    // 迷你列的出現與高度由聲音外掛改 body 的 class 與 --sl-mini-gap，跟著它們同步
+    if (window.MutationObserver) new MutationObserver(syncSheetTop).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
+    window.addEventListener('resize', syncSheetTop);
+    syncSheetTop();
+  }
   // 卡片蓋住的範圍（相對地圖容器的像素）。手機是底部卡片、電腦是右側卡片；用版面尺寸推算打開後的位置，
   // 不讀進場動畫中的實際位置。
   function panelCoverage() {
@@ -1339,6 +1362,7 @@ window.MapApp = (() => {
     const panelWasOpen = document.getElementById('panel').classList.contains('open');
     document.getElementById('panel').classList.add('open');
     if (!panelWasOpen) emitHook('panelOpen');   // 從關閉到打開才通知，同一張卡重畫不算
+    syncSheetTop();
     const peBtn = document.getElementById('spotEditBtn');
     if (peBtn) peBtn.style.display = (!EMBED && can('edit_spots')) ? '' : 'none';
     resetSpotEditor();
@@ -1390,6 +1414,7 @@ window.MapApp = (() => {
       if (target) target.focus({ preventScroll: true });
     }
     panel.classList.remove('open'); panel.setAttribute('inert', ''); panel.setAttribute('aria-hidden', 'true');
+    syncSheetTop();
     panelReturnFocus = null; resetSpotEditor(); closeNavMenu(); current = null; emitHook('panelReset');
   }
 
@@ -2455,6 +2480,8 @@ window.MapApp = (() => {
       setDirectoryExpanded(false);
       document.getElementById('collapseBtn').innerHTML = chevron(true);
     });
+
+    watchSheetTop();
 
     // 點位位置微調（僅有 edit_spots 權限者，顯示與否由 openPanel() 依 APP.canEditSpots 控制）
     const peBtn = document.getElementById('spotEditBtn');
