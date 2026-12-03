@@ -412,3 +412,23 @@
 .markdown-help-trigger:hover { color: var(--fg-base); background: var(--hover); }
 .markdown-help-trigger:active { color: var(--fg-base); background: var(--hover-strong); }
 .markdown-help-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 站內確認對話框（content-editor.js 的 confirmDialog）：訊息加兩顆寫清楚各自後果的按鈕 */
+.sl-cfm-msg {
+  margin: 0 0 16px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.sl-cfm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (pointer: coarse) {
+  .sl-cfm-actions .btn {
+    min-height: 44px;
+  }
+}
