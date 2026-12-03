@@ -4488,7 +4488,7 @@ if (!$authed) {
         <?php };
       ?>
         <section class="contribution-settings card">
-          <h3><?= $t('contribution_access_group') ?></h3>
+          <h3><?= $t('contrib_access_group') ?></h3>
         <?php if ($canContrib($p)): require __DIR__ . '/manager-contribaccess.php'; endif; ?>
         <details class="contribution-codes" <?= !contrib_free_state($meta)['open'] || $justHere('code') ? 'open' : '' ?>>
           <summary><?= $t('contrib_code') ?></summary>
@@ -4539,7 +4539,7 @@ if (!$authed) {
               </div>
             </label>
             <label class="fieldlabel"><?= $t('max_uses_label') ?><input name="max_uses" type="number" min="1" placeholder="<?= $t('max_uses_placeholder') ?>"></label>
-            <?php if (!empty(contrib_free_policy($meta)['enabled'])): ?><p class="hint contribution-code-notice"><?= $t('contribution_code_overlap_notice') ?></p><?php endif; ?>
+            <?php if (!empty(contrib_free_policy($meta)['enabled'])): ?><p class="hint contribution-code-notice"><?= $t('contrib_code_overlap_notice') ?></p><?php endif; ?>
             <button class="btn solid"><i class="fa-solid fa-check"></i> <?= $t('confirm_add_btn') ?></button>
           </form>
         </details>

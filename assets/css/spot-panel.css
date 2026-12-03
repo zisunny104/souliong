@@ -226,7 +226,7 @@
   font-size: 0.9375rem
 }
 
-/* portal 到 document.body（見 viewer.core.js ensureNavBox()），不受 #panel 裁切；
+/* portal 到 document.body（見 viewer-core.js ensureNavBox()），不受 #panel 裁切；
    座標由 JS 寫成 inline style（top/left），這裡只管外觀 */
 .p-nav-menu {
   position: fixed;
@@ -534,7 +534,7 @@
 }
 
 /* 「邀請點擊」脈衝：預設不出現，只有從分享連結指向某則聲音時由 entry-link.js 加上 sl-invite，
-   開始播放後由 viewer.core.js wireAudioPlayer() 拿掉。跟地圖標記播放中的
+   開始播放後由 viewer-core.js wireAudioPlayer() 拿掉。跟地圖標記播放中的
    脈衝（map-markers.css .dot-pin.is-playing）用同一招：box-shadow 擴散半徑，不疊實色圖層，
    不會蓋住按鈕中央的圖示。 */
 .sl-play-btn.sl-invite {

@@ -1,7 +1,7 @@
 /* 選用插件：聲音地圖的播放器／點位卡片（見 souliong/docs/EXTENDING.md 第七節）
    只在該地圖 meta.json 的 contrib.kinds 有開放 audio 型別時，view.php 才會載入這個檔案——
    任何一個點位都可能帶有 audio 原生內容，不看是不是「聲音地圖」，看的是有沒有 audio 內容。
-   不碰 viewer.core.js 一行程式碼——全靠 registerEntriesHint()（每次 renderEntries() 都會呼叫，
+   不碰 viewer-core.js 一行程式碼——全靠 registerEntriesHint()（每次 renderEntries() 都會呼叫，
    可以動任何 DOM，不限於 #entries）跟 panelReset 這個既有 hook 來擴充既有的 #panel，
    .p-close/.p-expand 的 onclick 完全沿用核心預設，這裡不重新綁定。
    手機版在既有的單一底部抽屜狀態之外，多插「中卡」「迷你列」兩個狀態，靠 .sl-mp-handle 拖曳
@@ -331,7 +331,7 @@
       this.audios = wraps.map(w => w.querySelector('audio'));
       this.hasAudio = this.audios.length > 0;
       this.audioEl = this.audios[0] || null;
-      // <audio> 吃 preload="none"（見 viewer.core.js audioPlayerHtml() 註解，避免捲過卡片牆就整批下載），
+      // <audio> 吃 preload="none"（見 viewer-core.js audioPlayerHtml() 註解，避免捲過卡片牆就整批下載），
       // duration 要等按下播放才會有值；.sl-aplay-dur 是同一顆音訊在說明區的播放器，用投稿時存的
       // 秒數欄位直接填字，不用等瀏覽器讀檔，借來當作播放前的預顯示值，播放後才換成 audio.duration 現測值。
       this.knownDurs = new Map(wraps.map(w => [w.querySelector('audio'), (w.querySelector('.sl-aplay-dur') || {}).textContent || '']));

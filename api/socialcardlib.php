@@ -88,7 +88,7 @@ function souliong_social_data(array $cfg, string $project, array $meta, string $
 function souliong_social_revision(array $cfg, string $project, array $meta, array $data): string
 {
     $files = [];
-    foreach (['assets/css/map-markers.css', 'assets/js/viewer.core.js', 'assets/js/engine/maplibre-engine.js'] as $file) $files[$file] = filemtime(dirname(__DIR__) . '/' . $file);
+    foreach (['assets/css/map-markers.css', 'assets/js/viewer-core.js', 'assets/js/engine/maplibre-engine.js'] as $file) $files[$file] = filemtime(dirname(__DIR__) . '/' . $file);
     $image = $data['image'] ?? null;
     if ($image && is_file($image)) $files['image'] = [filesize($image), filemtime($image)];
     foreach (souliong_layers_for($cfg, $meta, $project) as $layer) {

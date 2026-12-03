@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'assets/js/viewer.core.js'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'assets/js/viewer-core.js'), 'utf8');
 const sandbox = { module: { exports: {} } };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/marker-colors.js'), 'utf8'), sandbox);
 let scans = 0;

@@ -1,5 +1,5 @@
 <?php
-// 由 PHP 輸出專案預先抓取的 OSM 資料集（roofs／trees／power，由 tools/osm_fetch.php 寫入 projects/<p>/*.geojson；
+// 由 PHP 輸出專案預先抓取的 OSM 資料集（roofs／trees／power，由 tools/osm-fetch.php 寫入 projects/<p>/*.geojson；
 // 框架不供應靜態檔，理由同 api/photo.php）。用法：<base>/osm/<project>/<roofs|trees|power>
 //
 // 跟圖層／模型檔一樣屬於公開地圖的一部分，不設登入關卡；寫入只有 CLI 工具，網路上沒有寫入口。

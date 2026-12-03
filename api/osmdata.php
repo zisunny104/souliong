@@ -1,6 +1,6 @@
 <?php
 // 預先抓取的 OSM 資料集（屋頂造型、樹木）的共用部分：登記表、專案檔案路徑、標籤值的驗證與正規化。
-// 各資料集自己的欄位規則在 api/roofslib.php、api/treeslib.php、api/powerlib.php；tools/osm_fetch.php 負責抓取並寫檔，
+// 各資料集自己的欄位規則在 api/roofslib.php、api/treeslib.php、api/powerlib.php；tools/osm-fetch.php 負責抓取並寫檔，
 // api/osmfile.php 只負責把存好的檔案送出去。純函式、無副作用。
 //
 // 為什麼預先抓取存進專案：公開 Overpass 有配額與逾時，訪客端即時查詢會拖慢頁面、也會把流量丟給

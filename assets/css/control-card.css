@@ -296,7 +296,7 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   }
 
   /* 底部卡片（點位卡、迷你列）升起時，左上卡只長到它的上緣，內容超過就在卡片裡捲動。
-     --sl-sheet-top 由 viewer.core.js 的 syncSheetTop() 量；沒有底部卡片時沒設，就回到原本的上限。
+     --sl-sheet-top 由 viewer-core.js 的 syncSheetTop() 量；沒有底部卡片時沒設，就回到原本的上限。
      下限 120 點，底部卡片很高（全卡）時至少留得下標題列加一小段內容。 */
   #controls {
     max-height: max(120px, min(calc(100dvh - 28px), calc(var(--sl-sheet-top, 100dvh) - 22px)));

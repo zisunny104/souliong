@@ -1,8 +1,8 @@
 <?php
 // 維護全站嵌入允許清單（CLI only）。
-//   php tools/embed_allow.php list
-//   php tools/embed_allow.php add    https://example.com
-//   php tools/embed_allow.php remove https://example.com
+//   php tools/embed-allow.php list
+//   php tools/embed-allow.php add    https://example.com
+//   php tools/embed-allow.php remove https://example.com
 if (PHP_SAPI !== 'cli') { fwrite(STDERR, "CLI only\n"); exit(1); }
 require_once __DIR__ . '/../api/embedorigins.php';
 
@@ -25,7 +25,7 @@ if ($cmd === 'list') {
     exit(0);
 }
 if (!in_array($cmd, ['add', 'remove'], true)) {
-    fwrite(STDERR, "usage: php embed_allow.php list | add <origin> | remove <origin>\n");
+    fwrite(STDERR, "usage: php embed-allow.php list | add <origin> | remove <origin>\n");
     exit(1);
 }
 $origin = embed_origin_normalize(trim($argv[2] ?? ''));

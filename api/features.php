@@ -147,7 +147,7 @@ function souliong_features(): array
 }
 
 // 每張地圖可獨立開關的功能模組：key => 後台勾選 UI 用的中繼資料。
-// 這是「這張地圖要不要有這個功能」的開關（view.php 用它決定渲不渲染、viewer.core.js
+// 這是「這張地圖要不要有這個功能」的開關（view.php 用它決定渲不渲染、viewer-core.js
 // 用它決定要不要啟用行為），跟上面 souliong_features() 那份「事後統計要顯示的名稱」是兩件事。
 // 未在 meta.json 出現的 key 一律視為 default 值，舊專案（meta.json 沒有 features 欄位）
 // 因此完全不受影響。

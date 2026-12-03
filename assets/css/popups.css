@@ -185,7 +185,7 @@
 }
 
 /* 鍵盤快捷鍵彈窗：dt 是鍵名（例："Esc"／"R"），dd 是說明——內容是開啟當下才由
-   viewer.core.js 的 openShortcuts() 動態組出來，這裡只管排版 */
+   viewer-core.js 的 openShortcuts() 動態組出來，這裡只管排版 */
 .shortcuts-list {
   margin: 10px 0 0;
   display: grid;

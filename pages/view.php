@@ -41,7 +41,7 @@ $embedOrigins = embed_origins_allowed($apiCfg, $meta);
 if ($embed) embed_send_frame_headers($embedOrigins);
 require_once __DIR__ . '/../api/uploadlib.php';
 // 點位：spots.jsonl 裡的起點紀錄（一定有 num、無 edit_of），api/newspot.php 動態建立的——
-// spots.jsonl 是點位唯一的真相來源，跟 assets/js/viewer.core.js 的 effectiveSpots() 同一套判斷式。
+// spots.jsonl 是點位唯一的真相來源，跟 assets/js/viewer-core.js 的 effectiveSpots() 同一套判斷式。
 // 位置與內容的版本疊加交給前端讀 CONTRIB 做，這裡只給起點紀錄；起點自帶的 content 區塊附加
 // 衍生欄位 html（見 spot_content_render()）。
 $viewRows = $meta ? store_all($apiCfg, $proj) : [];
@@ -107,7 +107,7 @@ $map3d = $mod('map3d') ? [
     'key'                 => (string)($apiCfg['map3d_key'] ?? ''),
     'regions'             => souliong_region3d_public_list($apiCfg, $proj, $base),
     'excludedBuildingIds' => souliong_region3d_excluded_ids($apiCfg, $proj),
-    // 預先抓取的 OSM 資料集網址（tools/osm_fetch.php）；沒抓過就是 null，前端據此跳過請求
+    // 預先抓取的 OSM 資料集網址（tools/osm-fetch.php）；沒抓過就是 null，前端據此跳過請求
     'roofsUrl'            => is_file((string)souliong_osm_path($apiCfg, $proj, 'roofs')) ? Route::osm($proj, 'roofs') : null,
     'treesUrl'            => is_file((string)souliong_osm_path($apiCfg, $proj, 'trees')) ? Route::osm($proj, 'trees') : null,
     'powerUrl'            => is_file((string)souliong_osm_path($apiCfg, $proj, 'power')) ? Route::osm($proj, 'power') : null,
@@ -513,7 +513,7 @@ document.addEventListener('click', function(event) {
      使用它。map3d.js 也要標成 type="module",確保它排進「文件解析完才依序執行」這一批,晚於這段 shim
      ——3D 模式一律要使用者先按下切換鈕才會用到 maplibregl,不會跟這段非同步載入搶時間。
      主引擎不吃這段 shim：MapLibreEngine 掛載發生在
-     頁面一開始同步的 boot() 裡，等不了這段要等文件解析完才執行的 ESM 全域變數，所以 viewer.core.js
+     頁面一開始同步的 boot() 裡，等不了這段要等文件解析完才執行的 ESM 全域變數，所以 viewer-core.js
      的 boot() 自己用 import() 動態載入同一份 MapLibre 並掛回 window.maplibregl，做法比照
      maplibre-engine.js 對 three.js 的 lazy-load（見該檔 _maybeLoadThree()）；兩邊載入同一個網址時
      瀏覽器的 module 快取本來就會共用，不會重複下載，這裡不用特別判斷「已經載過了」再跳過。 */ ?>
@@ -536,7 +536,7 @@ window.maplibregl = maplibregl;
 <script src="<?= $assetUrl('assets/js/featured-layout.js') ?>"></script>
 <?php if (($meta['pinMark'] ?? '') === 'icon'): ?><script src="<?= $assetUrl('assets/js/pin-icons.js') ?>"></script><?php endif; ?>
 <script src="<?= $assetUrl('assets/js/contribution-client.js') ?>"></script>
-<script src="<?= $assetUrl('assets/js/viewer.core.js') ?>"></script>
+<script src="<?= $assetUrl('assets/js/viewer-core.js') ?>"></script>
 <?php if (!$bare && count($layers) + count($layerExtra) >= 2): ?>
 <script src="<?= $assetUrl('assets/js/layer-switch.js') ?>"></script>
 <?php endif; ?>

@@ -1,10 +1,10 @@
 /* 地圖引擎抽象層 —— 見 souliong/docs/EXTENDING.md。
-   MapEngine 是具體引擎（目前只有 MapLibreEngine）的共同介面：viewer.core.js 與所有
+   MapEngine 是具體引擎（目前只有 MapLibreEngine）的共同介面：viewer-core.js 與所有
    plugin 一律只透過 MapApp.getEngine() 拿到的這個介面操作地圖，不直接認得 MapLibre
    的 API。方法預設丟錯，逼具體引擎覆寫；3D 兩個方法預設 no-op。
 
-   這裡也擺了幾個「引擎與 viewer.core.js 都要用、但沒有更適合的家」的共用小工具（版權標註組字、
-   沒有 layers 設定時的保命底圖），放在這裡而不是各引擎重複一份，也不是塞進 viewer.core.js
+   這裡也擺了幾個「引擎與 viewer-core.js 都要用、但沒有更適合的家」的共用小工具（版權標註組字、
+   沒有 layers 設定時的保命底圖），放在這裡而不是各引擎重複一份，也不是塞進 viewer-core.js
    讓引擎檔反過來依賴它。 */
 window.MapEngine = (() => {
   const APP = window.APP || { base: './' };
@@ -68,7 +68,7 @@ window.MapEngine = (() => {
 
   // APP.layers 缺席時的保命底圖（獨立部署，或 view.php 還沒更新到有 layers 的版本）。寧可在這裡放一份
   // 設定，也不要因為少一個設定就整張地圖開天窗；這裡用不會蓋浮水印的 OSM 標準光柵圖磚，沒有深色版。
-  // 放在這裡（而非某個引擎檔或 viewer.core.js）是因為兩邊都要用同一份：viewer.core.js 的
+  // 放在這裡（而非某個引擎檔或 viewer-core.js）是因為兩邊都要用同一份：viewer-core.js 的
   // layerManifests() 解析 APP.layers 時要用它兜底，引擎的圖層系統做第二層防禦時也要用它。
   const FALLBACK_LAYER = {
     id: 'osm-standard', type: 'raster', pane: 'base',
@@ -96,7 +96,7 @@ window.MapEngine = (() => {
     onBackgroundClick(fn) { throw new Error('MapEngine.onBackgroundClick() not implemented'); }
 
     // 「左下地圖操作」：一串固定在縮放鈕同一個角落、跟著一起排版的按鈕（例如 #resetBtn，見
-    // pages/view.php／viewer.core.js 的 mountControls() 呼叫）。哪顆鈕該出現、掛在哪個角落，
+    // pages/view.php／viewer-core.js 的 mountControls() 呼叫）。哪顆鈕該出現、掛在哪個角落，
     // 統一由這裡的清單跟 require 決定（require 對應引擎子類上的能力旗標，例如 get supports3D()，
     // 沒填就是兩個引擎都掛）；引擎子類只需要各自實作 _addCornerControl() 這一個轉接器（把一個
     // 現成的 DOM 元素包成自家控制項系統認得的格式），不用各自重寫「哪顆鈕該不該出現」這段判斷。
@@ -134,7 +134,7 @@ window.MapEngine = (() => {
     get supportsLayerSwitch() { return false; }
     setLayers(manifests) {}
     styleUrl() { return ''; }
-    // 底圖是否真的有深色版樣式（供封面擷圖判斷要不要暫時切成淺色，見 viewer.core.js 的 trySnapshotCover）
+    // 底圖是否真的有深色版樣式（供封面擷圖判斷要不要暫時切成淺色，見 viewer-core.js 的 trySnapshotCover）
     get hasDarkStyle() { return false; }
     // 擷圖前暫時隱藏底圖上的文字標籤，回傳還原函式；沒有可隱藏的向量文字圖層時回傳 null（點陣圖磚的地名已畫在圖上）
     hideBaseLabels() { return null; }
@@ -148,7 +148,7 @@ window.MapEngine = (() => {
     exit3D() {}
 
     // ---- 快照擷圖（供封面圖片自動產生用，見 api/cover.php）----
-    // 並非每個引擎都能擷出單張畫面；不支援的引擎回傳 null，呼叫端（viewer.core.js）
+    // 並非每個引擎都能擷出單張畫面；不支援的引擎回傳 null，呼叫端（viewer-core.js）
     // 據此跳過自動快照，改由管理者自訂上傳封面。
     get supportsSnapshot() { return false; }
     getCanvasDataURL() { return null; }

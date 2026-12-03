@@ -18,7 +18,7 @@
 | 前端檔名（JS、CSS） | kebab-case | `sound-player.js`、`control-card.css` |
 | `api/` 檔名 | 小寫單字連寫，輔助庫加 `lib` 尾綴；子頁用 `<父頁>-<子頁>` | `upload.php`、`uploadlib.php`、`manager-contribaccess.php` |
 | `tools/` 測試 | `<主題>check.<js\|php>` | `tapcheck.js` |
-| `tools/` 腳本 | kebab-case，放 `tools/scripts/`，不帶 `check` | `osm-fetch.php` |
+| `tools/` 腳本 | kebab-case，不帶 `check` | `osm-fetch.php` |
 | CSS class | kebab-case：`<前綴>-<部位>` | `.nsheet-body` |
 | CSS 狀態 | `is-<形容詞或過去式>`、`has-<名詞>`，掛在元件根節點 | `is-open`、`has-audio` |
 | CSS 變數 | 全站語意色無前綴；元件私有變數帶元件前綴 | `--accent`、`--sound-mini-gap` |
@@ -99,7 +99,7 @@
 | 批次 | 內容 | 風險 | 驗證 |
 |---|---|---|---|
 | A | 本文件、`namingcheck`（已完成） | 無 | `node tools/namingcheck.js` |
-| B | `.closePanel`、`tools/` 檔名分類、`viewer.core.js` 檔名、i18n `contribution_`→`contrib_` | 低 | `checkall`、對應 `*check` |
+| B | `tools/` 腳本改 kebab-case、`viewer.core.js`→`viewer-core.js`、i18n `contribution_`→`contrib_` | 低 | `checkall`、對應 `*check` |
 | C | 全域名稱：`SouliongContribution` 與 `SLContrib` 擇一、`PinInput` 補 `SL` | 中 | contributionuicheck、embedcheck |
 | D | CSS：`c-`、`queue-`、`license-`、`author-`、`location-`→`contrib-`；`modal-`→`dialog-`；`tr-`→`route-`；`cr-`→`credit-`；`sk-`→`skeleton-`；模式旗標改 `is-`／`has-` | 中 | layoutcheck、tapcheck、flowcheck 與各元件測試 |
 | E | CSS：`sl-` 拆掉，聲音卡 `sound-`，其餘依所在 CSS 檔對應元件 | 中高 | sheetcheck、motioncheck、iconcheck、layoutcheck |

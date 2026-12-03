@@ -21,8 +21,8 @@ const LEGACY_PREFIXES = new Set([
   'name', 'eb', 'lbi', 'del', 'shortcuts', 'mapop', 'foot', 'pt', 'hist', 'edited', 'pe', 'loc', 'byline', // 小元件，各自登記或併入所屬元件
   'focus', 'hide', 'upload', 'create',                      // 模式旗標，改成 is-／has- 形式
 ]);
-const LEGACY_FILES = new Set(['viewer.core.js']);
-const LEGACY_CLASSES = new Set(['closePanel']);
+const LEGACY_FILES = new Set([]);
+const LEGACY_CLASSES = new Set([]);
 const THIRD_PARTY = /^(maplibregl|mapboxgl|fa|fas|far|fab|leaflet|ol)(-|$)/;
 
 const problems = [];
