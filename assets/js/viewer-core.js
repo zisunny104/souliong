@@ -2609,7 +2609,7 @@ window.MapApp = (() => {
             id: 'me', lat, lon, size: [20, 20], anchor: [10, 10],
             html: '<div class="marker-user-location" role="img" aria-label="' + esc(t('locate_here')) + '"></div>',
           }]);
-          engine.setView([lat, lon], Math.max(16, engine.getZoom()));
+          engine.setView([lat, lon], Math.max(16, engine.getZoom()), { animate: true });
         } finally { finish(); }
       }, error => {
         finish();
@@ -2776,7 +2776,7 @@ window.MapApp = (() => {
   function resetView() {
     if (!engine) return;
     if (initialViewMode() === 'fit' && SPOTS && SPOTS.length) engine.fitBounds(effectiveSpots().map(c => [c.lat, c.lon]), { pad: 0.08 });
-    else engine.setView(META.center || [23.9, 120.7], META.zoom ?? 14);
+    else engine.setView(META.center || [23.9, 120.7], META.zoom ?? 14, { animate: true });
     feature('reset');
   }
   // 標題單擊 → 若名稱溢出則跑馬燈一次（與形狀彩蛋並存，兩者都綁在同一次點擊）

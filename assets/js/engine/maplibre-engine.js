@@ -401,7 +401,18 @@ window.MapLibreEngine = (() => {
     getCenter() { const c = this.map.getCenter(); return { lat: c.lat, lon: c.lng }; }
     getZoom() { return this.map.getZoom(); }
     getMaxZoom() { return this.map.getMaxZoom(); }
-    setView(center, zoom) { this.map.jumpTo({ center: [center[1], center[0]], zoom }); }
+    // 預設直接跳到；opts.animate 時用緩動過去（重置視角、定位到我的位置）。時間依距離與縮放差決定：
+    // 近的 450 毫秒左右，遠的拉長到 1100 毫秒，免得一下子瞬間移動看不出去了哪裡。
+    // 不設 essential，所以使用者系統設定為減少動態時，MapLibre 會自己改成直接跳。
+    setView(center, zoom, opts) {
+      const target = { center: [center[1], center[0]], zoom };
+      if (!opts || !opts.animate) { this.map.jumpTo(target); return; }
+      const from = this.map.project(this.map.getCenter()), to = this.map.project(target.center);
+      const px = Math.hypot(to.x - from.x, to.y - from.y);
+      const dz = Math.abs(zoom - this.map.getZoom());
+      const duration = Math.round(Math.min(1100, 450 + px * 0.15 + dz * 80));
+      this.map.easeTo({ ...target, duration, easing: t => 1 - Math.pow(1 - t, 3) });
+    }
     panTo(lat, lon, opts) {
       const o = opts || {};
       // offset：目標點落在畫面中心之外多少像素（卡片蓋住一部分地圖時，讓點位停在沒被蓋住的區域中央）
