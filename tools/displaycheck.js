@@ -227,9 +227,9 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   await page.evaluate(()=>window.testLayers.contrib[3].onClick());
   assert.ok((await page.locator('#panelTitle').textContent()).startsWith('點位一'));
   await page.evaluate(()=>window.testLayers.contrib[0].onClick());
-  assert.equal(await page.locator('#lb').evaluate(el=>el.style.display),'flex');
-  assert.ok((await page.locator('#lbImg').getAttribute('src')).includes('photo0.jpg'));
-  await page.evaluate(()=>document.getElementById('lb').style.display='none');
+  // 精選預覽屬於某個點位（item_num 對得上）時，點了開那個點位的卡片並捲到該筆投稿；沒有所屬點位才退回滿版燈箱（#48）
+  await page.waitForSelector('.entry[data-entry-id="photo0"]');
+  assert.equal(await page.locator('#lb').evaluate(el=>el.style.display),'');
   await page.locator('.chip').first().evaluate(el=>el.click());
   assert.equal(await page.evaluate(()=>window.testLayers.contrib.length),0);
   await page.locator('.chip').first().evaluate(el=>el.click());
