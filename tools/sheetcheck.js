@@ -114,6 +114,33 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     assert.ok(Math.abs(topAfter - topBefore) < 24, `換狀態那一刻卡片上緣不該跳：${topBefore} → ${topAfter}`);
     await page.waitForTimeout(600);
 
+    // G. 迷你列往上滑：跟著手指走（有阻尼、有上限），沒達門檻彈回，達門檻重開點位卡；單點仍重開
+    const toMini = async () => { await reopenMedium(); await page.evaluate(() => MapApp.closePanel()); await page.waitForSelector('.sound-mini:not([hidden])'); await page.waitForTimeout(400); };
+    const miniBox = () => page.locator('.sound-mini').boundingBox();
+    const miniTy = () => page.evaluate(() => { const m = /matrix\(.*?,\s*(-?[\d.]+)\)$/.exec(getComputedStyle(document.querySelector('.sound-mini')).transform); return m ? parseFloat(m[1]) : 0; });
+    await toMini();
+    let mb = await miniBox(); const mx = mb.x + mb.width * 0.3, my = mb.y + mb.height / 2;
+    await page.mouse.move(mx, my); await page.mouse.down();
+    for (let i = 1; i <= 4; i++) { await page.mouse.move(mx, my - 5 * i); await page.waitForTimeout(30); }
+    const midTy = await miniTy();
+    assert.ok(midTy < -8 && midTy > -16, '往上滑 20 點，迷你列跟著走約 12（阻尼 0.6），實際 ' + midTy);
+    assert.equal(await page.evaluate(() => document.querySelector('.sound-mini').classList.contains('is-sound-dragging')), true, '拖曳中要有 is-sound-dragging');
+    await page.mouse.move(mx, my - 300); await page.waitForTimeout(30);
+    assert.equal(await miniTy(), -60, '跟隨有上限 60，實際 ' + await miniTy());
+    await page.mouse.move(mx, my - 20); await page.waitForTimeout(30);
+    await page.mouse.up(); await page.waitForTimeout(400);
+    assert.equal(await miniTy(), 0, '沒達門檻要彈回原位');
+    assert.equal(await page.evaluate(() => document.querySelector('.sound-mini').hidden), false, '沒達門檻迷你列還在');
+    assert.equal((await state()).open, false, '沒達門檻不重開點位卡');
+    assert.equal(await page.evaluate(() => document.querySelector('.sound-mini').style.transform), '', '彈回後不留行內位移');
+    await page.mouse.move(mx, my); await page.mouse.down();
+    for (let i = 1; i <= 8; i++) { await page.mouse.move(mx, my - 10 * i); await page.waitForTimeout(30); }
+    await page.mouse.up(); await page.waitForTimeout(700);
+    assert.equal((await state()).open, true, '往上滑過門檻要重開點位卡');
+    await toMini();
+    mb = await miniBox();
+    await page.mouse.click(mb.x + mb.width * 0.3, mb.y + mb.height / 2); await page.waitForTimeout(700);
+    assert.equal((await state()).open, true, '單點迷你列仍會重開');
     // F. 減少動態：不做放開的滑動，但狀態仍正確，也不留殘餘位移
     await context.close();
     const calmContext = await browser.newContext({ timezoneId: 'Asia/Taipei', locale: 'zh-TW', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });

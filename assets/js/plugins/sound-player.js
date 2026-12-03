@@ -257,25 +257,47 @@
       el.addEventListener('pointercancel', () => { startY = null; this.dragRelease(panel, null); });
     }
 
-    /* 迷你列點擊會重開，這裡加上滑手勢（門檻同 attachMediumGesture）。手勢達標時標記
-       swiped，讓隨後補發的 click 略過，避免重複觸發 reopen()。 */
+    /* 迷你列點擊會重開；往上滑時迷你列跟著手指走（阻尼 0.6、最多 60 點），放開時達門檻（距離 30 點或速度
+       0.5 點/毫秒）就重開，沒達門檻彈回原位。手勢達標時標記 swiped，讓隨後補發的 click 略過，避免重複
+       觸發 reopen()。跟著走的是迷你列自己（點位卡是重開後才升起），減少動態時彈回不做動畫。 */
     attachMiniGesture(el) {
       const IGNORE = '.sound-mini-play, .sound-mini-bar';
-      let startY = null, startT = 0, swiped = false;
+      let startY = null, startT = 0, swiped = false, moved = false;
+      const follow = dy => { el.style.transform = dy < 0 ? 'translateY(' + Math.max(-60, dy * 0.6).toFixed(1) + 'px)' : ''; };
+      const settle = () => {
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.classList.remove('is-sound-dragging');
+        el.style.transition = calm ? 'none' : 'transform 0.2s var(--ease-out)';
+        el.style.transform = '';
+        if (calm) return;
+        setTimeout(() => { el.style.transition = ''; }, 220);
+      };
       el.addEventListener('pointerdown', ev => {
-        swiped = false;
+        swiped = false; moved = false;
         if (ev.target.closest(IGNORE)) return;
         startY = ev.clientY; startT = performance.now();
         try { el.setPointerCapture(ev.pointerId); } catch (err) {}
+      });
+      el.addEventListener('pointermove', ev => {
+        if (startY == null) return;
+        const dy = ev.clientY - startY;
+        if (!moved && Math.abs(dy) < 4) return;   // 小抖動不算拖曳，維持點擊
+        moved = true;
+        el.classList.add('is-sound-dragging'); el.style.transition = 'none';
+        follow(dy);
       });
       el.addEventListener('pointerup', ev => {
         if (startY == null) return;
         const dy = ev.clientY - startY;
         const dt = Math.max(1, performance.now() - startT);
         startY = null;
-        if (dy < -30 || dy / dt < -0.5) { swiped = true; this.reopen(); }
+        if (dy < -30 || dy / dt < -0.5) {
+          swiped = true;
+          el.classList.remove('is-sound-dragging'); el.style.transition = ''; el.style.transform = '';
+          this.reopen();
+        } else if (moved) { swiped = true; settle(); }   // 拖了但沒達標：彈回，不當成點擊
       });
-      el.addEventListener('pointercancel', () => { startY = null; });
+      el.addEventListener('pointercancel', () => { if (startY != null && moved) settle(); startY = null; });
       el.addEventListener('click', ev => {
         if (ev.target.closest(IGNORE)) return;
         if (swiped) return;
