@@ -30,7 +30,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   fs.writeFileSync(tmp+'/router.php','<?php $p=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH); if(is_file(__DIR__.$p))return false; require __DIR__."/index.php";');
   server=spawn('php',['-S','127.0.0.1:'+port,'-t',tmp,tmp+'/router.php'],{stdio:'ignore'});
   for(let i=0;i<50;i++){try{await fetch(base);break;}catch{await new Promise(r=>setTimeout(r,100));}}
-  browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
   const page=await browser.newPage({locale:'zh-TW'}),errors=[];
   await page.context().grantPermissions(['geolocation'],{origin:base});
   await page.context().setGeolocation({latitude:24.002,longitude:120.0012,accuracy:20});

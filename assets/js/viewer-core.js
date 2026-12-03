@@ -2511,7 +2511,10 @@ window.MapApp = (() => {
     };
 
     // 手機上點位卡（含聲音卡）從下面升起時，左上卡讓位：自動收合，不寫回偏好；之後使用者自己展開就照他的
+    // 網址明確帶 ?collapsed=0 時，進站那一次的開卡不收合（使用者指定要展開）
+    let keepExpandedOnce = urlCollapsed === '0';
     onHook('panelOpen', () => {
+      if (keepExpandedOnce) { keepExpandedOnce = false; return; }
       if (!window.matchMedia(MOBILE_MQ).matches || controls.classList.contains('collapsed')) return;
       controls.classList.add('collapsed');
       setDirectoryExpanded(false);

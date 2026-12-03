@@ -33,7 +33,7 @@ const __dirname=path.dirname(fileURLToPath(import.meta.url));
   const response=await fetch(base+'/manager/test/access',{method:'POST',headers:{cookie:auth.pin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({action:'migrate_create',project:'test',source:'project',legacy_id:'low',label:'test',csrf:auth.csrf}),redirect:'manual'});await response.text();assert.ok(response.status<400);
   const pending=JSON.parse(fs.readFileSync(tmp+'/state/accounts.json')).pending;assert.equal(pending.length,1);
   const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
-  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
   try {
    const context=await browser.newContext();await context.addCookies([{name:auth.pin.split('=')[0],value:auth.pin.split('=')[1],url:base}]);
    const page=await context.newPage();await context.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
