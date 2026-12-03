@@ -310,6 +310,7 @@ return [
     'newspot_cat_new'        => '+ New category…',
     'newspot_cat_name_placeholder' => 'New category name',
     'newspot_cat_color'      => 'New category colour',
+    'newspot_draft_restore_confirm' => 'Found an unsent draft of a new place. Continue editing it?',
     'newspot_need_title'     => 'Please give this place a name first',
     'loc_src_exif'           => 'Photo location',
     'loc_src_device'         => 'Device location',

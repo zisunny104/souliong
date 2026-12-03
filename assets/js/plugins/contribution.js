@@ -215,7 +215,7 @@
       if (!this.mapApp.isEmbedMode() || this.submitEmbed()) {
         const pick = document.getElementById('pickImages');   // 只有投稿對話框有
         const uploadBtn = this.$('fab');
-        if (uploadBtn) uploadBtn.onclick = () => { this.modalContext = null; this.resetQueue(); this.openModal(null); };
+        if (uploadBtn) uploadBtn.onclick = () => { this.modalContext = null; this.resetQueue(); this.openModal(null); if (this.scope === 'spot') this.offerDraft(); };
         const addMoreBtn = this.$('add');
         if (addMoreBtn) addMoreBtn.onclick = () => this.primaryAdd();
         if (pick) pick.onchange = e => { this.addFiles(Array.from(e.target.files)); };
@@ -423,6 +423,64 @@
     }
 
     // 目前分頁的主要動作：選檔的分頁開檔案選擇器，其餘直接開一張空白卡片
+    /* ---------- 建立點位的草稿（只有建立點位對話框）----------
+       標題、分類、說明與位置存在這個瀏覽器的 localStorage（鍵 newSpotDraft:<專案>），手滑關掉視窗或重新整理後，
+       下次開啟會問要不要接續。只存使用者打的字與位置，不存檔案；超過 7 天的草稿不採用。
+       關閉視窗不清草稿（那正是要保護的情況），送出成功、取消卡片或選擇捨棄才清。 */
+    draftKey() { return 'newSpotDraft:' + this.mapApp.getProjectId(); }
+    readDraft() {
+      try {
+        const d = JSON.parse(localStorage.getItem(this.draftKey()));
+        if (!d || d.v !== 1 || !Array.isArray(d.cards) || !d.cards.length || Date.now() - d.t > 7 * 864e5) return null;
+        return d;
+      } catch (e) { return null; }
+    }
+    clearDraft() { try { localStorage.removeItem(this.draftKey()); } catch (e) {} }
+    schedulePersist() {
+      if (this.scope !== 'spot') return;
+      clearTimeout(this.draftTimer);
+      this.draftTimer = setTimeout(() => this.persistDraft(), 400);
+    }
+    persistDraft() {
+      if (!this.$('modal').classList.contains('open')) return;   // 視窗已關：佇列是被重設掉的，不能拿空佇列去蓋掉草稿
+      const val = (el, sel) => { const x = el.querySelector(sel); return x ? String(x.value || '') : ''; };
+      const cards = Object.values(this.cards).filter(st => !st.done && st.kind.key === 'newspot').map(st => {
+        const el = document.getElementById(st.id);
+        if (!el) return null;
+        return {
+          title: val(el, '.contrib-card-title').slice(0, 80), comment: val(el, '.contrib-card-comment').slice(0, 5000),
+          cat: val(el, '.contrib-card-cat'), catLabel: val(el, '.contrib-card-catlabel').slice(0, 30), catColor: val(el, '.contrib-card-catcolor'),
+          loc: st.loc ? { lat: st.loc.lat, lon: st.loc.lon } : null,
+        };
+      }).filter(c => c && (c.title.trim() || c.comment.trim()));
+      if (!cards.length) { this.clearDraft(); return; }
+      try { localStorage.setItem(this.draftKey(), JSON.stringify({ v: 1, t: Date.now(), cards })); } catch (e) {}
+    }
+    async offerDraft() {
+      const d = this.readDraft();
+      if (!d) return;
+      const resume = await this.mapApp.confirmDialog(t('newspot_draft_restore_confirm'), t('content_draft_resume'), t('content_draft_discard'));
+      if (!resume) { this.clearDraft(); return; }
+      const kind = this.tabKinds(this.tab)[0];
+      if (!kind) return;
+      for (const c of d.cards) {
+        await this.addCard(kind, null);
+        const id = 'sq' + this.queueSeq, el = document.getElementById(id), st = this.cards[id];
+        if (!el || !st) continue;
+        const set = (sel, v) => { const x = el.querySelector(sel); if (x && typeof v === 'string') x.value = v; };
+        set('.contrib-card-title', c.title); set('.contrib-card-comment', c.comment);
+        const sel = el.querySelector('.contrib-card-cat');
+        if (sel && Array.from(sel.options).some(o => o.value === c.cat)) { sel.value = c.cat; if (sel.onchange) sel.onchange(); }
+        set('.contrib-card-catlabel', c.catLabel); if (/^#[0-9a-fA-F]{6}$/.test(c.catColor || '')) set('.contrib-card-catcolor', c.catColor);
+        if (c.loc && Number.isFinite(c.loc.lat) && Number.isFinite(c.loc.lon)) {
+          st.loc = { lat: c.loc.lat, lon: c.loc.lon }; st.source = 'manual';
+          try { st.picker.setPosition({ lat: c.loc.lat, lon: c.loc.lon }, { pan: true }); } catch (e) {}
+          const locEl = el.querySelector('.loc'); if (locEl) locEl.innerHTML = this.mapApp.locNote('manual') + ' <span class="location-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
+        }
+      }
+      this.schedulePersist();
+    }
+
     primaryAdd() {
       const meta = this.tabMeta(this.tab);
       if (meta.pick) { const p = document.getElementById('pickImages'); p.value = ''; p.click(); return; }
@@ -465,6 +523,7 @@
       const card = document.getElementById(id);
       if (card) card.remove();
       if (!Object.keys(this.cards).length) this.renderEmpty();
+      this.schedulePersist();
       this.refreshLicense();
       this.updateSubmitState();
     }
@@ -542,6 +601,7 @@
       this.updateSubmitState();
       card.querySelector('.contrib-card-cancel').onclick = () => this.cancelCard(id);
       kind.wireExtra(state, card);
+      if (this.scope === 'spot') { card.addEventListener('input', () => this.schedulePersist()); card.addEventListener('change', () => this.schedulePersist()); }
       card.querySelector('.contrib-card-send').onclick = () => this.submitCard(state, card);
 
       // 檔案處理（轉檔／抽幀／讀長度）。失敗只讓預覽區顯示錯誤，不把整張卡片丟掉——
@@ -593,7 +653,7 @@
         miniDiv.classList.add('src-' + this.mapApp.srcTone(state.source));
         card.querySelector('.loc').innerHTML = this.mapApp.locNote(state.source) + ' <span class="location-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
       };
-      picker.onChange(pos => { state.source = 'manual'; updLoc(pos); });
+      picker.onChange(pos => { state.source = 'manual'; updLoc(pos); this.schedulePersist(); });
       updLoc({ lat: state.loc.lat, lon: state.loc.lon });
       card.querySelector('.contrib-card-reset-location').onclick = () => {
         const o = state.origLoc; if (!o) return;
@@ -680,6 +740,7 @@
         this.mapApp.trackFeature(kind.key === 'newspot' ? 'newspot' : 'upload');
         // 成功：鎖定卡片
         state.done = true;
+        this.schedulePersist();
         this.updateSubmitState();
         // 建立點位會改變點位清單與圖例，批次模式那套「只更新計數」不夠用，一律整個重繪
         if (opts.bulk && kind.key !== 'newspot') { this.mapApp.refreshCounts(); } else { this.mapApp.refreshAll(); }

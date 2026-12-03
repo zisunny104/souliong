@@ -625,6 +625,7 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 |---|---|
 | `flowcheck.js` | 投稿與建立點位視窗的按鈕尺寸、空狀態、草稿還原與捨棄的站內對話框 |
 | `validcheck.js` | 缺欄位時的紅框、焦點與作者連結錯誤 |
+| `draftcheck.js` | 建立點位草稿：打字存 localStorage、關閉保留、重新整理後問是否接續、取消與捨棄清掉、過期與壞資料不採用 |
 | `keyboardcheck.js` | 手機軟鍵盤升起時的底部留白與欄位捲動 |
 | `tapcheck.js` | 手機上小圖示鈕、標題、隱私權連結的可點範圍 |
 | `layoutcheck.js`、`ctlheightcheck.js` | 小螢幕左上卡與底部卡片的版面、讓位與高度 |

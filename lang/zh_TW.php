@@ -318,6 +318,7 @@ return [
     'newspot_cat_new'        => '＋ 新分類…',
     'newspot_cat_name_placeholder' => '新分類名稱',
     'newspot_cat_color'      => '新分類顏色',
+    'newspot_draft_restore_confirm' => '找到先前沒送出的新點位草稿，要接續編輯嗎？',
     'newspot_need_title'     => '請先給這個點位一個名字',
     'loc_src_exif'           => '照片定位',
     'loc_src_device'         => '裝置定位',
