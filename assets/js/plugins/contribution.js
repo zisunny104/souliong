@@ -195,6 +195,7 @@
       const wikidataChk = document.getElementById('wikidataChk');
       if (ccByChk && this.scope === 'contrib') ccByChk.onchange = () => { this.preferredLicense = ccByChk.value; localStorage.setItem('prefLicense', ccByChk.value); this.refreshLicense(); };
       if (wikidataChk) wikidataChk.onchange = () => localStorage.setItem('prefWikidata', wikidataChk.checked ? '1' : '0');
+      this.watchKeyboard();
       // 供核心 view.php 內嵌的 onclick="MapApp.closeModal()" 呼叫（HTML 屬性只能呼叫掛在 MapApp 上的方法，無法用 hook）
       this.mapApp[this.scope === 'spot' ? 'closeSpotModal' : 'closeModal'] = () => this.closeModal();
 
@@ -347,6 +348,46 @@
         this.invalidFocused = true;
         try { field.focus({ preventScroll: true }); } catch (e) {}
       }
+    }
+
+    // 驗證不過時，把錯誤標在欄位本身：aria-invalid 加紅框、錯誤訊息接到欄位（讀屏會唸出來），
+    // 並把游標放進去（批次送出時只有第一個有問題的欄位會拿到焦點，不然畫面會一直跳）。
+    // 一開始輸入就拿掉標記，並清掉還顯示著的同一則錯誤。
+    flagInvalid(field, statusEl, message, opts) {
+      if (!field) return;
+      field.setAttribute('aria-invalid', 'true');
+      if (statusEl.id) field.setAttribute('aria-describedby', statusEl.id);
+      const clear = () => {
+        field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby');
+        if (statusEl.classList.contains('err') && statusEl.textContent === message) { statusEl.textContent = ''; statusEl.className = 'status'; }
+      };
+      field.addEventListener('input', clear, { once: true });
+      if (!opts || !opts.bulk || !this.invalidFocused) {
+        this.invalidFocused = true;
+        try { field.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }
+
+    // 手機軟鍵盤：把鍵盤高度（版面視窗減去可視視窗）寫成 --sl-kb，內容區多留這段底部空間才捲得到最後一欄，
+    // 輸入框取得焦點或鍵盤高度改變時，把它捲進可視視窗內。沒有 visualViewport 的環境什麼都不做。
+    watchKeyboard() {
+      const vv = window.visualViewport, modalEl = this.$('modal');
+      if (!vv || !modalEl) return;
+      const content = modalEl.querySelector('.modal-content');
+      const keep = () => {
+        const el = document.activeElement;
+        if (!el || !modalEl.contains(el) || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+        const r = el.getBoundingClientRect(), bottom = vv.offsetTop + vv.height - 12, top = vv.offsetTop + 12;
+        if (r.bottom > bottom) content.scrollTop += r.bottom - bottom;
+        else if (r.top < top) content.scrollTop -= top - r.top;
+      };
+      const sync = () => {
+        const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        modalEl.style.setProperty('--sl-kb', kb + 'px');
+        keep();
+      };
+      vv.addEventListener('resize', sync); vv.addEventListener('scroll', sync);
+      modalEl.addEventListener('focusin', () => setTimeout(keep, 250));   // 等鍵盤升起、視窗縮完再算
     }
 
     revealStatus(card) {
