@@ -278,14 +278,25 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   display: none;
 }
 
+/* 右邊的點位卡寬 372、兩側各留 14、中間留 12，展開寬度不蓋到它（平板約 768 寬時原本會重疊） */
 #controls.sl-directory-expanded {
-  width: min(540px, 49vw);
+  width: min(540px, max(280px, calc(100vw - 412px)));
 }
 
 @media (max-width: 640px) {
   #controls.sl-directory-expanded {
     width: calc(100vw - 28px);
     max-height: min(70dvh, calc(100dvh - 28px));
+  }
+
+  /* 右上漢堡群組（寬約 46，離邊 14）在手機上會蓋到左上卡。
+     收起時卡片窄一點讓開；展開成全寬時改在標題列右邊留位置，收合鈕才點得到。 */
+  #controls:not(.sl-directory-expanded) {
+    max-width: calc(100vw - 82px);
+  }
+
+  #controls.sl-directory-expanded .ctl-head {
+    padding-right: 60px;
   }
 }
 

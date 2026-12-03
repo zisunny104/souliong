@@ -1336,7 +1336,9 @@ window.MapApp = (() => {
     document.getElementById('pCat').style.color = c.markerColor ? c.color : cat.color; // 單點有自訂色時，類別字樣跟著這個顏色
     document.getElementById('pTitle').textContent = spotTitle(c);
     document.getElementById('pSub').innerHTML = spotSub(c);
+    const panelWasOpen = document.getElementById('panel').classList.contains('open');
     document.getElementById('panel').classList.add('open');
+    if (!panelWasOpen) emitHook('panelOpen');   // 從關閉到打開才通知，同一張卡重畫不算
     const peBtn = document.getElementById('spotEditBtn');
     if (peBtn) peBtn.style.display = (!EMBED && can('edit_spots')) ? '' : 'none';
     resetSpotEditor();
@@ -2442,6 +2444,14 @@ window.MapApp = (() => {
       this.innerHTML = chevron(c);
       lsSet('ctlCollapsed', c ? '1' : '0');
     };
+
+    // 手機上點位卡（含聲音卡）從下面升起時，左上卡讓位：自動收合，不寫回偏好；之後使用者自己展開就照他的
+    onHook('panelOpen', () => {
+      if (!window.matchMedia(MOBILE_MQ).matches || controls.classList.contains('collapsed')) return;
+      controls.classList.add('collapsed');
+      setDirectoryExpanded(false);
+      document.getElementById('collapseBtn').innerHTML = chevron(true);
+    });
 
     // 點位位置微調（僅有 edit_spots 權限者，顯示與否由 openPanel() 依 APP.canEditSpots 控制）
     const peBtn = document.getElementById('spotEditBtn');
