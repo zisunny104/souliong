@@ -29,6 +29,7 @@
   --r-md: 14px;
   --r-sm: 10px;
   --t: .18s cubic-bezier(.4, 0, .2, 1);
+  --ease-out: cubic-bezier(.2, .75, .3, 1);   /* 放開、彈出的減速曲線：快起慢收 */
   color-scheme: light dark;
   /* 讓瀏覽器初始底色跟系統，避免深色先閃白 */
 }
@@ -236,3 +237,16 @@ textarea:focus {
   outline-offset: 2px;
 }
 #lb :where(a[href], button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible { outline-color: #fff; }
+
+/* 圖示鈕按下回饋：裡面的圖示縮一下，放開時用減速曲線彈回。
+   縮的是圖示，不動按鈕自己的 transition，也不改可點範圍；減少動態時只剩 :active 的變色 */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.icon-btn, .p-close, .p-expand, .pin-toggle-btn, .sl-mp-side-btn, .sl-play-btn) > i {
+    transition: transform 180ms var(--ease-out);
+  }
+
+  :is(.icon-btn, .p-close, .p-expand, .pin-toggle-btn, .sl-mp-side-btn, .sl-play-btn):active > i {
+    transform: scale(.82);
+    transition-duration: 60ms;
+  }
+}
