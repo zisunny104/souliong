@@ -1,0 +1,113 @@
+# 命名規範
+
+適用於 souliong 全部前端、後端與資料。強制對象是**新程式碼**；舊名稱列在第 9 節，按批次遷移。
+檢查：`node tools/namingcheck.js`（已併入 `php tools/checkall.php`）。檢查腳本裡的 `REGISTERED`、`LEGACY_*` 清單是前綴註冊表的程式版，兩邊要一起改。
+
+## 1. 原則
+
+1. 一種東西一種寫法：同一層只用一種大小寫風格，並遵守該語言的慣例（CSS kebab-case、JS camelCase、PHP snake_case、JSON 紀錄 snake_case）。
+2. 名稱說「是什麼」，不說「長什麼樣」：`.sheet-handle`，不是 `.grey-bar`。
+3. 前綴 = 元件，只能在第 3 節的註冊表定義。新增元件先登記，再寫程式。
+4. 不寫縮寫，除非註冊表登記過。
+5. 磁碟上已存在的資料欄位，只能用一次性遷移改名，不保留舊欄位的相容讀取。
+
+## 2. 各層風格
+
+| 層 | 風格 | 例 |
+|---|---|---|
+| 前端檔名（JS、CSS） | kebab-case | `sound-player.js`、`control-card.css` |
+| `api/` 檔名 | 小寫單字連寫，輔助庫加 `lib` 尾綴；子頁用 `<父頁>-<子頁>` | `upload.php`、`uploadlib.php`、`manager-contribaccess.php` |
+| `tools/` 測試 | `<主題>check.<js\|php>` | `tapcheck.js` |
+| `tools/` 腳本 | kebab-case，放 `tools/scripts/`，不帶 `check` | `osm-fetch.php` |
+| CSS class | kebab-case：`<前綴>-<部位>` | `.nsheet-body` |
+| CSS 狀態 | `is-<形容詞或過去式>`、`has-<名詞>`，掛在元件根節點 | `is-open`、`has-audio` |
+| CSS 變數 | 全站語意色無前綴；元件私有變數帶元件前綴 | `--accent`、`--sound-mini-gap` |
+| HTML id | camelCase：`<名詞><元素類型>` | `collapseBtn`、`pinInput` |
+| id 元素類型尾綴 | `Btn`、`Input`、`Msg`、`Dialog`、`List`、`Title`、`Sub` | 不要同一個意思寫兩種 |
+| data 屬性 | HTML 寫 kebab-case，JS 讀 camelCase | `data-pin-toggle`／`dataset.pinToggle` |
+| JS 變數、函式 | camelCase，動詞開頭 | `openPanel`、`syncExpandIcon` |
+| JS 常數 | UPPER_SNAKE | `MOBILE_MQ` |
+| JS 類別 | PascalCase；外掛為 `<名稱>Plugin` | `SoundPlayerPlugin` |
+| JS 全域 | `SL` + PascalCase；基礎三個除外（`MapApp`、`MapEngine`、`MapLibreEngine`） | `SLContrib` |
+| hook、事件 | camelCase；已發生用過去式／名詞，要求動作用動詞 | `stateChange`、`closeAll` |
+| PHP 函式 | snake_case；跨檔案公用加 `souliong_` 前綴，單檔內部用主題前綴 | `souliong_dir_bytes()`、`account_load()` |
+| PHP 類別 | PascalCase | `Auth`、`Actor` |
+| 設定鍵（`config.php`） | snake_case，單位寫尾綴 | `projects_dir`、`model3d_max_bytes` |
+| `meta.json` 鍵 | camelCase（專案設定） | `contributionAccess` |
+| 紀錄與 API 欄位 | snake_case | `created_at`、`edit_of` |
+| URL 參數 | 小寫單字，必要時底線；布林用 `1`／`0` | `spot`、`collapsed=1` |
+| i18n 鍵 | `<元件>_<用途>[_<細項>]`，snake_case；結尾語系代碼允許大寫 | `content_discard_yes`、`maplabel_lang_zh_TW` |
+| localStorage 鍵 | camelCase；偏好類用 `pref` 開頭；動態尾綴用 `:` | `ctlCollapsed`、`prefLicense`、`uploadCode:<專案>` |
+
+## 3. 元件前綴註冊表
+
+| 元件 | 前綴 | CSS 檔 | 備註 |
+|---|---|---|---|
+| 點位卡（標題列、內文容器） | `p-`、`spot-` | spot-panel | `p-` 是縮寫，已登記 |
+| 點位內容區塊 | `sc-` | spot-panel | spot content，已登記 |
+| 投稿條目 | `entry-` | spot-panel、lightbox | |
+| 投稿視窗與卡片 | `contrib-` | contrib | 原 `c-`、`queue-`、`license-`、`author-`、`location-` 併入 |
+| 聲音卡 | `sound-` | sound-player | 原 `sl-` |
+| 底部導航面板 | `nsheet-` | navsheet | |
+| 燈箱 | `lb-` | lightbox | 縮寫，已登記 |
+| 路徑 | `route-` | page-frame | 原 `tr-` |
+| 版權列 | `credit-` | map-controls | 原 `cr-` |
+| 嵌入 | `embed-` | embed-bare、embed-submit | |
+| 密碼面板 | `pin-` | popups | |
+| 語言選單 | `lang-` | page-frame | |
+| 對話框 | `dialog-` | popups、contrib | 原 `modal-`、`sl-cfm-` 併入 |
+| 骨架載入 | `skeleton-` | theme | 原 `sk-` |
+| 圖示鈕 | `icon-` | 多處 | |
+| 狀態 | `is-`、`has-` | 多處 | 第 4 節 |
+
+## 4. CSS 規則
+
+- 部位用名詞（`-head`、`-body`、`-close`）。單字 class 只用於頁面骨架。
+- 狀態一律 `is-*`（行為狀態）或 `has-*`（內容旗標），不要 `<前綴>-dragging` 這種寫法。
+- 禁止：camelCase class、底線、以外觀命名的 class。
+- 元件私有 CSS 變數必須帶元件前綴，新增時登記在該元件的 CSS 檔開頭註解。
+
+## 5. HTML id
+
+- 只用於 JS 要找的錨點；樣式優先用 class。
+- 格式 `<名詞><元素類型>`，不寫縮寫前綴。現有 `pCat`、`pSub`、`pTitle`、`ctlBody`、`trToggle`、`trItems` 是舊名稱，第 9 節遷移。
+
+## 6. JavaScript
+
+- 函式動詞字彙：`open`／`close`／`toggle`（顯示切換）、`render`／`build`（產生 DOM）、`sync`／`refresh`（讓畫面對齊狀態）、`set`（改狀態）、`register`（登記回呼）、`is`／`has`／`can`（回傳布林）。同一種意思不混用 `show`／`hide`。
+- 外掛檔名 kebab-case，類別為檔名的 PascalCase 加 `Plugin`。
+- 新增 hook 前先查 `docs/EXTENDING.md` 第七節。
+
+## 7. 資料欄位
+
+- 專案設定 `meta.json`：camelCase。
+- 紀錄與 API 回傳欄位：snake_case。
+- 現有例外（磁碟資料已存在，待一次性遷移）：`catLabel`、`markerColor`、`contentRev`、`contentVersions`、`addedAt`、`addedBy`。
+- 遷移一律先備份、先乾跑、一次性改完，不保留舊欄位的相容讀取。
+
+## 8. i18n
+
+- 同一功能只用一個前綴，與元件前綴一致；投稿一律 `contrib_`（現有 `contribution_*` 待遷移）。
+- 管理頁與工具頁的鍵（`tilecut_`、`region3d_`、`exiffix_`、`newproject_`、`layermigrate_`）屬於後台，不與前台元件的鍵混在一起。
+- 不用否定詞開頭（現有 `no_*`）；空狀態用 `<元件>_empty_<用途>`。
+- 全站共用的短動詞（`cancel`、`delete`）不加元件前綴。
+
+## 9. 舊名稱與遷移批次
+
+檢查腳本的 `LEGACY_*` 清單就是待遷移項目；每遷移一批就從清單刪掉，清空表示規範全面生效。
+
+| 批次 | 內容 | 風險 | 驗證 |
+|---|---|---|---|
+| A | 本文件、`namingcheck`（已完成） | 無 | `node tools/namingcheck.js` |
+| B | `.closePanel`、`tools/` 檔名分類、`viewer.core.js` 檔名、i18n `contribution_`→`contrib_` | 低 | `checkall`、對應 `*check` |
+| C | 全域名稱：`SouliongContribution` 與 `SLContrib` 擇一、`PinInput` 補 `SL` | 中 | contributionuicheck、embedcheck |
+| D | CSS：`c-`、`queue-`、`license-`、`author-`、`location-`→`contrib-`；`modal-`→`dialog-`；`tr-`→`route-`；`cr-`→`credit-`；`sk-`→`skeleton-`；模式旗標改 `is-`／`has-` | 中 | layoutcheck、tapcheck、flowcheck 與各元件測試 |
+| E | CSS：`sl-` 拆掉，聲音卡 `sound-`，其餘依所在 CSS 檔對應元件 | 中高 | sheetcheck、motioncheck、iconcheck、layoutcheck |
+| F | HTML id 縮寫改全名；小元件前綴（`eb-`、`lbi-`、`hist-`、`pe-` 等）歸屬或登記 | 高 | 全套 |
+| G | 第 7 節 6 個紀錄欄位改 snake_case | 最高 | 全套＋遷移腳本＋備份 |
+
+## 10. 還沒涵蓋
+
+- PHP 內部變數與 `pages/*.php` 模板的區域變數。
+- JS 動態組合出來的 class 名稱（grep 抓不到）。
+- chunghsingshashin 專案的命名（另一套）。

@@ -71,6 +71,8 @@ if ($nodeCode === 0) {
     $jsFiles = array_map(fn($f) => 'assets/js/' . $f, $jsFiles);
     [$c, $o, $n] = checkall_each($root, $jsFiles, fn($f) => 'node --check ' . escapeshellarg($f));
     $results[] = ["node --check（$n 個檔案）", $c, $o];
+    [$c, $o] = checkall_run('node tools/namingcheck.js', $root);
+    $results[] = ['namingcheck.js', $c, $c === 0 ? '' : $o];
     [$c, $o] = checkall_run('node tools/securitycheck.js', $root);
     $results[] = ['securitycheck.js', $c, $c === 0 ? '' : $o];
     [$c, $o] = checkall_run('node tools/markercolorcheck.js', $root);

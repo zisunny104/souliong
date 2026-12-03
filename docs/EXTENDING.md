@@ -597,6 +597,7 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 - 平台：**Souliong｜循跡**（原創詞，靈感取自客語拼音音韻與 Soul＝地方精神；非客語單字）。
 - Slogan：Every place leaves traces. Every trace tells a story.（每個地方都留下痕跡，每一道痕跡都有故事。）
 - 署名：© 2026 prjToka。
+- 程式命名（CSS class、id、JS、PHP、資料欄位、i18n 鍵的規則與元件前綴註冊表）見 [`NAMING.md`](NAMING.md)；`node tools/namingcheck.js` 會檢查，已併入 `checkall`。
 
 ## 十一、全站容量統計：快取，不是即時計算
 
