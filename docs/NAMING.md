@@ -28,7 +28,7 @@
 | JS 變數、函式 | camelCase，動詞開頭 | `openPanel`、`syncExpandIcon` |
 | JS 常數 | UPPER_SNAKE | `MOBILE_MQ` |
 | JS 類別 | PascalCase；外掛為 `<名稱>Plugin` | `SoundPlayerPlugin` |
-| JS 全域 | `SL` + PascalCase；基礎三個除外（`MapApp`、`MapEngine`、`MapLibreEngine`） | `SLContrib` |
+| JS 全域 | `SL` + PascalCase；基礎三個除外（`MapApp`、`MapEngine`、`MapLibreEngine`） | `SLContrib`、`SLContribClient`、`SLPinInput` |
 | hook、事件 | camelCase；已發生用過去式／名詞，要求動作用動詞 | `stateChange`、`closeAll` |
 | PHP 函式 | snake_case；跨檔案公用加 `souliong_` 前綴，單檔內部用主題前綴 | `souliong_dir_bytes()`、`account_load()` |
 | PHP 類別 | PascalCase | `Auth`、`Actor` |
@@ -100,7 +100,7 @@
 |---|---|---|---|
 | A | 本文件、`namingcheck`（已完成） | 無 | `node tools/namingcheck.js` |
 | B | `tools/` 腳本改 kebab-case、`viewer.core.js`→`viewer-core.js`、i18n `contribution_`→`contrib_` | 低 | `checkall`、對應 `*check` |
-| C | 全域名稱：`SouliongContribution` 與 `SLContrib` 擇一、`PinInput` 補 `SL` | 中 | contributionuicheck、embedcheck |
+| C | 全域名稱：`SouliongContribution`→`SLContribClient`、`PinInput`→`SLPinInput`（`SLContrib` 是投稿型別註冊表，保留） | 中 | contributionuicheck、embedcheck、flowcheck |
 | D | CSS：`c-`、`queue-`、`license-`、`author-`、`location-`→`contrib-`；`modal-`→`dialog-`；`tr-`→`route-`；`cr-`→`credit-`；`sk-`→`skeleton-`；模式旗標改 `is-`／`has-` | 中 | layoutcheck、tapcheck、flowcheck 與各元件測試 |
 | E | CSS：`sl-` 拆掉，聲音卡 `sound-`，其餘依所在 CSS 檔對應元件 | 中高 | sheetcheck、motioncheck、iconcheck、layoutcheck |
 | F | HTML id 縮寫改全名；小元件前綴（`eb-`、`lbi-`、`hist-`、`pe-` 等）歸屬或登記 | 高 | 全套 |

@@ -117,7 +117,7 @@ window.MapApp = (() => {
   }
 
   // 擁有者標記（此裝置）：用於「只刪自己的」。90 天後自動更換（過期即無法再刪舊內容）。
-  function ownerToken() { return SouliongContribution.ownerToken(); }
+  function ownerToken() { return SLContribClient.ownerToken(); }
 
   let myOwnerHash = '';
   async function computeMyHash() {
@@ -183,7 +183,7 @@ window.MapApp = (() => {
       const common = { project: PROJECT, owner: ownerToken(), code: storedCode() };
       if (APP.csrf) common.csrf = APP.csrf;
       const ct = contribToken(); if (ct) common.ctoken = ct;
-      const res = await SouliongContribution.request(apiUrl('upload'), fields, common);
+      const res = await SLContribClient.request(apiUrl('upload'), fields, common);
       if (res.status === 429 && attempt < maxRetry) {
         const wait = parseInt(res.headers.get('Retry-After') || '10', 10) || 10;
         if (opts.onRetry) await opts.onRetry(wait, attempt + 1, maxRetry);
