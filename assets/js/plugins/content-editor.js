@@ -20,42 +20,6 @@
   const pauseAll = (root) => root.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
   let uid = 0;
 
-  // 站內確認對話框，取代原生 confirm()：樣式與其他對話框一致，按鈕寫清楚各自會做什麼
-  // （原生只有「確定／取消」，「取消」其實會捨棄草稿，很容易誤按）。回傳 Promise<boolean>；
-  // Esc 與點背景視為取消；開啟時焦點在 safeFocus 指定的那顆（會丟資料的動作預設落在安全的一邊）。
-  function confirmDialog(message, okLabel, cancelLabel, opts) {
-    return new Promise(resolve => {
-      const prev = document.activeElement;
-      const id = 'sl-cfm-' + (++uid);
-      const dlg = document.createElement('div');
-      dlg.className = 'dialog open';
-      dlg.setAttribute('role', 'alertdialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', id);
-      dlg.innerHTML = '<div class="dialog-box"><p class="sl-cfm-msg" id="' + id + '">' + esc(message) + '</p>' +
-        '<div class="sl-cfm-actions"><button type="button" class="btn sl-cfm-cancel">' + esc(cancelLabel) + '</button>' +
-        '<button type="button" class="btn primary sl-cfm-ok">' + esc(okLabel) + '</button></div></div>';
-      const ok = dlg.querySelector('.sl-cfm-ok'), cancel = dlg.querySelector('.sl-cfm-cancel');
-      const done = (value) => {
-        dlg.removeEventListener('keydown', onKey);
-        dlg.remove();
-        if (prev && prev.isConnected) try { prev.focus({ preventScroll: true }); } catch (e) {}
-        resolve(value);
-      };
-      const onKey = (ev) => {
-        if (ev.key === 'Escape') { ev.preventDefault(); done(false); return; }
-        if (ev.key !== 'Tab') return;
-        // 兩顆按鈕之間循環，不讓焦點跑到背後的頁面
-        ev.preventDefault();
-        (document.activeElement === ok ? cancel : ok).focus();
-      };
-      ok.onclick = () => done(true);
-      cancel.onclick = () => done(false);
-      dlg.addEventListener('click', (ev) => { if (ev.target === dlg) done(false); });
-      dlg.addEventListener('keydown', onKey);
-      document.body.appendChild(dlg);
-      ((opts && opts.safeFocus) ? cancel : ok).focus();
-    });
-  }
-
   /* ---------- 區塊型別 ---------- */
 
   // 草稿區塊：{ key, kind, id?, comment, item?, ... }。既有區塊帶 id 與原始資料 item，新區塊沒有；型別自己的欄位另外加。
@@ -321,7 +285,7 @@
         let draft = null;
         if (stored) {
           this.opening = true;
-          const resume = await confirmDialog(t('content_draft_restore_confirm'), t('content_draft_resume'), t('content_draft_discard'));
+          const resume = await this.mapApp.confirmDialog(t('content_draft_restore_confirm'), t('content_draft_resume'), t('content_draft_discard'));
           this.opening = false;
           if (resume) draft = this.fromStored(spot, stored);
           else this.clearStored(spot.num);
@@ -384,7 +348,7 @@
     // 文字直接當新區塊。使用者檢查後按儲存，走一般的 op=save。
 
     async restore(spot, versionBlocks) {
-      if (this.drafts.has(spot.num) && !await confirmDialog(t('content_restore_replace_confirm'), t('content_replace_yes'), t('cancel'), { safeFocus: true })) return;
+      if (this.drafts.has(spot.num) && !await this.mapApp.confirmDialog(t('content_restore_replace_confirm'), t('content_replace_yes'), t('cancel'), { safeFocus: true })) return;
       const cur = new Map((spot.content || []).map(i => [i.id, i]));
       const blocks = [];
       let failed = 0;
@@ -544,7 +508,7 @@
 
       const saveBtn = host.querySelector('.sc-save'), cancelBtn = host.querySelector('.sc-cancel');
       cancelBtn.onclick = async () => {
-        if (this.isDirty(draft) && !await confirmDialog(t('content_discard_confirm'), t('content_discard_yes'), t('content_keep_editing'), { safeFocus: true })) return;
+        if (this.isDirty(draft) && !await this.mapApp.confirmDialog(t('content_discard_confirm'), t('content_discard_yes'), t('content_keep_editing'), { safeFocus: true })) return;
         this.discard(draft);
         mapApp.refreshEntries();
       };
@@ -564,7 +528,7 @@
         } catch (err) {
           draft.done = false;
           if (err.status === 409) {
-            if (await confirmDialog(t('content_conflict_merge_confirm'), t('content_conflict_load'), t('content_conflict_keep'))) {
+            if (await this.mapApp.confirmDialog(t('content_conflict_merge_confirm'), t('content_conflict_load'), t('content_conflict_keep'))) {
               try { await this.mergeLatest(draft); return; } catch (e2) { alert(t('save_failed', { err: e2.message || e2 })); }
             }
           } else alert(t('save_failed', { err: err.message || err }));

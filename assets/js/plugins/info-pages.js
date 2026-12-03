@@ -130,9 +130,9 @@
       if (first) first.focus();
     }
 
-    close(force) {
+    async close(force) {
       if (!this.scr || !this.scr.classList.contains('open')) return;
-      if (!force && this.dirty && !confirm(t('pages_dirty_close'))) return;
+      if (!force && this.dirty && !await this.mapApp.confirmDialog(t('pages_dirty_close'), t('content_discard_yes'), t('content_keep_editing'), { safeFocus: true })) return;
       this.scr.classList.remove('open');
       const restore = (this.returnFocus && document.body.contains(this.returnFocus)) ? this.returnFocus : document.getElementById('pagesBtn');
       if (restore && typeof restore.focus === 'function') restore.focus();
@@ -302,8 +302,8 @@
       const ta = this.scr.querySelector('#pagesTa'); if (ta) ta.focus();
     }
 
-    remove() {
-      if (!this.current() || !confirm(t('pages_delete_confirm'))) return;
+    async remove() {
+      if (!this.current() || !await this.mapApp.confirmDialog(t('pages_delete_confirm'), t('delete'), t('cancel'), { safeFocus: true })) return;
       this.syncDraft();
       this.pages.splice(this.sel, 1);
       this.sel = Math.min(this.sel, Math.max(0, this.pages.length - 1));
