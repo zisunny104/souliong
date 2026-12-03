@@ -44,7 +44,9 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
       assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), mobile, '環境的指標類型不對');
       await page.evaluate(() => { MapApp.closePanel(); window.testLayers.spots[0].onClick(); });
       await page.waitForTimeout(500);
-      for (const sel of ['#collapseBtn', '#pagesBtn', '#trToggle', '#panel .p-close']) {
+      await page.evaluate(() => { const c = document.getElementById('controls'); if (c && c.classList.contains('collapsed')) document.getElementById('collapseBtn').click(); });
+      await page.waitForTimeout(400);
+      for (const sel of ['#collapseBtn', '#pagesBtn', '#trToggle', '#panel .p-close', '#title', '.foot-note a']) {
         const h = await effectiveHeight(page, sel);
         if (expectTall) assert.ok(h >= 42, `${sel} 可點高度要約 44，實際 ${h}`);
         else assert.ok(h <= 34, `滑鼠環境 ${sel} 的可點範圍不該被撐大，實際 ${h}`);

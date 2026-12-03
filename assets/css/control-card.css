@@ -628,3 +628,12 @@ button i {
 .sl-list-marker .dot-pin { box-sizing: border-box; flex: none; box-shadow: none; }
 
 .sl-filter-option + .sl-filter-option { border-top: 1px solid var(--line); }
+
+/* 手機（粗指標）上，標題實際可點高度約 44：.brand 有 overflow:hidden，偽元素會被裁掉，
+   所以用上下 padding 撐開，再用相同的負 margin 抵銷，版面位置不變 */
+@media (pointer: coarse) {
+  .brand {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}
