@@ -386,10 +386,10 @@
 
     /* ---------- 封面圖：點位自己的 photo/thumb 欄位，沒有就用分類色＋唱片圖示頂替 ---------- */
 
-    // 優先用這段錄音自己的封面（audio 區塊的 thumb，核心已畫在播放器上方），沒有才用點位的圖
+    // 優先用這段錄音自己的封面（audio 區塊的 thumb，核心記在 .story-body 的 data-cover），沒有才用點位的圖
     coverUrlFor(spot, audio) {
-      const own = audio && audio.closest('.story-body') && audio.closest('.story-body').querySelector('.sl-aplay-cover img');
-      return (own && own.getAttribute('src')) || this.mapApp.entryThumbUrl(spot) || null;
+      const body = audio && audio.closest('.story-body');
+      return (body && body.dataset.cover) || this.mapApp.entryThumbUrl(spot) || null;
     }
 
     // 換成別段錄音播放時，標題列與迷你列的封面跟著換
