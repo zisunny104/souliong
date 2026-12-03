@@ -2,7 +2,7 @@
 (function (root) {
   const hex = (value, fallback) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback;
   function spot(meta, item) {
-    const custom = hex(item.markerColor, null);
+    const custom = hex(item.marker_color, null);
     if (custom) return custom;
     const category = hex((meta.categoryColors || {})[item.cat || ''], null);
     if (category) return category;

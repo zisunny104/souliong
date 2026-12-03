@@ -97,7 +97,7 @@
     injectButton() {
       const btn = document.createElement('button');
       btn.id = 'shareBtn';
-      btn.className = 'icon-btn hide-in-embed';
+      btn.className = 'icon-btn is-hidden-in-embed';
       btn.title = t('share_map');
       btn.setAttribute('aria-label', t('share_map'));
       btn.innerHTML = '<i class="fa-solid fa-share-nodes" aria-hidden="true"></i>';

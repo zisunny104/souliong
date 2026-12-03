@@ -1,5 +1,5 @@
 /* ── 右上：網頁資訊群組 ── */
-.tr-group {
+.topright-group {
   position: fixed;
   top: 14px;
   right: 14px;
@@ -26,7 +26,7 @@
   color: var(--fg);
 }
 
-.tr-group::before {
+.topright-group::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -38,7 +38,7 @@
   opacity: var(--pack-opacity, 1);
 }
 
-.tr-group > * {
+.topright-group > * {
   position: relative;
   z-index: 1;
 }
@@ -51,7 +51,7 @@
    唯一刻意不同的是 size：這個容器是膠囊形、高度只有約 42px，40px 的角標會整個蓋掉膠囊，
    所以縮成 22px。膠囊右端是半徑約 21px 的半圓、沒有真正的直角，角標掛上去會有一部分
    落在半圓外側——那正是要的效果，它本來就是一塊往外掛的貼紙。 */
-.tr-group::after {
+.topright-group::after {
   content: '';
   position: absolute;
   inset: -10px;
@@ -64,19 +64,19 @@
 }
 
 /* 語言選單清單自己是不透明的 --panel 底色，墨色維持一般主題色，理由同 #panel（spot-panel.css） */
-.tr-group .lang-list,
-.tr-group .sl-idmenu-list {
+.topright-group .lang-list,
+.topright-group .identity-menu-list {
   --fg: var(--fg-base);
   --muted: var(--muted-base);
 }
 
-.tr-items {
+.topright-items {
   display: flex;
   align-items: center;
   gap: .375rem
 }
 
-.tr-toggle {
+.topright-toggle {
   display: none
 }
 
@@ -98,7 +98,7 @@
   transition: background var(--t)
 }
 
-/* hover 用半透明的 --hover-strong，不用不透明的 --line：這顆晶片坐在 .tr-group 上，
+/* hover 用半透明的 --hover-strong，不用不透明的 --line：這顆晶片坐在 .topright-group 上，
    套主題包時底下是材質底圖、文字是 --pack-ink（深色材質配白字），--line 是淺灰不透明色，
    hover 會整塊蓋成一片淺灰白、白字直接看不見。理由詳見 theme.css 的 --hover 說明。 */
 @media (hover: hover) {
@@ -197,14 +197,14 @@
 }
 
 /* 管理者「檢視模式」切換：只有真正的管理者才會出現，複用語言選單同一套定位／開合模式 */
-.sl-idmenu {
+.identity-menu {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: .2rem
 }
 
-.sl-idmenu-btn {
+.identity-menu-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -219,27 +219,27 @@
   transition: background var(--t)
 }
 @media (hover: hover) {
-.sl-idmenu-btn:hover {
+.identity-menu-btn:hover {
   background: var(--hover-strong)
 }
 }
-.sl-idmenu-btn:active {
-  background: var(--hover-strong)
-}
-
-.sl-idmenu.open .sl-idmenu-btn {
+.identity-menu-btn:active {
   background: var(--hover-strong)
 }
 
-.sl-idmenu-btn i {
+.identity-menu.open .identity-menu-btn {
+  background: var(--hover-strong)
+}
+
+.identity-menu-btn i {
   transition: transform var(--t)
 }
 
-.sl-idmenu.open .sl-idmenu-btn i {
+.identity-menu.open .identity-menu-btn i {
   transform: rotate(180deg)
 }
 
-.sl-idmenu-list {
+.identity-menu-list {
   position: absolute;
   top: calc(100% + .4rem);
   right: 0;
@@ -254,11 +254,11 @@
   z-index: 10
 }
 
-.sl-idmenu:not(.open) .sl-idmenu-list {
+.identity-menu:not(.open) .identity-menu-list {
   display: none
 }
 
-.sl-idmenu-list li {
+.identity-menu-list li {
   padding: .5rem .6rem;
   border-radius: .5rem;
   font-size: .8125rem;
@@ -267,15 +267,15 @@
   transition: background var(--t)
 }
 @media (hover: hover) {
-.sl-idmenu-list li:hover {
+.identity-menu-list li:hover {
   background: var(--hover)
 }
 }
-.sl-idmenu-list li:active {
+.identity-menu-list li:active {
   background: var(--hover-strong)
 }
 
-.sl-idmenu-list li[aria-selected="true"] {
+.identity-menu-list li[aria-selected="true"] {
   font-weight: 700;
   background: var(--hover)
 }
@@ -285,9 +285,9 @@
 }
 
 /* 嵌入模式：右上群組只留「主題切換」；身分、漢堡收合都藏起來
-   （回列表／分享／嵌入代碼／語言選單本身就有 .hide-in-embed）。theme 鈕直接顯示，不收進漢堡 */
-body.embed .tr-group .idchip,
-body.embed .tr-group .tr-toggle {
+   （回列表／分享／嵌入代碼／語言選單本身就有 .is-hidden-in-embed）。theme 鈕直接顯示，不收進漢堡 */
+body.embed .topright-group .idchip,
+body.embed .topright-group .topright-toggle {
   display: none !important
 }
 
@@ -315,15 +315,15 @@ body.embed .tr-group .tr-toggle {
 
 /* 手機：右上群組收成漢堡，避免遮擋卡片；點開後以下拉卡片顯示 */
 @media (max-width:640px) {
-  .tr-toggle {
+  .topright-toggle {
     display: inline-flex
   }
 
-  /* 手機把 .tr-items 拆成獨立浮出的下拉卡片，背景是這裡自己的 --glass，不是 .tr-group
+  /* 手機把 .topright-items 拆成獨立浮出的下拉卡片，背景是這裡自己的 --glass，不是 .topright-group
      的主題包材質——墨色要跟著重設回一般主題色，理由同 .lang-list（上面）／#panel
      （spot-panel.css）：不重設的話，繼承來的 --pack-ink（例如包覆材質配的白字）疊在
      這片跟材質無關的淺色玻璃底上，字幾乎看不見。 */
-  .tr-items {
+  .topright-items {
     display: none;
     position: absolute;
     top: calc(100% + .5rem);
@@ -343,30 +343,30 @@ body.embed .tr-group .tr-toggle {
     --muted: var(--muted-base);
   }
 
-  .tr-group.open .tr-items {
+  .topright-group.open .topright-items {
     display: flex
   }
 
-  .tr-items .idchip {
+  .topright-items .idchip {
     max-width: none;
     justify-content: center
   }
 
-  .tr-items .sl-idmenu {
+  .topright-items .identity-menu {
     width: 100%
   }
 
-  .tr-items .sl-idmenu .idchip {
+  .topright-items .identity-menu .idchip {
     flex: 1
   }
 
-  .tr-items .sl-idmenu-list {
+  .topright-items .identity-menu-list {
     left: 0;
     right: 0;
     min-width: 0
   }
 
-  .tr-items .icon-btn {
+  .topright-items .icon-btn {
     width: 100%;
     height: auto;
     border-radius: .7rem;
@@ -375,11 +375,11 @@ body.embed .tr-group .tr-toggle {
     gap: .5rem
   }
 
-  .tr-items .lang-menu {
+  .topright-items .lang-menu {
     width: 100%
   }
 
-  .tr-items .lang-btn {
+  .topright-items .lang-btn {
     width: 100%;
     height: auto;
     justify-content: space-between;
@@ -387,20 +387,20 @@ body.embed .tr-group .tr-toggle {
     padding: .45rem .6rem
   }
 
-  .tr-items .lang-list {
+  .topright-items .lang-list {
     left: 0;
     right: 0;
     min-width: 0
   }
 
-  .tr-items .icon-btn::after {
+  .topright-items .icon-btn::after {
     content: attr(aria-label);
     font-size: .75rem;
     font-weight: 600
   }
 
   /* 嵌入模式手機版：漢堡被藏掉了，theme 鈕不走下拉卡片，直接以一般小圓鈕顯示 */
-  body.embed .tr-items {
+  body.embed .topright-items {
     display: flex;
     position: static;
     flex-direction: row;
@@ -413,14 +413,14 @@ body.embed .tr-group .tr-toggle {
     min-width: 0
   }
 
-  body.embed .tr-items .icon-btn {
+  body.embed .topright-items .icon-btn {
     width: 30px;
     height: 30px;
     justify-content: center;
     padding: 0
   }
 
-  body.embed .tr-items .icon-btn::after {
+  body.embed .topright-items .icon-btn::after {
     content: none
   }
 }
@@ -428,7 +428,7 @@ body.embed .tr-group .tr-toggle {
 /* ── 左下：地圖操作（重置）。這顆鈕掛在引擎自己的角落堆疊裡（見 map-engine.js 的
    mountOpButtons()／_addCornerControl()），跟縮放鈕自動疊好，這裡只留外觀，不寫死跟縮放鈕的
    間距數字。 */
-.mapop-btn {
+.map-control-btn {
   background: var(--glass);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
@@ -482,13 +482,13 @@ body.embed .tr-group .tr-toggle {
 }
 
 /* 卡片底部：資料來源（上）與平台聲明（下，較淡並以細線分隔） */
-.foot-src {
+.ctl-foot-src {
   font-size: 0.6875rem;
   color: var(--muted);
   line-height: 1.6
 }
 
-.foot-note {
+.ctl-foot-note {
   font-size: 0.6563rem;
   color: var(--muted);
   opacity: 1;
@@ -500,23 +500,23 @@ body.embed .tr-group .tr-toggle {
 
 /* 手機（粗指標）上，隱私權連結的可點範圍擴大到約 44 高，不改變文字位置 */
 @media (pointer: coarse) {
-  .foot-note a {
+  .ctl-foot-note a {
     position: relative;
   }
 
-  .foot-note a::after {
+  .ctl-foot-note a::after {
     content: '';
     position: absolute;
     inset: -16px -6px;
   }
 }
 
-.foot-src:empty {
+.ctl-foot-src:empty {
   display: none
 }
 
 /* 開「投稿」聚焦模式時淡化沒有投稿的點（有投稿已經有紅色角標，不需要再加光環） */
-body.focus-contrib .dot-pin:not(.has-contrib) {
+body.is-focus-contrib .dot-pin:not(.has-contrib) {
   opacity: .32;
   filter: grayscale(.55)
 }
@@ -583,4 +583,4 @@ body.focus-contrib .dot-pin:not(.has-contrib) {
 .src-links a:active {
   color: var(--fg)
 }
-.sl-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

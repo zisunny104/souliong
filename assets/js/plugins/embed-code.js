@@ -25,7 +25,7 @@
       style.textContent = `
         .embed-size-row { display: flex; align-items: center; gap: 8px; margin-top: 8px }
         .embed-size-row .embed-size-label { font-size: 0.75rem; color: var(--muted); width: 32px; flex-shrink: 0 }
-        .embed-size-row .name-in { width: 80px }
+        .embed-size-row .field-input { width: 80px }
         .embed-size-row select {
           appearance: none;
           -webkit-appearance: none;
@@ -52,14 +52,14 @@
           <div class="hint">${esc(t('embed_hint'))}</div>
           <div class="embed-size-row">
             <span class="embed-size-label">${esc(t('embed_size_label'))}</span>
-            <input type="number" id="embedWidth" class="name-in" min="200" step="10" value="800">
+            <input type="number" id="embedWidth" class="field-input" min="200" step="10" value="800">
             <span class="hint">×</span>
-            <input type="number" id="embedHeight" class="name-in" min="200" step="10" value="600">
-            <select id="embedSizeUnit" class="name-in embed-size-unit" aria-label="${esc(t('embed_size_unit'))}">
+            <input type="number" id="embedHeight" class="field-input" min="200" step="10" value="600">
+            <select id="embedSizeUnit" class="field-input embed-size-unit" aria-label="${esc(t('embed_size_unit'))}">
               <option value="px">px</option>
               <option value="pct">%</option>
             </select>
-            <select id="embedSizePreset" class="name-in embed-size-preset">
+            <select id="embedSizePreset" class="field-input embed-size-preset">
               <option value="custom">${esc(t('embed_size_custom'))}</option>
               <option value="fill_w">${esc(t('embed_fill_container_w'))}</option>
               <option value="fill_h">${esc(t('embed_fill_container_h'))}</option>
@@ -130,7 +130,7 @@
     injectButton() {
       const btn = document.createElement('button');
       btn.id = 'embedBtn';
-      btn.className = 'icon-btn hide-in-embed';
+      btn.className = 'icon-btn is-hidden-in-embed';
       btn.title = t('get_embed_code');
       btn.setAttribute('aria-label', t('embed_this_map'));
       btn.innerHTML = '<i class="fa-solid fa-code" aria-hidden="true"></i>';

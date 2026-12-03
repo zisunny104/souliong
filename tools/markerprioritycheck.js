@@ -8,13 +8,13 @@ const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(__dirname,'..'),context={};
 vm.runInNewContext(fs.readFileSync(root+'/assets/js/marker-colors.js','utf8'),context);
 const cases=[
- [{categoryColors:{park:'#445566'}},{cat:'park',markerColor:'#AABBCC',color:'#112233'},'#aabbcc'],
- [{categoryColors:{park:'#445566'}},{cat:'park',markerColor:'',color:'#112233'},'#445566'],
- [{categoryColors:{new:'#445566'}},{cat:'new',markerColor:''},'#445566'],
- [{},{cat:'new',markerColor:'#AABBCC'},'#aabbcc'],
- [{},{cat:'new',markerColor:''},'#7a7f87'],
- [{},{cat:'park',markerColor:'red;display:none',color:'#112233'},'#112233'],
- [{},{cat:'park',markerColor:'',color:'invalid'},'#7a7f87']
+ [{categoryColors:{park:'#445566'}},{cat:'park',marker_color:'#AABBCC',color:'#112233'},'#aabbcc'],
+ [{categoryColors:{park:'#445566'}},{cat:'park',marker_color:'',color:'#112233'},'#445566'],
+ [{categoryColors:{new:'#445566'}},{cat:'new',marker_color:''},'#445566'],
+ [{},{cat:'new',marker_color:'#AABBCC'},'#aabbcc'],
+ [{},{cat:'new',marker_color:''},'#7a7f87'],
+ [{},{cat:'park',marker_color:'red;display:none',color:'#112233'},'#112233'],
+ [{},{cat:'park',marker_color:'',color:'invalid'},'#7a7f87']
 ];
 for(const [meta,spot,expected] of cases){
  assert.equal(context.SouliongMarkerColors.spot(meta,spot),expected);

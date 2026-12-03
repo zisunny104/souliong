@@ -1,6 +1,6 @@
 /* 選用插件：依序探索（見 souliong/docs/EXTENDING.md 第七節）
    只在 projects/<project>/meta.json 設 "personExplore": true 時，view.php 才會載入這個檔案。
-   完全透過 window.MapApp 公開的掛勾點 API 運作，不碰核心 viewer.core.js 的內部變數。
+   完全透過 window.MapApp 公開的掛勾點 API 運作，不碰核心 viewer-core.js 的內部變數。
    選了投稿者之後：把他所有照片依「有沒有綁點位」合併／排序成一條時間軸，
    卡片新增一個子區塊，兩個箭頭可逐站切換，切到某站就展開對應的單張照片或點位面板。 */
 (() => {
@@ -38,9 +38,9 @@
   document.head.appendChild(style);
 
   /* ---------- 注入自己的 DOM：接在下拉選單後面、卡片註腳前面 ---------- */
-  const ctlBody = document.getElementById('ctlBody');
+  const controlsBody = document.getElementById('controlsBody');
   const foot = document.getElementById('foot');
-  if (!ctlBody) return;
+  if (!controlsBody) return;
   const row = document.createElement('div');
   row.className = 'ctl-row pexp-row';
   row.id = 'pexpRow';
@@ -54,7 +54,7 @@
       <button class="icon-btn" id="pexpNextBtn" type="button" title="${esc(t('explore_next'))}" aria-label="${esc(t('explore_next'))}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
     </div>
   `;
-  if (foot) ctlBody.insertBefore(row, foot); else ctlBody.appendChild(row);
+  if (foot) controlsBody.insertBefore(row, foot); else controlsBody.appendChild(row);
 
   /* ---------- 浮動跳轉列：面板收合時取代卡片內的上一站/下一站 ---------- */
   const floatNav = document.createElement('div');

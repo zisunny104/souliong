@@ -55,7 +55,7 @@ if [ "${1:-}" = "--setup-admin" ]; then
   require_cmd php php-cli
   echo "設定管理者登入：1) 主要 PIN  2) 主要帳號"
   printf '選擇 [1/2]: '; read -r pick
-  case "$pick" in 1) php tools/admin_setup.php pin ;; 2) php tools/admin_setup.php account ;; *) fail "請輸入 1 或 2"; exit 2 ;; esac
+  case "$pick" in 1) php tools/admin-setup.php pin ;; 2) php tools/admin-setup.php account ;; *) fail "請輸入 1 或 2"; exit 2 ;; esac
   rc=$?
   [ "$rc" -eq 0 ] && { ./deploy.sh --fix-perms-only >/dev/null 2>&1 || true; }
   exit "$rc"
@@ -291,7 +291,7 @@ selfcheck_php_ini() {
 
 check_admin_login() {
   [ "$HAS_PHP" -eq 1 ] || return 0
-  php tools/admin_setup.php status >/dev/null 2>&1 && { ok "已有管理者登入方式"; return 0; }
+  php tools/admin-setup.php status >/dev/null 2>&1 && { ok "已有管理者登入方式"; return 0; }
   warn "尚未設定任何主要 PIN 或主要帳號，後台無法登入"
   if [ -t 0 ] && [ "$CHECK_ONLY" -eq 0 ]; then
     printf '  現在設定嗎？[Y/n] '; read -r yn
@@ -356,7 +356,7 @@ run_selfcheck() {
   else
     ok "api/config.php 存在"
     if [ "$HAS_PHP" -eq 1 ]; then
-      php tools/admin_setup.php strip-pin 2>/dev/null | while IFS= read -r l; do ok "$l"; done
+      php tools/admin-setup.php strip-pin 2>/dev/null | while IFS= read -r l; do ok "$l"; done
       CFG_WARN="$(php -r '
         $c = require "api/config.php";
         $w = [];
@@ -464,6 +464,17 @@ if [ -n "${DEPLOY_RELOAD_CMD:-}" ] && [ "$BEFORE" != "$AFTER" ]; then
     ok "${DEPLOY_RELOAD_CMD}"
   else
     fail "重載失敗：${DEPLOY_RELOAD_CMD}（程式碼已更新，請手動重載服務-FPM）"
+    exit 1
+  fi
+fi
+# 資料欄位遷移（可重複執行，沒有舊欄位就什麼都不做）：catLabel／markerColor → cat_label／marker_color，
+# 見 docs/NAMING.md 第 7 節。程式已不再讀舊欄位，所以每次部署都跑一次，確保新舊版本之間不會漏改。
+if [ "$HAS_PHP" -eq 1 ] && [ -f tools/migrate-record-fields.php ]; then
+  step "資料欄位遷移"
+  if MIGRATE_OUT="$(php tools/migrate-record-fields.php --apply 2>&1)"; then
+    ok "$(printf '%s' "$MIGRATE_OUT" | tail -n 1)"
+  else
+    fail "資料欄位遷移失敗：${MIGRATE_OUT}"
     exit 1
   fi
 fi

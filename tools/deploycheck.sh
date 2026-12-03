@@ -21,7 +21,7 @@ for api_file in "$ROOT"/api/*.php; do
   [ "$(basename "$api_file")" = config.php ] || cp "$api_file" "$SITE/api/"
 done
 cp "$ROOT/api/config.example.php" "$SITE/api/config.php"
-cp "$ROOT/tools/admin_setup.php" "$SITE/tools/"
+cp "$ROOT/tools/admin-setup.php" "$SITE/tools/"
 cat > "$TMP/router_block.php" <<'P'
 <?php
 if (preg_match('#/(state|projects|\.git)/#', $_SERVER['REQUEST_URI'])) { http_response_code(403); echo 'Forbidden'; return true; }

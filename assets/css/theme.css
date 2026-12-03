@@ -1,7 +1,7 @@
 :root {
   /* 淺色（預設） */
   --bg: #ffffff;
-  /* --fg/--muted 透過 --fg-base/--muted-base 間接引用，讓主題包材質面（#panel/.dialog-box/.tr-group）
+  /* --fg/--muted 透過 --fg-base/--muted-base 間接引用，讓主題包材質面（#panel/.dialog-box/.topright-group）
      可以在自己身上局部覆寫 --fg/--muted 成 --pack-ink，其餘地方不受影響；
      若直接在材質面上寫 --fg: var(--pack-ink, var(--fg))，同名變數自我參照會被視為循環，整個宣告失效 */
   --fg-base: #1b1b1d;
@@ -108,7 +108,7 @@ a {
   z-index: 0
 }
 
-body.embed .hide-in-embed {
+body.embed .is-hidden-in-embed {
   display: none !important
 }
 
@@ -126,7 +126,7 @@ body.embed .hide-in-embed {
   pointer-events: none
 }
 
-.sk-card {
+.skeleton-card {
   position: absolute;
   top: 14px;
   left: 14px;
@@ -138,33 +138,33 @@ body.embed .hide-in-embed {
   box-shadow: var(--sh-2)
 }
 
-.sk-row {
+.skeleton-row {
   display: flex;
   gap: 8px;
   margin-top: 16px
 }
 
-.sk-line,
-.sk-btn,
-.sk-fab {
+.skeleton-line,
+.skeleton-btn,
+.skeleton-fab {
   position: relative;
   overflow: hidden;
   background: var(--hover);
   border-radius: 8px
 }
 
-.sk-line {
+.skeleton-line {
   height: 13px;
   margin-bottom: 12px
 }
 
-.sk-btn {
+.skeleton-btn {
   width: 66px;
   height: 32px;
   border-radius: var(--r-md)
 }
 
-.sk-fab {
+.skeleton-fab {
   position: fixed;
   right: 18px;
   bottom: calc(20px + env(safe-area-inset-bottom));
@@ -173,9 +173,9 @@ body.embed .hide-in-embed {
   border-radius: 999px
 }
 
-.sk-line::after,
-.sk-btn::after,
-.sk-fab::after {
+.skeleton-line::after,
+.skeleton-btn::after,
+.skeleton-fab::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -192,15 +192,15 @@ body.embed .hide-in-embed {
 
 @media (prefers-reduced-motion: reduce) {
 
-  .sk-line::after,
-  .sk-btn::after,
-  .sk-fab::after {
+  .skeleton-line::after,
+  .skeleton-btn::after,
+  .skeleton-fab::after {
     animation: none
   }
 }
 
-body.noupload .upload-only,
-body.nocreate .create-only {
+body.noupload .is-upload-only,
+body.nocreate .is-create-only {
   display: none !important
 }
 
@@ -241,11 +241,11 @@ textarea:focus {
 /* 圖示鈕按下回饋：裡面的圖示縮一下，放開時用減速曲線彈回。
    縮的是圖示，不動按鈕自己的 transition，也不改可點範圍；減少動態時只剩 :active 的變色 */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.icon-btn, .p-close, .p-expand, .pin-toggle-btn, .sl-mp-side-btn, .sl-play-btn) > i {
+  :is(.icon-btn, .p-close, .p-expand, .pin-toggle-btn, .sound-side-btn, .audio-play-btn) > i {
     transition: transform 180ms var(--ease-out);
   }
 
-  :is(.icon-btn, .p-close, .p-expand, .pin-toggle-btn, .sl-mp-side-btn, .sl-play-btn):active > i {
+  :is(.icon-btn, .p-close, .p-expand, .pin-toggle-btn, .sound-side-btn, .audio-play-btn):active > i {
     transform: scale(.82);
     transition-duration: 60ms;
   }
@@ -254,11 +254,11 @@ textarea:focus {
 /* 觸控裝置的小圖示鈕可點範圍擴到約 44 點，視覺大小不變：用透明的 ::after 往外撐。
    橫向只撐一點，相鄰的鈕不會互相搶點擊；只在粗指標（手指）生效，滑鼠不受影響。 */
 @media (pointer: coarse) {
-  :is(.ctl-head, .tr-group) > .icon-btn {
+  :is(.ctl-head, .topright-group) > .icon-btn {
     position: relative;
   }
 
-  :is(.ctl-head, .tr-group) > .icon-btn::after,
+  :is(.ctl-head, .topright-group) > .icon-btn::after,
   .p-close::after,
   .p-expand::after {
     content: '';

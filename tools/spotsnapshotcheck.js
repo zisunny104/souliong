@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'assets/js/viewer.core.js'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'assets/js/viewer-core.js'), 'utf8');
 const sandbox = { module: { exports: {} } };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/marker-colors.js'), 'utf8'), sandbox);
 let scans = 0;
@@ -15,7 +15,7 @@ function traced(rows) {
   return rows;
 }
 const initial = [{ id:'s2', kind:'spot', num:2, cat:'park', color:'#010203', lat:24, lon:120, content:[] }, { id:'s1', kind:'spot', num:1, cat:'park', lat:25, lon:121, content:[] }];
-const context = { APP:{ spotFields:['lat','lon','content','links','markerColor'] }, META:{categoryColors:{park:'#223344'}}, CONTRIB:traced(initial), SouliongMarkerColors:sandbox.module.exports };
+const context = { APP:{ spotFields:['lat','lon','content','links','marker_color'] }, META:{categoryColors:{park:'#223344'}}, CONTRIB:traced(initial), SouliongMarkerColors:sandbox.module.exports };
 vm.createContext(context);
 vm.runInContext(source.slice(source.indexOf('  const SPOT_FIELDS ='), source.indexOf('  /* ---------- map ---------- */')), context);
 const observed = [];
@@ -33,7 +33,7 @@ vm.runInContext(source.slice(source.indexOf('  function refreshMapAndFilters()')
 context.refreshAll();
 assert.equal(scans, 1, 'one update parses contribution history once despite repeated consumers');
 assert.ok(observed.every(n=>n===2), 'sorting one caller’s list does not reorder the shared snapshot');
-context.CONTRIB.push({id:'edit', kind:'spot', edit_of:'s2', markerColor:'#aabbcc', lat:26, created_at:'2026-10-26'});
+context.CONTRIB.push({id:'edit', kind:'spot', edit_of:'s2', marker_color:'#aabbcc', lat:26, created_at:'2026-10-26'});
 context.refreshAll();
 assert.equal(scans,2,'a subsequent update rebuilds after edits');
 assert.equal(context.effectiveSpots()[0].color,'#aabbcc');

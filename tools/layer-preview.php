@@ -2,8 +2,8 @@
 // 維護工具（CLI only）：替每個圖層烘一張預覽圖 layers/<id>/preview.jpg，後台挑選圖層時顯示。
 // 以亞洲大學周邊當示範地點；自繪疊圖改用它自己的範圍。透明疊圖會墊一張底圖才看得出效果。
 // 需要本機有 Chrome／Edge（可用環境變數 CHROME 指定）與 GD。
-//   php tools/layer_preview.php            全部圖層
-//   php tools/layer_preview.php paper-ink  指定圖層
+//   php tools/layer-preview.php            全部圖層
+//   php tools/layer-preview.php paper-ink  指定圖層
 if (PHP_SAPI !== 'cli') {
     fwrite(STDERR, "CLI only\n");
     exit(1);

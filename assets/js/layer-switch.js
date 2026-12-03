@@ -110,7 +110,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'layerSwitchBtn';
-      btn.className = 'icon-btn mapop-btn';
+      btn.className = 'icon-btn map-control-btn';
       btn.title = t('map_layers');
       btn.setAttribute('aria-label', t('map_layers'));
       btn.setAttribute('aria-haspopup', 'true');

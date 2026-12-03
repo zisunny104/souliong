@@ -36,7 +36,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     // 點副標題 6 下：不出現任何形狀，也不開 PIN 面板
     for (let i = 0; i < 6; i++) await page.locator('#titleSub').click({ delay: 10 });
     assert.equal((await shape()).trim(), '', '點副標題不該出現形狀');
-    assert.equal(await page.locator('.egg-pop, .sl-egg').count(), 0, '點副標題不該跳彩蛋');
+    assert.equal(await page.locator('.toast.egg').count(), 0, '點副標題不該跳彩蛋');
     // 點主標題 1 下：出現第一個形狀
     await page.locator('#titleTxt').click();
     assert.ok((await shape()).includes('<svg'), '點主標題要出現形狀');

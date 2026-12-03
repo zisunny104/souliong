@@ -41,7 +41,7 @@ $embedOrigins = embed_origins_allowed($apiCfg, $meta);
 if ($embed) embed_send_frame_headers($embedOrigins);
 require_once __DIR__ . '/../api/uploadlib.php';
 // 點位：spots.jsonl 裡的起點紀錄（一定有 num、無 edit_of），api/newspot.php 動態建立的——
-// spots.jsonl 是點位唯一的真相來源，跟 assets/js/viewer.core.js 的 effectiveSpots() 同一套判斷式。
+// spots.jsonl 是點位唯一的真相來源，跟 assets/js/viewer-core.js 的 effectiveSpots() 同一套判斷式。
 // 位置與內容的版本疊加交給前端讀 CONTRIB 做，這裡只給起點紀錄；起點自帶的 content 區塊附加
 // 衍生欄位 html（見 spot_content_render()）。
 $viewRows = $meta ? store_all($apiCfg, $proj) : [];
@@ -107,7 +107,7 @@ $map3d = $mod('map3d') ? [
     'key'                 => (string)($apiCfg['map3d_key'] ?? ''),
     'regions'             => souliong_region3d_public_list($apiCfg, $proj, $base),
     'excludedBuildingIds' => souliong_region3d_excluded_ids($apiCfg, $proj),
-    // 預先抓取的 OSM 資料集網址（tools/osm_fetch.php）；沒抓過就是 null，前端據此跳過請求
+    // 預先抓取的 OSM 資料集網址（tools/osm-fetch.php）；沒抓過就是 null，前端據此跳過請求
     'roofsUrl'            => is_file((string)souliong_osm_path($apiCfg, $proj, 'roofs')) ? Route::osm($proj, 'roofs') : null,
     'treesUrl'            => is_file((string)souliong_osm_path($apiCfg, $proj, 'trees')) ? Route::osm($proj, 'trees') : null,
     'powerUrl'            => is_file((string)souliong_osm_path($apiCfg, $proj, 'power')) ? Route::osm($proj, 'power') : null,
@@ -285,17 +285,17 @@ if ($pack) {
 </head>
 <body class="<?= $esc($bodyCls) ?>">
 <main id="mapPage">
-<h1 class="sl-sr-only"><?= $esc($projectLabel) ?></h1>
+<h1 class="sr-only"><?= $esc($projectLabel) ?></h1>
 
 <?php if (!$bare): ?>
 <div id="skeleton" aria-hidden="true">
-  <div class="sk-card sk">
-    <div class="sk-line" style="width:55%"></div>
-    <div class="sk-line" style="width:80%"></div>
-    <div class="sk-line" style="width:80%"></div>
-    <div class="sk-row"><span class="sk-btn"></span><span class="sk-btn"></span></div>
+  <div class="skeleton-card sk">
+    <div class="skeleton-line" style="width:55%"></div>
+    <div class="skeleton-line" style="width:80%"></div>
+    <div class="skeleton-line" style="width:80%"></div>
+    <div class="skeleton-row"><span class="skeleton-btn"></span><span class="skeleton-btn"></span></div>
   </div>
-  <div class="sk-fab sk"></div>
+  <div class="skeleton-fab sk"></div>
 </div>
 <?php endif; ?>
 
@@ -311,9 +311,9 @@ if ($pack) {
     <?php endif; ?>
     <button id="collapseBtn" class="icon-btn" title="<?= $t('collapse') ?>" aria-label="<?= $t('collapse_aria') ?>"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
   </div>
-  <div class="ctl-body" id="ctlBody">
+  <div class="ctl-body" id="controlsBody">
     <?php if (!$bare && $mod('categoryDirectory')): ?>
-    <div class="legend<?= $exhibitHtml !== '' ? ' sl-exhibit-html' : '' ?>" id="categoryDirectory"><?php echo $exhibitHtml; ?></div>
+    <div class="legend<?= $exhibitHtml !== '' ? ' ctl-exhibit-html' : '' ?>" id="categoryDirectory"><?php echo $exhibitHtml; ?></div>
     <?php elseif ($mod('categoryLegend')): ?>
     <div class="legend" id="legend"></div>
     <?php endif; ?>
@@ -325,27 +325,27 @@ if ($pack) {
     <?php endif; ?>
     <div class="ctl-row" id="personFilterRow">
       <select id="personFilter" title="<?= $t('filter_person') ?>"><option value=""><?= $t('all_contributors') ?></option></select>
-      <div class="sl-filter-menu" id="spotFilterMenu" hidden>
-        <button type="button" class="sl-filter-trigger" id="spotFilterTrigger" aria-expanded="false" aria-controls="spotFilterOptions">
-          <span id="spotFilterLabel"></span><span class="sl-spot-count" id="spotFilterCount" hidden></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      <div class="ctl-filter-menu" id="spotFilterMenu" hidden>
+        <button type="button" class="ctl-filter-trigger" id="spotFilterTrigger" aria-expanded="false" aria-controls="spotFilterOptions">
+          <span id="spotFilterLabel"></span><span class="ctl-spot-count" id="spotFilterCount" hidden></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
-        <div class="sl-filter-options" id="spotFilterOptions" hidden></div>
+        <div class="ctl-filter-options" id="spotFilterOptions" hidden></div>
       </div>
     </div>
     <?php if ($mod('spotList')): ?>
-    <div class="sl-spot-list" id="spotList"></div>
+    <div class="ctl-spot-list" id="spotList"></div>
     <?php endif; ?>
     <div class="ctl-foot" id="foot"></div>
   </div>
 </div>
 
-<div id="topright" class="tr-group">
-  <button class="icon-btn tr-toggle" id="trToggle" title="<?= $t('more_options') ?>" aria-label="<?= $t('expand_options_aria') ?>" aria-expanded="false" aria-controls="trItems"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-  <div class="tr-items" id="trItems">
-    <?php if ($mod('homeLink')): ?><a class="icon-btn hide-in-embed" id="homeBtn" href="<?= $b ?>" title="<?= $t('back_to_list') ?>" aria-label="<?= $t('back_to_list') ?>"><i class="fa-solid fa-house" aria-hidden="true"></i></a><?php endif; ?>
+<div id="topright" class="topright-group">
+  <button class="icon-btn topright-toggle" id="topRightToggle" title="<?= $t('more_options') ?>" aria-label="<?= $t('expand_options_aria') ?>" aria-expanded="false" aria-controls="topRightItems"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+  <div class="topright-items" id="topRightItems">
+    <?php if ($mod('homeLink')): ?><a class="icon-btn is-hidden-in-embed" id="homeBtn" href="<?= $b ?>" title="<?= $t('back_to_list') ?>" aria-label="<?= $t('back_to_list') ?>"><i class="fa-solid fa-house" aria-hidden="true"></i></a><?php endif; ?>
     <button id="themeBtn" class="icon-btn" title="<?= $t('toggle_theme') ?>" aria-label="<?= $t('toggle_theme_aria') ?>"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
     <button id="shortcutsBtn" class="icon-btn shortcuts-btn" title="<?= $t('shortcuts_btn') ?>" aria-label="<?= $t('shortcuts_btn') ?>"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></button>
-    <div class="lang-menu hide-in-embed" id="langMenu">
+    <div class="lang-menu is-hidden-in-embed" id="langMenu">
       <button type="button" class="lang-btn" id="langBtn" title="<?= $t('lang_switch') ?>" aria-haspopup="listbox" aria-expanded="false">
         <span id="langBtnLabel"><?= $LANG === 'en' ? 'English' : '中文' ?></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
@@ -355,26 +355,26 @@ if ($pack) {
         <li role="option" data-lang="en" aria-selected="<?= $LANG === 'en' ? 'true' : 'false' ?>">English</li>
       </ul>
     </div>
-    <?php if ($isManager && !$bare): ?><a class="icon-btn hide-in-embed" id="adminBtn" href="<?= $esc($APP['manager']) ?>" title="<?= $t('admin_settings_btn') ?>" aria-label="<?= $t('admin_settings_btn') ?>"><i class="fa-solid fa-gear" aria-hidden="true"></i></a><?php endif; ?>
+    <?php if ($isManager && !$bare): ?><a class="icon-btn is-hidden-in-embed" id="adminBtn" href="<?= $esc($APP['manager']) ?>" title="<?= $t('admin_settings_btn') ?>" aria-label="<?= $t('admin_settings_btn') ?>"><i class="fa-solid fa-gear" aria-hidden="true"></i></a><?php endif; ?>
   </div>
 </div>
 
 <?php if ($mod('locate')): ?>
-<button type="button" class="icon-btn mapop-btn" id="locateBtn" title="<?= $t('locate_me') ?>" aria-label="<?= $t('locate_me') ?>"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i></button>
+<button type="button" class="icon-btn map-control-btn" id="locateBtn" title="<?= $t('locate_me') ?>" aria-label="<?= $t('locate_me') ?>"><i class="fa-solid fa-location-arrow" aria-hidden="true"></i></button>
 <?php endif; ?>
-<button class="icon-btn mapop-btn" id="resetBtn" title="<?= $t('reset_view') ?>" aria-label="<?= $t('reset_view_aria') ?>"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></button>
+<button class="icon-btn map-control-btn" id="resetBtn" title="<?= $t('reset_view') ?>" aria-label="<?= $t('reset_view_aria') ?>"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i></button>
 
 <input type="text" id="myName" hidden>
 
 <div id="cloudWarn" class="toast" style="display:none"></div>
 
-<div id="panel" role="region" aria-labelledby="pTitle" aria-hidden="true" inert>
+<div id="panel" role="region" aria-labelledby="panelTitle" aria-hidden="true" inert>
   <button class="p-expand" onclick="MapApp.togglePanelSize()" aria-label="<?= $t('expand_panel') ?>" title="<?= $t('expand_panel') ?>"><i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i></button>
   <button class="p-close" onclick="MapApp.closePanel()" aria-label="<?= $t('close') ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
   <div class="p-head">
-    <div class="cat" id="pCat"></div>
-    <h2 id="pTitle"></h2>
-    <div class="sub" id="pSub"></div>
+    <div class="cat" id="panelCat"></div>
+    <h2 id="panelTitle"></h2>
+    <div class="sub" id="panelSub"></div>
     <button class="btn small" id="spotEditBtn" type="button" style="display:none" title="<?= htmlspecialchars($t('adjust_location'), ENT_QUOTES) ?>" aria-label="<?= htmlspecialchars($t('adjust_location'), ENT_QUOTES) ?>"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></button>
     <div class="photo-editor spot-editor" id="spotEditor" style="display:none"></div>
   </div>
@@ -389,15 +389,15 @@ if ($pack) {
   <div class="dialog-box">
     <div class="dialog-head"><b><?= $t('unlock_contrib') ?></b><button class="icon-btn" onclick="MapApp.closeUnlock()" aria-label="<?= $t('close') ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
     <div class="hint"><?= $t('unlock_hint') ?></div>
-    <input id="unlockCodeInput" class="name-in" style="width:100%;letter-spacing:8px;text-align:center;font-size:1.375rem" placeholder="<?= $t('six_digits') ?>" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="6" data-pin-toggle data-pin-slots="6" data-pin-digits-only aria-label="<?= $t('contrib_code') ?>">
+    <input id="unlockCodeInput" class="field-input" style="width:100%;letter-spacing:8px;text-align:center;font-size:1.375rem" placeholder="<?= $t('six_digits') ?>" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="6" data-pin-toggle data-pin-slots="6" data-pin-digits-only aria-label="<?= $t('contrib_code') ?>">
     <div id="unlockMsg" class="hint" role="status"></div>
     <?php if ($mod('identity')): ?>
     <div style="margin-top:10px">
-      <button type="button" class="btn" id="idToggleBtn" aria-expanded="false" aria-controls="idFields"><?= $t('create_identity_btn') ?></button>
-      <div id="idFields" style="display:none;margin-top:8px">
+      <button type="button" class="btn" id="identityToggleBtn" aria-expanded="false" aria-controls="identityFields"><?= $t('create_identity_btn') ?></button>
+      <div id="identityFields" style="display:none;margin-top:8px">
         <div class="hint"><?= $t('identity_hint') ?></div>
-        <input id="unlockPinInput" class="name-in" style="width:100%;margin-top:6px" placeholder="<?= $t('set_pin') ?>" autocomplete="off" data-pin-toggle aria-label="<?= $t('contrib_pin') ?>">
-        <input id="unlockCnameInput" class="name-in" style="width:100%;margin-top:6px" placeholder="<?= $t('display_nickname') ?>" autocomplete="off" maxlength="40" aria-label="<?= $t('contributor_nickname') ?>">
+        <input id="unlockPinInput" class="field-input" style="width:100%;margin-top:6px" placeholder="<?= $t('set_pin') ?>" autocomplete="off" data-pin-toggle aria-label="<?= $t('contrib_pin') ?>">
+        <input id="unlockCnameInput" class="field-input" style="width:100%;margin-top:6px" placeholder="<?= $t('display_nickname') ?>" autocomplete="off" maxlength="40" aria-label="<?= $t('contributor_nickname') ?>">
       </div>
     </div>
     <?php endif; ?>
@@ -416,8 +416,8 @@ if ($pack) {
   <div class="dialog-box">
     <div class="dialog-head"><b><?= $t('admin_redeem_title') ?></b><button class="icon-btn" onclick="MapApp.closeAdminRedeem()" aria-label="<?= $t('close') ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
     <div class="hint"><?= $t('admin_redeem_hint') ?></div>
-    <input id="adminRedeemPinInput" class="name-in" style="width:100%;margin-top:6px" placeholder="<?= $t('admin_set_pin') ?>" autocomplete="off" data-pin-toggle aria-label="<?= $t('admin_set_pin') ?>">
-    <input id="adminRedeemNameInput" class="name-in" style="width:100%;margin-top:6px" placeholder="<?= $t('admin_nickname') ?>" autocomplete="off" maxlength="40" aria-label="<?= $t('admin_nickname') ?>">
+    <input id="adminRedeemPinInput" class="field-input" style="width:100%;margin-top:6px" placeholder="<?= $t('admin_set_pin') ?>" autocomplete="off" data-pin-toggle aria-label="<?= $t('admin_set_pin') ?>">
+    <input id="adminRedeemNameInput" class="field-input" style="width:100%;margin-top:6px" placeholder="<?= $t('admin_nickname') ?>" autocomplete="off" maxlength="40" aria-label="<?= $t('admin_nickname') ?>">
     <div id="adminRedeemMsg" class="hint" role="status"></div>
     <div class="dialog-actions">
       <span class="spacer"></span>
@@ -430,7 +430,7 @@ if ($pack) {
   <div class="dialog-box pin-box">
     <div class="dialog-head"><b><?= $t('admin_login') ?></b><button class="icon-btn" onclick="MapApp.closePin()" aria-label="<?= $t('close') ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
     <form id="pinForm">
-    <input id="pinInput" class="name-in" style="width:100%;text-align:center;font-size:1.125rem" type="password" placeholder="PIN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-pin-toggle data-pin-slots="4" data-pin-keypad aria-label="<?= $t('pin_input_area') ?>">
+    <input id="pinInput" class="field-input" style="width:100%;text-align:center;font-size:1.125rem" type="password" placeholder="PIN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-pin-toggle data-pin-slots="4" data-pin-keypad aria-label="<?= $t('pin_input_area') ?>">
     <div id="pinMsg" class="hint" role="status"></div>
     <div class="dialog-actions">
       <span class="spacer"></span>
@@ -513,7 +513,7 @@ document.addEventListener('click', function(event) {
      使用它。map3d.js 也要標成 type="module",確保它排進「文件解析完才依序執行」這一批,晚於這段 shim
      ——3D 模式一律要使用者先按下切換鈕才會用到 maplibregl,不會跟這段非同步載入搶時間。
      主引擎不吃這段 shim：MapLibreEngine 掛載發生在
-     頁面一開始同步的 boot() 裡，等不了這段要等文件解析完才執行的 ESM 全域變數，所以 viewer.core.js
+     頁面一開始同步的 boot() 裡，等不了這段要等文件解析完才執行的 ESM 全域變數，所以 viewer-core.js
      的 boot() 自己用 import() 動態載入同一份 MapLibre 並掛回 window.maplibregl，做法比照
      maplibre-engine.js 對 three.js 的 lazy-load（見該檔 _maybeLoadThree()）；兩邊載入同一個網址時
      瀏覽器的 module 快取本來就會共用，不會重複下載，這裡不用特別判斷「已經載過了」再跳過。 */ ?>
@@ -536,7 +536,7 @@ window.maplibregl = maplibregl;
 <script src="<?= $assetUrl('assets/js/featured-layout.js') ?>"></script>
 <?php if (($meta['pinMark'] ?? '') === 'icon'): ?><script src="<?= $assetUrl('assets/js/pin-icons.js') ?>"></script><?php endif; ?>
 <script src="<?= $assetUrl('assets/js/contribution-client.js') ?>"></script>
-<script src="<?= $assetUrl('assets/js/viewer.core.js') ?>"></script>
+<script src="<?= $assetUrl('assets/js/viewer-core.js') ?>"></script>
 <?php if (!$bare && count($layers) + count($layerExtra) >= 2): ?>
 <script src="<?= $assetUrl('assets/js/layer-switch.js') ?>"></script>
 <?php endif; ?>

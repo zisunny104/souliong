@@ -29,5 +29,5 @@
     if (!response.ok || !data.ok || !data.item || !data.item.id) throw Error(data.error || '無法確認投稿結果，請先確認是否已送出。');
     return data.item;
   }
-  window.SouliongContribution = { ownerToken, request, submit };
+  window.SLContribClient = { ownerToken, request, submit };
 })();

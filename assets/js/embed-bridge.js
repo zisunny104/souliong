@@ -1,7 +1,7 @@
 /* 嵌入橋接（?embed=1&ui=bare 才載入）：父頁以 postMessage 控制鏡頭與標記，地圖頁回報事件。
    協定 { v:1, ns:'souliong', id, type, ... }；只接受 APP.embedOrigins 內來源的訊息（空清單＝全部拒絕），
    回覆一律指定來源，不用 "*"。鏡頭指令只支援支援它的引擎，其餘回 error:unsupported。
-   viewer.core.js 只提供掛勾：engineReady／bootDone／spotClick 與 MapApp.embedOpts／applyTheme。 */
+   viewer-core.js 只提供掛勾：engineReady／bootDone／spotClick 與 MapApp.embedOpts／applyTheme。 */
 (function () {
   'use strict';
 
@@ -510,15 +510,15 @@
         const sid = el.dataset.sid;
         const isHl = !!hl && sid === hl.id;
         el.classList.toggle('is-highlight', isHl);
-        el.classList.toggle('eb-still', isHl && !hl.pulse);
+        el.classList.toggle('embed-still', isHl && !hl.pulse);
         if (isHl && hl.color) el.style.setProperty('--pulse-color', hl.color); else el.style.removeProperty('--pulse-color');
         const dimmed = !!dim && sid !== keep;
-        el.classList.toggle('eb-dim', dimmed);
+        el.classList.toggle('embed-dim', dimmed);
         if (dimmed) { el.style.setProperty('--eb-dim-o', String(dim.opacity)); el.style.setProperty('--eb-dim-s', String(dim.scale)); }
         else { el.style.removeProperty('--eb-dim-o'); el.style.removeProperty('--eb-dim-s'); }
         const hidden = markers.mode === 'none' || (markers.mode === 'only' && !only.has(sid));
-        el.classList.toggle('eb-hide', hidden);
-        el.classList.toggle('eb-dot', markers.mode === 'dots');
+        el.classList.toggle('embed-hide', hidden);
+        el.classList.toggle('embed-dot', markers.mode === 'dots');
       });
     }
 
@@ -618,7 +618,7 @@
 
     /* ---------- 版權連結一律開新分頁（沒有離站確認框） ---------- */
     markCreditLinks() {
-      document.querySelectorAll('.cr-bar a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+      document.querySelectorAll('.copyright-bar a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
     }
   }
 

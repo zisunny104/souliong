@@ -116,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'creat
 
 // ── 頁面（GET）：primary 以外一律 403，fail-closed ──
 if (!Auth::can($cfg, null, 'create_project')) {
-    error_page(403, $t('no_permission_title'), $t('primary_only_newproject_msg'), Route::manager('', 'tools'), $t('back_to_admin'));
+    error_page(403, $t('error_permission_title'), $t('primary_only_newproject_msg'), Route::manager('', 'tools'), $t('back_to_admin'));
 }
 $actor = Auth::actor($cfg, null);
 $csrf = (string)$actor->csrf(null);

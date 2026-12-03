@@ -106,10 +106,10 @@
       const spot = this.scope === 'spot';
       if (stack && spot) {
         stack.insertAdjacentHTML('afterbegin',
-          '<button class="fabtn create-only" id="createBtn"><i class="fa-solid fa-map-pin"></i> ' + esc(t('contrib_fab_create')) + '</button>');
+          '<button class="fabtn is-create-only" id="createBtn"><i class="fa-solid fa-map-pin"></i> ' + esc(t('contrib_fab_create')) + '</button>');
       } else if (stack) {
         stack.insertAdjacentHTML('beforeend',
-          '<button class="fabtn upload-only" id="uploadBtn"><i class="fa-solid fa-plus"></i> ' + esc(t('contrib_fab')) + '</button>' +
+          '<button class="fabtn is-upload-only" id="uploadBtn"><i class="fa-solid fa-plus"></i> ' + esc(t('contrib_fab')) + '</button>' +
           '<button class="fabtn fab-unlock" id="unlockFab" style="display:none"><i class="fa-solid fa-lock"></i> ' + esc(t('unlock_contrib')) + '</button>' +
           '<input type="file" id="pickImages" multiple hidden>');
       }
@@ -118,33 +118,33 @@
       if (!panel) return;
       // 只有一個分頁的對話框（建立點位、沒設定 contrib 的地圖）不渲染分頁列
       const tabsHtml = this.tabs.length < 2 ? '' :
-        '<div class="sl-tabs" role="tablist">' + this.tabs.map(tb => {
+        '<div class="contrib-tabs" role="tablist">' + this.tabs.map(tb => {
           const m = this.tabMeta(tb);
-          return '<button class="sl-tab" type="button" role="tab" data-tab="' + esc(tb) + '">' +
+          return '<button class="contrib-tab" type="button" role="tab" data-tab="' + esc(tb) + '">' +
             '<i class="fa-solid ' + m.icon + '"></i>' + esc(t(m.label)) + '</button>';
         }).join('') +
         '</div>';
       const closeFn = spot ? 'closeSpotModal' : 'closeModal';
-      const nameField = '<label class="modal-field"><span>' + esc(t('attribution_name')) + '</span><input class="name-in" id="' + this.ids.name + '" placeholder="' + esc(t('attribution_placeholder')) + '" autocomplete="nickname"></label>';
-      const consent = spot ? '<div class="modal-consent">' + nameField + '</div>' :
-        '<div class="modal-consent" id="modalConsent">' +
-          '<div id="ccByRow" class="license-fields"><label class="modal-field"><span>' + esc(t('license_select_label')) + '</span><select id="ccByChk" aria-describedby="licenseSummary">' + Object.entries(APP.licenses).map(([key, value]) => '<option value="' + key + '">' + esc(value.label) + '</option>').join('') + '</select></label>' + nameField + '</div>' +
-          '<div class="license-summary"><span id="licenseSummary" aria-live="polite"></span><a id="licenseHelp" target="_blank" rel="noopener noreferrer">' + esc(t('license_help')) + '</a></div>' +
-          '<details class="author-link"><summary><i class="fa-solid fa-angle-right" aria-hidden="true"></i><i class="fa-solid fa-link" aria-hidden="true"></i>' + esc(t('author_url_label')) + '</summary><label class="modal-field"><span>' + esc(t('author_url_hint')) + '</span><input type="url" id="authorUrl" placeholder="https://" maxlength="500" autocomplete="url"></label></details>' +
+      const nameField = '<label class="contrib-modal-field"><span>' + esc(t('attribution_name')) + '</span><input class="field-input" id="' + this.ids.name + '" placeholder="' + esc(t('attribution_placeholder')) + '" autocomplete="nickname"></label>';
+      const consent = spot ? '<div class="contrib-modal-consent">' + nameField + '</div>' :
+        '<div class="contrib-modal-consent" id="modalConsent">' +
+          '<div id="ccByRow" class="contrib-license-fields"><label class="contrib-modal-field"><span>' + esc(t('license_select_label')) + '</span><select id="ccByChk" aria-describedby="licenseSummary">' + Object.entries(APP.licenses).map(([key, value]) => '<option value="' + key + '">' + esc(value.label) + '</option>').join('') + '</select></label>' + nameField + '</div>' +
+          '<div class="contrib-license-summary"><span id="licenseSummary" aria-live="polite"></span><a id="licenseHelp" target="_blank" rel="noopener noreferrer">' + esc(t('license_help')) + '</a></div>' +
+          '<details class="contrib-author-link"><summary><i class="fa-solid fa-angle-right" aria-hidden="true"></i><i class="fa-solid fa-link" aria-hidden="true"></i>' + esc(t('author_url_label')) + '</summary><label class="contrib-modal-field"><span>' + esc(t('author_url_hint')) + '</span><input type="url" id="authorUrl" placeholder="https://" maxlength="500" autocomplete="url"></label></details>' +
           '<label><input type="checkbox" id="wikidataChk"> ' + esc(t('wikidata_consent_label')) + '</label>' +
         '</div>';
       const anchor = document.getElementById('contribModal') || panel;
       anchor.insertAdjacentHTML('afterend',
         '<div id="' + this.ids.modal + '" class="contrib-modal" role="dialog" aria-modal="true" aria-labelledby="' + this.ids.modal + '-title">' +
-          '<div class="modal-box">' +
-            '<div class="modal-head">' +
+          '<div class="contrib-modal-box">' +
+            '<div class="contrib-modal-head">' +
               '<h3 aria-level="2" id="' + this.ids.modal + '-title">' + esc(t(spot ? 'create_dialog_title' : 'contrib_dialog_title')) + '</h3>' +
               '<button class="btn" onclick="MapApp.' + closeFn + '()">' + esc(t('close')) + '</button>' +
             '</div>' +
             tabsHtml +
-            '<div class="modal-content"><div class="modal-body" id="' + this.ids.queue + '"></div>' +
+            '<div class="contrib-modal-content"><div class="contrib-modal-body" id="' + this.ids.queue + '"></div>' +
             consent + '</div>' +
-            '<div class="modal-foot">' +
+            '<div class="contrib-modal-foot">' +
               '<button class="btn" id="' + this.ids.add + '"><i class="fa-solid fa-plus"></i> ' + esc(t('add_more')) + '</button>' +
               '<span class="spacer"></span>' +
               '<span class="hint" id="' + this.ids.prog + '"></span>' +
@@ -162,7 +162,7 @@
           if (state.done) return false;
           if (state.file || state.blob || state.sending) return true;
           const card = document.getElementById(state.id);
-          return card && Array.from(card.querySelectorAll('textarea, .c-title')).some(input => input.value.trim());
+          return card && Array.from(card.querySelectorAll('textarea, .contrib-card-title')).some(input => input.value.trim());
         });
         if (pending) { event.preventDefault(); event.returnValue = ''; }
       });
@@ -181,7 +181,7 @@
       if (modalName) {
         modalName.value = document.getElementById('myName').value;
         modalName.setAttribute('placeholder', t('attribution_placeholder'));
-        modalName.oninput = e => { const previous = document.getElementById('myName').value; document.getElementById('myName').value = e.target.value; localStorage.setItem('myName', e.target.value); this.$('queue').querySelectorAll('.c-name').forEach(input => { if (!input.disabled && (!input.value || input.value === previous)) input.value = e.target.value; }); this.refreshLicense(); };
+        modalName.oninput = e => { const previous = document.getElementById('myName').value; document.getElementById('myName').value = e.target.value; localStorage.setItem('myName', e.target.value); this.$('queue').querySelectorAll('.contrib-card-name').forEach(input => { if (!input.disabled && (!input.value || input.value === previous)) input.value = e.target.value; }); this.refreshLicense(); };
         this.mapApp.onHook('identityReroll', () => {
           modalName.value = '';
           modalName.setAttribute('placeholder', t('attribution_placeholder'));
@@ -208,7 +208,7 @@
         else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       });
-      if (modalEl) modalEl.querySelectorAll('.sl-tab').forEach(btn => {
+      if (modalEl) modalEl.querySelectorAll('.contrib-tab').forEach(btn => {
         btn.onclick = () => this.switchTab(btn.dataset.tab);
       });
 
@@ -277,7 +277,7 @@
     entriesUploadButton(spot) {
       if (!this.tabs.length) return null;
       const upBtn = document.createElement('button');
-      upBtn.className = 'btn primary upload-only entry-upload-button';
+      upBtn.className = 'btn primary is-upload-only entry-upload-button';
       upBtn.innerHTML = '<i class="fa-solid fa-plus"></i> ' + esc(t('upload_to_spot'));
       upBtn.onclick = () => { this.resetQueue(); this.openModal(spot); };
       return upBtn;
@@ -295,7 +295,7 @@
       if (wikidataChk && this.scope === 'contrib' && !this.batchRunning) wikidataChk.checked = localStorage.getItem('prefWikidata') === '1';
       if (!this.$('modal').classList.contains('open')) this.returnFocus = document.activeElement;
       this.$('modal').classList.add('open');
-      this.$('queue').querySelector('.c-title:not(:disabled),.c-cmt:not(:disabled),.queue-empty button')?.focus({preventScroll:true});
+      this.$('queue').querySelector('.contrib-card-title:not(:disabled),.contrib-card-comment:not(:disabled),.contrib-queue-empty button')?.focus({preventScroll:true});
       this.updateSubmitState();
       this.modalContext = contextSpot || null;
     }
@@ -303,7 +303,7 @@
       if (this.scope !== 'contrib') return;
       const select = document.getElementById('ccByChk');
       if (!select) return;
-      const named = this.mapApp.hasIdentity() || !!this.$('name').value.trim() || Array.from(this.$('queue').querySelectorAll('.c-name')).some(input => input.value.trim());
+      const named = this.mapApp.hasIdentity() || !!this.$('name').value.trim() || Array.from(this.$('queue').querySelectorAll('.contrib-card-name')).some(input => input.value.trim());
       Array.from(select.options).forEach(option => { option.disabled = !named && option.value !== 'cc0'; });
       select.value = named ? (this.preferredLicense || 'cc-by-sa') : 'cc0';
       document.getElementById('licenseHelp').href = APP.licenses[select.value].url;
@@ -368,12 +368,12 @@
       }
     }
 
-    // 手機軟鍵盤：把鍵盤高度（版面視窗減去可視視窗）寫成 --sl-kb，內容區多留這段底部空間才捲得到最後一欄，
+    // 手機軟鍵盤：把鍵盤高度（版面視窗減去可視視窗）寫成 --contrib-kb，內容區多留這段底部空間才捲得到最後一欄，
     // 輸入框取得焦點或鍵盤高度改變時，把它捲進可視視窗內。沒有 visualViewport 的環境什麼都不做。
     watchKeyboard() {
       const vv = window.visualViewport, modalEl = this.$('modal');
       if (!vv || !modalEl) return;
-      const content = modalEl.querySelector('.modal-content');
+      const content = modalEl.querySelector('.contrib-modal-content');
       const keep = () => {
         const el = document.activeElement;
         if (!el || !modalEl.contains(el) || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
@@ -383,7 +383,7 @@
       };
       const sync = () => {
         const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-        modalEl.style.setProperty('--sl-kb', kb + 'px');
+        modalEl.style.setProperty('--contrib-kb', kb + 'px');
         keep();
       };
       vv.addEventListener('resize', sync); vv.addEventListener('scroll', sync);
@@ -391,7 +391,7 @@
     }
 
     revealStatus(card) {
-      const content = this.$('modal').querySelector('.modal-content');
+      const content = this.$('modal').querySelector('.contrib-modal-content');
       const status = card.querySelector('.status');
       const viewport = content.getBoundingClientRect(), rect = status.getBoundingClientRect();
       if (rect.bottom > viewport.bottom) content.scrollTop += rect.bottom - viewport.bottom + 12;
@@ -410,7 +410,7 @@
     }
     syncTabUi() {
       const modalEl = this.$('modal');
-      if (modalEl) modalEl.querySelectorAll('.sl-tab').forEach(b => {
+      if (modalEl) modalEl.querySelectorAll('.contrib-tab').forEach(b => {
         const on = b.dataset.tab === this.tab;
         b.classList.toggle('on', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -435,14 +435,14 @@
       if (!q) return;   // 這個對話框沒有分頁可用，沒有 DOM
       if (!this.tabs.length) { q.innerHTML = ''; return; }   // 沒有分頁可投（見 initTabs()），對話框本來就不會被打開
       const meta = this.tabMeta(this.tab);
-      q.innerHTML = '<div class="queue-empty"><div class="sl-actions">' +
+      q.innerHTML = '<div class="contrib-queue-empty"><div class="contrib-actions">' +
         '<button class="btn primary" id="pickBtn"><i class="fa-solid ' + meta.icon + '"></i> ' + esc(t(meta.pick || meta.add)) + '</button>' +
         '</div><div class="hint">' + esc(t(meta.hint)) + '</div></div>';
       q.querySelector('#pickBtn').onclick = () => this.primaryAdd();
       // 音訊分頁多一顆現場錄音（錄完就當成一個選好的檔案走同一條路，見 kind-audio.js）
       const audio = SL.byKey('audio');
       if (this.tab === 'audio' && audio && audio.buildRecorder) {
-        q.querySelector('.sl-actions').appendChild(audio.buildRecorder(file => this.addFiles([file])));
+        q.querySelector('.contrib-actions').appendChild(audio.buildRecorder(file => this.addFiles([file])));
       }
     }
 
@@ -503,46 +503,46 @@
 
     cardHtml(kind) {
       const anon = esc(this.mapApp.anonName());
-      return '<button class="btn small c-cancel" type="button" title="' + esc(t('cancel_remove_from_queue')) + '"><i class="fa-solid fa-xmark"></i></button>' +
+      return '<button class="btn small contrib-card-cancel" type="button" title="' + esc(t('cancel_remove_from_queue')) + '"><i class="fa-solid fa-xmark"></i></button>' +
         (kind.hasPreview() ? '<div class="thumb">' + kind.placeholderHtml() + '</div>' : '') +
         '<div class="fields">' +
           (kind.needsFile() ? '<div class="time">' + esc(t('loading')) + '</div>' : '') +
           kind.extraTopHtml() +
-          (this.captionAllowed(kind) ? '<div class="markdown-field"><textarea class="c-cmt" placeholder="' + esc(t(kind.key === 'newspot' ? 'newspot_story_placeholder' : 'write_something_placeholder')) + '"></textarea><button class="markdown-help-trigger" type="button" data-markdown-help aria-haspopup="dialog" aria-label="' + esc(t('markdown_guide_title')) + '" title="' + esc(t('markdown_guide_title')) + '"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></button></div>' : '') +
+          (this.captionAllowed(kind) ? '<div class="markdown-field"><textarea class="contrib-card-comment" placeholder="' + esc(t(kind.key === 'newspot' ? 'newspot_story_placeholder' : 'write_something_placeholder')) + '"></textarea><button class="markdown-help-trigger" type="button" data-markdown-help aria-haspopup="dialog" aria-label="' + esc(t('markdown_guide_title')) + '" title="' + esc(t('markdown_guide_title')) + '"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></button></div>' : '') +
           kind.extraBottomHtml() +
           (kind.needsSpot()
-            ? '<label class="c-lab">' + esc(t('related_spot_label_multi')) + '</label>' +
-              '<div class="row"><select class="c-spot" aria-label="' + esc(t('related_spot_label_multi')) + '"></select><button class="btn small c-nearest" type="button">' + esc(t('nearest_btn')) + '</button></div>'
+            ? '<label class="contrib-card-label">' + esc(t('related_spot_label_multi')) + '</label>' +
+              '<div class="row"><select class="contrib-card-spot" aria-label="' + esc(t('related_spot_label_multi')) + '"></select><button class="btn small contrib-card-nearest" type="button">' + esc(t('nearest_btn')) + '</button></div>'
             : '') +
           (kind.needsLocation()
-            ? '<div class="mini"></div><div class="location-tools"><div class="loc"></div><button class="btn small c-reset-loc" type="button">' + esc(t('reset_location_btn')) + '</button></div>'
+            ? '<div class="mini"></div><div class="contrib-location-tools"><div class="loc"></div><button class="btn small contrib-card-reset-location" type="button">' + esc(t('reset_location_btn')) + '</button></div>'
             : '') +
-          '<details class="card-attribution"><summary><i class="fa-solid fa-angle-right" aria-hidden="true"></i>' + esc(t('individual_attribution')) + '</summary><input type="text" class="c-name" placeholder="' + anon + '"></details>' +
-          '<div class="row"><button class="btn small c-send">' + esc(t('submit_this_one')) + '</button><span class="status" role="status" aria-live="polite"></span></div>' +
+          '<details class="card-attribution"><summary><i class="fa-solid fa-angle-right" aria-hidden="true"></i>' + esc(t('individual_attribution')) + '</summary><input type="text" class="contrib-card-name" placeholder="' + anon + '"></details>' +
+          '<div class="row"><button class="btn small contrib-card-send">' + esc(t('submit_this_one')) + '</button><span class="status" role="status" aria-live="polite"></span></div>' +
         '</div>';
     }
 
     // file 為 null＝這個型別本來就沒有檔案（文字紀錄、建立點位）
     async addCard(kind, file) {
-      const qe = this.$('queue').querySelector('.queue-empty'); if (qe) qe.remove();
+      const qe = this.$('queue').querySelector('.contrib-queue-empty'); if (qe) qe.remove();
       const id = (this.scope === 'spot' ? 'sq' : 'q') + (++this.queueSeq);
       const card = document.createElement('div');
-      card.className = 'card sl-kind-' + kind.key + (kind.hasPreview() ? '' : ' sl-noprev');
+      card.className = 'card contrib-card-kind-' + kind.key + (kind.hasPreview() ? '' : ' is-no-preview');
       card.id = id;
       card.innerHTML = this.cardHtml(kind);
       this.$('queue').appendChild(card);
-      card.querySelector('.c-name').value = this.$('name').value || '';
-      card.querySelector('.c-name').setAttribute('aria-label', t('attribution_name'));
-      card.querySelector('.c-name').oninput = () => this.refreshLicense();
+      card.querySelector('.contrib-card-name').value = this.$('name').value || '';
+      card.querySelector('.contrib-card-name').setAttribute('aria-label', t('attribution_name'));
+      card.querySelector('.contrib-card-name').oninput = () => this.refreshLicense();
       this.refreshLicense();
 
       const state = { id, kind, file, blob: null, thumb: null, duration: null, urls: [], loc: null, origLoc: null, source: null, done: false, preparing: true, picker: null };
       this.cards[id] = state;
-      card.querySelector('.c-send').disabled = true;
+      card.querySelector('.contrib-card-send').disabled = true;
       this.updateSubmitState();
-      card.querySelector('.c-cancel').onclick = () => this.cancelCard(id);
+      card.querySelector('.contrib-card-cancel').onclick = () => this.cancelCard(id);
       kind.wireExtra(state, card);
-      card.querySelector('.c-send').onclick = () => this.submitCard(state, card);
+      card.querySelector('.contrib-card-send').onclick = () => this.submitCard(state, card);
 
       // 檔案處理（轉檔／抽幀／讀長度）。失敗只讓預覽區顯示錯誤，不把整張卡片丟掉——
       // 使用者至少看得到是哪一個檔案出問題，也還能取消它。
@@ -567,9 +567,9 @@
       if (kind.needsSpot()) {
         const at = state.loc || state.ref;
         const defSpot = (kind.key !== 'newspot' && this.modalContext) ? this.modalContext.num : (this.mapApp.nearestSpot(at.lat, at.lon) || {}).num;
-        const sel = card.querySelector('.c-spot');
+        const sel = card.querySelector('.contrib-card-spot');
         sel.innerHTML = this.mapApp.spotOptionsHtml(defSpot);
-        card.querySelector('.c-nearest').onclick = () => {
+        card.querySelector('.contrib-card-nearest').onclick = () => {
           const p = state.loc || state.ref;
           const np = this.mapApp.nearestSpot(p.lat, p.lon);
           if (np) sel.value = String(np.num);
@@ -577,7 +577,7 @@
       }
       if (kind.needsLocation()) this.setupMiniMap(state, card);
       state.preparing = false;
-      card.querySelector('.c-send').disabled = this.batchRunning;
+      card.querySelector('.contrib-card-send').disabled = this.batchRunning;
       this.updateSubmitState();
     }
 
@@ -591,11 +591,11 @@
         // 用外框顏色標示定位來源
         miniDiv.classList.remove('src-ok', 'src-warn', 'src-info', 'src-muted');
         miniDiv.classList.add('src-' + this.mapApp.srcTone(state.source));
-        card.querySelector('.loc').innerHTML = this.mapApp.locNote(state.source) + ' <span class="loc-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
+        card.querySelector('.loc').innerHTML = this.mapApp.locNote(state.source) + ' <span class="location-hint">' + esc(t('drag_to_fix_hint')) + '</span>';
       };
       picker.onChange(pos => { state.source = 'manual'; updLoc(pos); });
       updLoc({ lat: state.loc.lat, lon: state.loc.lon });
-      card.querySelector('.c-reset-loc').onclick = () => {
+      card.querySelector('.contrib-card-reset-location').onclick = () => {
         const o = state.origLoc; if (!o) return;
         picker.setPosition({ lat: o.lat, lon: o.lon }, { pan: true });
         state.source = o.source; updLoc({ lat: o.lat, lon: o.lon });
@@ -625,14 +625,14 @@
       if (state.preparing || state.sending || (this.batchRunning && !opts.bulk)) return false;
       const kind = state.kind;
       const statusEl = card.querySelector('.status');
-      const btn = card.querySelector('.c-send');
-      const cancelBtn = card.querySelector('.c-cancel');
+      const btn = card.querySelector('.contrib-card-send');
+      const cancelBtn = card.querySelector('.contrib-card-cancel');
       if (!statusEl.id) statusEl.id = card.id + '-status';
       const bad = kind.validate(state, card);
       if (bad) {
         statusEl.textContent = bad; statusEl.className = 'status err';
         // 缺的是哪個欄位就標哪個：標題、說明，先找空的那個；缺檔案就沒有欄位可標，只留訊息
-        const empty = ['.c-title', '.c-cmt'].map(sel => card.querySelector(sel)).find(el => el && !el.value.trim());
+        const empty = ['.contrib-card-title', '.contrib-card-comment'].map(sel => card.querySelector(sel)).find(el => el && !el.value.trim());
         this.flagInvalid(empty, statusEl, bad, opts);
         this.revealStatus(card); return false;
       }
@@ -651,13 +651,13 @@
       btn.disabled = true; if (cancelBtn) cancelBtn.disabled = true;
       statusEl.textContent = t('uploading'); statusEl.className = 'status';
       try {
-        const spotSel = card.querySelector('.c-spot');
+        const spotSel = card.querySelector('.contrib-card-spot');
         const spotNum = spotSel ? parseInt(spotSel.value, 10) : NaN;
         const common = {
           kind: kind.key,
           item_num: isNaN(spotNum) ? undefined : spotNum,
-          name: card.querySelector('.c-name').value.trim() || this.$('name').value.trim() || (this.mapApp.hasIdentity() ? this.mapApp.displayName() : ''),
-          comment: (card.querySelector('.c-cmt') || { value: '' }).value.trim(),
+          name: card.querySelector('.contrib-card-name').value.trim() || this.$('name').value.trim() || (this.mapApp.hasIdentity() ? this.mapApp.displayName() : ''),
+          comment: (card.querySelector('.contrib-card-comment') || { value: '' }).value.trim(),
           lat: state.loc ? state.loc.lat : undefined,
           lon: state.loc ? state.loc.lon : undefined,
           loc_source: state.loc ? state.source : undefined,
@@ -711,9 +711,9 @@
       const total = ids.length;
       let ok = 0, fail = 0;
       if (submitBtn) { submitBtn.disabled = true; submitBtn.setAttribute('aria-busy', 'true'); }
-      const sharedFields = Array.from(this.$('modal').querySelectorAll('.modal-consent input,.modal-consent select'));
+      const sharedFields = Array.from(this.$('modal').querySelectorAll('.contrib-modal-consent input,.contrib-modal-consent select'));
       sharedFields.forEach(field => { field.disabled = true; });
-      this.$('queue').querySelectorAll('.c-send,.c-cancel').forEach(button => { button.disabled = true; });
+      this.$('queue').querySelectorAll('.contrib-card-send,.contrib-card-cancel').forEach(button => { button.disabled = true; });
       const showProg = () => { if (prog) { prog.removeAttribute('data-done'); prog.textContent = t('upload_progress', { done: ok + fail, total: total, failSuffix: fail ? t('upload_fail_suffix', { fail: fail }) : '' }); } };
       showProg();
       for (const id of ids) {
@@ -729,7 +729,7 @@
       sharedFields.forEach(field => { field.disabled = false; });
       Object.values(this.cards).filter(state => !state.done).forEach(state => {
         const card = document.getElementById(state.id);
-        card?.querySelectorAll('.c-send,.c-cancel').forEach(button => { button.disabled = !!state.preparing; });
+        card?.querySelectorAll('.contrib-card-send,.contrib-card-cancel').forEach(button => { button.disabled = !!state.preparing; });
       });
       if (submitBtn) submitBtn.removeAttribute('aria-busy');
       if (this.notifyParent) this.notifyParent('contribSubmitted', { ok, fail });

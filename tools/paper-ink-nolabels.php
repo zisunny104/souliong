@@ -1,7 +1,7 @@
 <?php
 // 維護工具（CLI only）：由 layers/paper-ink 的樣式產生 layers/paper-ink-nolabels 的無標籤版本。
 // 拿掉所有 symbol 圖層（地名、路名、水域名、門牌、POI 圖示），連用不到的 sprite／glyphs 一併移除。
-// 紙墨更新樣式之後重跑一次即可：php tools/paper_ink_nolabels.php
+// 紙墨更新樣式之後重跑一次即可：php tools/paper-ink-nolabels.php
 if (PHP_SAPI !== 'cli') {
     fwrite(STDERR, "CLI only\n");
     exit(1);

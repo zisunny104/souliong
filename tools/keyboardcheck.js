@@ -19,7 +19,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     fs.writeFileSync(path.join(tmp, 'api/config.php'), '<?php $c=require ' + JSON.stringify(path.join(root, 'api/config.example.php')) + '; $c["projects_dir"]=' + JSON.stringify(tmp + '/projects') + '; $c["state_dir"]=' + JSON.stringify(tmp + '/state') + '; $c["primary_pin"]=""; $c["ip_salt"]="isolated-flow-test"; return $c;');
     const meta = { title: '測試地圖', features: { upload: true, contentEdit: true, delegation: false, identity: false, map3d: false }, contributionAccess: { enabled: true, starts_at: null, expires_at: null }, contrib: { kinds: ['text'], newSpot: 'contributor' } };
     fs.writeFileSync(tmp + '/projects/test/meta.json', JSON.stringify(meta));
-    const spot = { id: 'spot1', kind: 'spot', project: 'test', num: 1, item_num: 1, title: '點位一', cat: 'test', catLabel: '測試類別', color: '#aa3311', name: '管理者', lat: 24, lon: 120, content: [{ id: 'text1', kind: 'text', comment: '初版' }], created_at: '2026-10-07T10:00:00Z' };
+    const spot = { id: 'spot1', kind: 'spot', project: 'test', num: 1, item_num: 1, title: '點位一', cat: 'test', cat_label: '測試類別', color: '#aa3311', name: '管理者', lat: 24, lon: 120, content: [{ id: 'text1', kind: 'text', comment: '初版' }], created_at: '2026-10-07T10:00:00Z' };
     fs.writeFileSync(tmp + '/projects/test/spots.jsonl', JSON.stringify(spot) + '\n');
     fs.writeFileSync(tmp + '/router.php', '<?php $p=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH); if(is_file(__DIR__.$p))return false; require __DIR__."/index.php";');
     server = spawn('php', ['-S', '127.0.0.1:' + port, '-t', tmp, tmp + '/router.php'], { stdio: 'ignore' });
@@ -50,15 +50,15 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     });
     await p.goto(base + '/test'); await p.waitForSelector('#uploadBtn'); await p.locator('#uploadBtn').click(); await p.waitForTimeout(400);
     await p.locator('#contribModal #pickBtn').click(); await p.waitForTimeout(400);
-    await p.locator('#contribModal details.author-link summary').click();
+    await p.locator('#contribModal details.contrib-author-link summary').click();
     const field = p.locator('#authorUrl');
     await p.evaluate(() => { __vv.height = 400; __vv.dispatchEvent(new Event('resize')); });
     await field.focus(); await p.waitForTimeout(500);
-    assert.equal(await p.locator('#contribModal').evaluate(el => el.style.getPropertyValue('--sl-kb')), '444px', '要算出鍵盤高度');
+    assert.equal(await p.locator('#contribModal').evaluate(el => el.style.getPropertyValue('--contrib-kb')), '444px', '要算出鍵盤高度');
     const bottom = await field.evaluate(el => Math.round(el.getBoundingClientRect().bottom));
     assert.ok(bottom <= 400, '聚焦的欄位要在可視視窗內，實際底部 ' + bottom);
     await p.evaluate(() => { __vv.height = 844; __vv.dispatchEvent(new Event('resize')); });
-    assert.equal(await p.locator('#contribModal').evaluate(el => el.style.getPropertyValue('--sl-kb')), '0px', '鍵盤收起後要歸零');
+    assert.equal(await p.locator('#contribModal').evaluate(el => el.style.getPropertyValue('--contrib-kb')), '0px', '鍵盤收起後要歸零');
     assert.deepEqual(p._errors, [], '頁面錯誤：' + p._errors.join(' | '));
     console.log('keyboardcheck: 全部通過');
   } finally { if (browser) await browser.close(); if (server) server.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
