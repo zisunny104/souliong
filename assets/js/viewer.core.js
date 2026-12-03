@@ -2819,7 +2819,8 @@ window.MapApp = (() => {
     const SHAPES = ['dot', 'line', 'triangle', 'square', 'pentagon', 'hexagon'];   // 別叫 KINDS，那是投稿型別表
     let n = 0, timer = null;
     const reset = () => { n = 0; slot.innerHTML = ''; };
-    el.addEventListener('click', () => {
+    el.addEventListener('click', ev => {
+      if (ev.target.closest && ev.target.closest('#titleSub')) return;   // 只有主標題算數，副標題不啟動彩蛋
       n = Math.min(n + 1, SHAPES.length);
       clearTimeout(timer);
       timer = setTimeout(reset, 1800);
