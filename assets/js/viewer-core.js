@@ -2093,7 +2093,7 @@ window.MapApp = (() => {
           (MOD('entryByline') ? esc(bylineText('entry', v.name, v.photo_time || v.created_at)) + '・' : '') +
           (isOrig ? esc(t('original_submission_tag')) : '') +
           (!EMBED && isMine(v) && !isOrig ? ' <button class="entry-delete-btn" type="button" data-id="' + esc(v.id) + '">' + esc(t('delete')) + '</button>' : '') + '</div>' +
-          '<div class="entry-history-text">' + (v.comment ? esc(v.comment) : '<span class="sc-empty">' + esc(t('no_comment')) + '</span>') + '</div></div>';
+          '<div class="entry-history-text">' + (v.comment ? esc(v.comment) : '<span class="sc-empty">' + esc(t('empty_comment')) + '</span>') + '</div></div>';
       }).join('');
     panel.querySelectorAll('.entry-delete-btn[data-id]').forEach(b => b.onclick = () => deleteEntry(b.dataset.id));
   }
@@ -2110,7 +2110,7 @@ window.MapApp = (() => {
       // 文字區塊的內容優先當預覽，沒有文字才退回其他區塊的說明文字
       const first = blocks.slice().sort((a, b) => (b.kind === 'text') - (a.kind === 'text'))
         .map(b => { const d = spotContentDef(b); return d && d.summary ? d.summary(b) : ''; }).find(x => x);
-      return first ? esc(first.length > 60 ? first.slice(0, 60) + '…' : first) : '<span class="sc-empty">' + esc(t('no_comment')) + '</span>';
+      return first ? esc(first.length > 60 ? first.slice(0, 60) + '…' : first) : '<span class="sc-empty">' + esc(t('empty_comment')) + '</span>';
     };
     el.innerHTML = '<div class="entry-history-title">' + esc(t('desc_history_title')) + '</div>' +
       versions.slice().reverse().map((v, i) =>

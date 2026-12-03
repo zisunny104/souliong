@@ -40,9 +40,9 @@ $adminUrl = $esc(Route::abs(Route::manager($backProject, 'tools')));
 // （security.php 的 pin_default_perms()）。寫入動作的關卡由 Auth::require 一次做完專案存在、權限與 CSRF。
 $requireProj = function (string $p) use ($cfg, $tr): Actor {
     if ($p === '' || preg_match('/^[a-z0-9_-]+$/', $p) !== 1 || !is_dir(project_dir($cfg, $p))) {
-        json_out(['error' => $tr('no_permission_title')], 403);
+        json_out(['error' => $tr('error_permission_title')], 403);
     }
-    return Auth::require($cfg, $p, 'edit_3d_regions', true, $tr('no_permission_title'));
+    return Auth::require($cfg, $p, 'edit_3d_regions', true, $tr('error_permission_title'));
 };
 
 /** GeoJSON Polygon 驗證：單一外環、經緯度範圍合理、點數有上限。回傳整理過（只留 [lon,lat]）的結構，不合法回 null。 */

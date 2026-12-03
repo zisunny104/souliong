@@ -714,9 +714,9 @@ if (!$authed) {
             if ($reason === 'csrf') {
               error_page(403, $t('csrf_expired_title'), $t('csrf_expired_msg'), $to, $t('back_to_admin'));
             }
-            error_page(403, $t('no_permission_title'), $msg, $to, $t('back_to_admin'));
+            error_page(403, $t('error_permission_title'), $msg, $to, $t('back_to_admin'));
           };
-          $msg = $t($denyKey ?? 'no_project_permission_msg');
+          $msg = $t($denyKey ?? 'error_project_permission_msg');
           if ($project === null && (auth_registry()[$key]['scope'] ?? 'project') === 'project') {
             $fail('deny', $msg);
           }
@@ -741,7 +741,7 @@ if (!$authed) {
         {
           global $sitewideOnly, $t;
           if (!$sitewideOnly) {
-            error_page(403, $t('no_permission_title'), $t($msgKey), Route::manager('', 'tools'), $t('back_to_admin'));
+            error_page(403, $t('error_permission_title'), $t($msgKey), Route::manager('', 'tools'), $t('back_to_admin'));
           }
         }
 
@@ -815,7 +815,7 @@ if (!$authed) {
         // 網址設定：公開網址代號與別名（api/aliases.php）。舊代號與別名會自動導向公開代號
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'urls') {
           $p = clean_id($_POST['project'] ?? '');
-          $gate($p, 'edit_meta', 'no_project_permission_msg', Route::manager($scopeProject));
+          $gate($p, 'edit_meta', 'error_project_permission_msg', Route::manager($scopeProject));
           require_once __DIR__ . '/aliases.php';
           $mf = $cfg['projects_dir'] . '/' . $p . '/meta.json';
           $meta = is_file($mf) ? json_decode((string)file_get_contents($mf), true) : [];
@@ -844,7 +844,7 @@ if (!$authed) {
         // 編輯專案描述（只改標題/副標/說明/資料來源，其餘欄位保留；免手改 meta.json）
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'meta') {
           $p = clean_id($_POST['project'] ?? '');
-          $gate($p, 'edit_meta', 'no_project_permission_msg', Route::manager($scopeProject, 'access'));
+          $gate($p, 'edit_meta', 'error_project_permission_msg', Route::manager($scopeProject, 'access'));
           $mf = $cfg['projects_dir'] . '/' . $p . '/meta.json';
           $metaRaw = is_file($mf) ? (string)file_get_contents($mf) : '';
           $meta = json_decode($metaRaw, true);
@@ -1101,7 +1101,7 @@ if (!$authed) {
               } elseif ($tp !== '') {
                 $am = json_decode((string)@file_get_contents($cfg['projects_dir'] . '/' . $tp . '/meta.json'), true);
                 if (!souliong_module_on(is_array($am) ? $am : null, 'delegation')) {
-                  error_page(403, $t('no_permission_title'), $t('delegation_off_msg'), Route::manager($tp, 'access'), $t('back_to_admin'));
+                  error_page(403, $t('error_permission_title'), $t('delegation_off_msg'), Route::manager($tp, 'access'), $t('back_to_admin'));
                 }
                 $entry['perms'] = pin_default_perms();   // 新專案 PIN 一律從全關始，之後在下方一覽表逐項開啟
                 $d['projects'][$tp] = $d['projects'][$tp] ?? [];
@@ -1147,7 +1147,7 @@ if (!$authed) {
           if ($kind === 'grant') {
             $gate($p, 'grant_access', 'admin_pin_share_permission_msg', Route::manager($p, 'access'));
           } else {
-            $gate($p, 'manage_contrib', 'no_project_permission_msg', Route::manager($scopeProject, 'access'));
+            $gate($p, 'manage_contrib', 'error_project_permission_msg', Route::manager($scopeProject, 'access'));
           }
           $label = substr(trim((string)($_POST['label'] ?? '')), 0, 80);
           $expiresRaw = trim((string)($_POST['expires_at'] ?? ''));
@@ -1165,7 +1165,7 @@ if (!$authed) {
           } else {
             $sm = json_decode((string)@file_get_contents($cfg['projects_dir'] . '/' . $p . '/meta.json'), true);
             if (!souliong_module_on(is_array($sm) ? $sm : null, 'delegation')) {
-              error_page(403, $t('no_permission_title'), $t('delegation_off_msg'), Route::manager($p, 'access'), $t('back_to_admin'));
+              error_page(403, $t('error_permission_title'), $t('delegation_off_msg'), Route::manager($p, 'access'), $t('back_to_admin'));
             }
             [$grantedToken] = pins_invite_create($cfg, $p, $expiresAt, $maxUses);
             $justCreatedShare = ['project' => $p, 'kind' => 'grant', 'url' => $mapUrl($p) . '#redeem=' . rawurlencode($grantedToken) . '&rmode=grant'];
@@ -1182,7 +1182,7 @@ if (!$authed) {
           $mLabel = substr(trim((string)($_POST['label'] ?? '')), 0, 80);
           $migBack = Route::manager($scopeProject, 'access');
           if ($mSource === '') {
-            error_page(403, $t('no_permission_title'), $t('primary_only_pin_perm_msg'), $migBack, $t('back_to_admin'));
+            error_page(403, $t('error_permission_title'), $t('primary_only_pin_perm_msg'), $migBack, $t('back_to_admin'));
           }
           // primary／bootstrap 兩種來源（全域身分）僅限主 PIN 本人操作
           if ($mSource === 'project') $gate($mProject, 'grant_access', 'primary_only_pin_perm_msg', $migBack);
@@ -1193,7 +1193,7 @@ if (!$authed) {
               if (($candidate['kind'] ?? 'pin') === 'pin' && (string)($candidate['id'] ?? '') === $mLegacyId) { $sourcePin = $candidate; break; }
             }
             if ($sourcePin === null || !auth_source_visible($cfg, $mProject, $sourcePin['perms'] ?? [])) {
-              error_page(403, $t('no_permission_title'), $t('primary_only_pin_perm_msg'), $migBack, $t('back_to_admin'));
+              error_page(403, $t('error_permission_title'), $t('primary_only_pin_perm_msg'), $migBack, $t('back_to_admin'));
             }
           }
           $pending = account_migrate_create($cfg, $mSource, $mProject, $mLegacyId, $mLabel !== '' ? $mLabel : 'user', $mLabel);
@@ -1344,7 +1344,7 @@ if (!$authed) {
             // 全站包歸主要管理者，專案包歸該專案的管理者——權限跟著包實際住在哪裡走
             $isProj = ($packs[$pid]['scope'] ?? '') === 'project';
             if ($isProj ? !$canLayers($pp) : !Auth::can($cfg, null, 'manage_layers')) {
-              error_page(403, $t('no_permission_title'), $t('primary_only_packs_msg'), Route::manager('', 'tools'), $t('back_to_admin'));
+              error_page(403, $t('error_permission_title'), $t('primary_only_packs_msg'), Route::manager('', 'tools'), $t('back_to_admin'));
             }
             $pdir = souliong_pack_dir($cfg, $pid, $pp);
             $files = [];
@@ -1377,7 +1377,7 @@ if (!$authed) {
             // 全站層歸主要管理者，專案層歸該專案的管理者——權限跟著圖層實際住在哪裡走
             $isProj = ($all[$lid]['scope'] ?? '') === 'project';
             if ($isProj ? !$canLayers($lp) : !Auth::can($cfg, null, 'manage_layers')) {
-              error_page(403, $t('no_permission_title'), $t('primary_only_layers_msg'), Route::manager('', 'tools'), $t('back_to_admin'));
+              error_page(403, $t('error_permission_title'), $t('primary_only_layers_msg'), Route::manager('', 'tools'), $t('back_to_admin'));
             }
             $ldir = souliong_layer_dir($cfg, $lid, $lp);
             $files = souliong_layer_files($ldir, $lid, $err);
@@ -1410,7 +1410,7 @@ if (!$authed) {
             $rp = clean_id($_GET['project'] ?? '');
             $rid = strtolower(preg_replace('/[^a-z0-9_-]/', '', $_GET['region3d'] ?? ''));
             if ($rp === '' || !Auth::can($cfg, $rp, 'edit_3d_regions')) {
-              error_page(403, $t('no_permission_title'), $t('no_project_permission_msg'), Route::manager($rp, 'tools'), $t('back_to_admin'));
+              error_page(403, $t('error_permission_title'), $t('error_project_permission_msg'), Route::manager($rp, 'tools'), $t('back_to_admin'));
             }
             $rdir = souliong_region3d_dir($cfg, $rp, $rid);
             if ($rdir === null || !is_file($rdir . '/region.json')) {
@@ -1435,10 +1435,10 @@ if (!$authed) {
           }
           $bp = $_GET['backup'] === 'project' ? clean_id($_GET['project'] ?? '') : null;
           if ($bp === null && !Auth::can($cfg, null, 'manage_site')) {
-            error_page(403, $t('no_permission_title'), $t('primary_only_backup_all_msg'), Route::manager($scopeProject, 'tools'), $t('back_to_admin'));
+            error_page(403, $t('error_permission_title'), $t('primary_only_backup_all_msg'), Route::manager($scopeProject, 'tools'), $t('back_to_admin'));
           }
           if ($bp !== null && !$canBackup($bp)) {
-            error_page(403, $t('no_permission_title'), $t('no_project_permission_msg'), Route::manager((string)$bp, 'tools'), $t('back_to_admin'));
+            error_page(403, $t('error_permission_title'), $t('error_project_permission_msg'), Route::manager((string)$bp, 'tools'), $t('back_to_admin'));
           }
           if ($bp === null) audit_log($cfg, $auditWho(), 'backup_all', null, '');
           $files = [];
@@ -1673,7 +1673,7 @@ if (!$authed) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'region3dimport') {
           $rp = clean_id($_POST['project'] ?? '');
           $backTo = Route::manager($rp, 'tools');
-          $gate($rp, 'edit_3d_regions', 'no_project_permission_msg', $backTo);
+          $gate($rp, 'edit_3d_regions', 'error_project_permission_msg', $backTo);
           $root = $rp !== '' ? souliong_regions3d_root($cfg, $rp) : null;
           if ($root === null) {
             error_page(500, $t('error_500_title'), $t('layer_dest_missing_msg'), $backTo, $t('back_to_admin'));
@@ -3758,7 +3758,7 @@ if (!$authed) {
           <span class="pinchip"><?= $t('primary_config_label') ?> · <span class="mono">config</span>
             <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="migrate_create"><input type="hidden" name="source" value="bootstrap"><input type="hidden" name="label" value="<?= $esc($cfg['admin_pin_label'] ?? '') ?>"><button type="submit" class="chipbtn" title="<?= $t('migrate_to_account_title') ?>"><i class="fa-solid fa-right-left"></i></button></form>
           </span>
-          <?php foreach ($mpins as $e): ?><span class="pinchip"><?= $esc(($e['label'] ?? '') !== '' ? $e['label'] : $t('no_nickname_label')) ?> · <span class="mono">••••••</span>
+          <?php foreach ($mpins as $e): ?><span class="pinchip"><?= $esc(($e['label'] ?? '') !== '' ? $e['label'] : $t('empty_nickname_label')) ?> · <span class="mono">••••••</span>
               <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="migrate_create"><input type="hidden" name="source" value="primary"><input type="hidden" name="legacy_id" value="<?= $esc($e['id'] ?? '') ?>"><input type="hidden" name="label" value="<?= $esc($e['label'] ?? '') ?>"><button type="submit" class="chipbtn" title="<?= $t('migrate_to_account_title') ?>"><i class="fa-solid fa-right-left"></i></button></form>
               <form method="post"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delpin"><input type="hidden" name="scope" value="primary"><input type="hidden" name="pin_id" value="<?= $esc($e['id'] ?? '') ?>"><button class="x" title="<?= $t('remove_title') ?>">×</button></form>
             </span>
@@ -4071,7 +4071,7 @@ if (!$authed) {
                   <label><?= $t('field_pack_label') ?>
                     <select name="pack">
                       <option value="" <?= $packSel === null ? 'selected' : '' ?>><?= $t('pack_follow_site_option', ['pack' => $siteName]) ?></option>
-                      <option value="!none" <?= $packSel === '' ? 'selected' : '' ?>><?= $t('no_pack_option') ?></option>
+                      <option value="!none" <?= $packSel === '' ? 'selected' : '' ?>><?= $t('empty_pack_option') ?></option>
                       <?php foreach ($packList as $pid => $pinfo):
                         $plabel = ($pinfo['label'] ?? $pid) . (($pinfo['scope'] ?? '') === 'project' ? ' · ' . i18n_t($DICT, 'layer_scope_project') : '');
                       ?>
@@ -4129,7 +4129,7 @@ if (!$authed) {
                       <?php endforeach; ?>
                     </div>
                     <?php else: ?>
-                    <div class="hint"><?= $t('no_layers_msg') ?></div>
+                    <div class="hint"><?= $t('empty_layers_msg') ?></div>
                     <?php endif; ?>
                   </div>
                 </div>
@@ -4316,7 +4316,7 @@ if (!$authed) {
                 <?php endforeach; ?>
               </div>
               <?php else: ?>
-              <div class="hint"><?= $t('no_project_layers_msg') ?></div>
+              <div class="hint"><?= $t('empty_project_layers_msg') ?></div>
               <?php endif; ?>
               <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="layerimport"><input type="hidden" name="project" value="<?= $esc($p) ?>">
@@ -4429,7 +4429,7 @@ if (!$authed) {
                 <?php endforeach; ?>
               </div>
               <?php else: ?>
-              <div class="hint"><?= $t('no_project_packs_msg') ?></div>
+              <div class="hint"><?= $t('empty_project_packs_msg') ?></div>
               <?php endif; ?>
               <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="packimport"><input type="hidden" name="project" value="<?= $esc($p) ?>">
@@ -4504,7 +4504,7 @@ if (!$authed) {
                 </div>
                 <div class="codecard-info">
                   <div class="badge">
-                    <?= ($ce2['enabled'] ?? true) ? '已啟用' : '已停用' ?> ・<?= !empty($ce2['expires_at']) ? $t('expires_at_label', ['date' => substr((string)$ce2['expires_at'], 0, 16)]) : $t('no_expiry_label') ?>
+                    <?= ($ce2['enabled'] ?? true) ? '已啟用' : '已停用' ?> ・<?= !empty($ce2['expires_at']) ? $t('expires_at_label', ['date' => substr((string)$ce2['expires_at'], 0, 16)]) : $t('empty_expiry_label') ?>
                     ・<?= isset($ce2['max_uses']) && $ce2['max_uses'] !== null ? $t('used_of_max_label', ['used' => (int)($ce2['used_count'] ?? 0), 'max' => (int)$ce2['max_uses']]) : $t('unlimited_used_label', ['used' => (int)($ce2['used_count'] ?? 0)]) ?>
                   </div>
                 </div>
@@ -4519,7 +4519,7 @@ if (!$authed) {
             <?php endforeach; ?>
           </div>
         <?php else: ?>
-          <div class="emptystate"><i class="fa-solid fa-ticket" aria-hidden="true"></i><?= $t('no_codes_yet_msg') ?></div>
+          <div class="emptystate"><i class="fa-solid fa-ticket" aria-hidden="true"></i><?= $t('empty_codes_yet_msg') ?></div>
         <?php endif; ?>
         <details class="metaedit">
           <summary class="btn"><i class="fa-solid fa-plus"></i> <?= $t('add_code_btn') ?></summary>
@@ -4530,7 +4530,7 @@ if (!$authed) {
             <label class="fieldlabel"><?= $t('expiry_time_label') ?>
               <div class="expirywidget">
                 <div class="expirychips">
-                  <button type="button" class="chip" data-preset="none"><?= $t('no_expiry_label') ?></button>
+                  <button type="button" class="chip" data-preset="none"><?= $t('empty_expiry_label') ?></button>
                   <button type="button" class="chip" data-preset="1h"><?= $t('preset_1h') ?></button>
                   <button type="button" class="chip" data-preset="1d"><?= $t('preset_1d') ?></button>
                   <button type="button" class="chip" data-preset="1w"><?= $t('preset_1w') ?></button>
@@ -4561,7 +4561,7 @@ if (!$authed) {
                     <span class="pinchip"><?= $esc($sourceAccount['label'] ?: $sourceAccount['userid']) ?></span>
                   <?php endforeach; ?>
                   <?php foreach (pins_load($cfg)['primary'] as $sourcePin): ?>
-                    <span class="pinchip"><?= $esc(($sourcePin['label'] ?? '') ?: $t('no_nickname_label')) ?></span>
+                    <span class="pinchip"><?= $esc(($sourcePin['label'] ?? '') ?: $t('empty_nickname_label')) ?></span>
                   <?php endforeach; ?>
                   <?php if (_cfg_primary_pin($cfg) !== '' || !empty($cfg['primary_pin_hash'])): ?><span class="pinchip"><?= $t('identity_config_source') ?></span><?php endif; ?>
                 </div>
@@ -4581,7 +4581,7 @@ if (!$authed) {
                   $isBlocked = in_array($cid, $blocked['contribs'], true);
                 ?>
                   <div class="pinchip pinchip-block<?= $isBlocked ? ' blocked' : '' ?>">
-                    <div class="idline"><span><?= $esc(($ce['label'] ?? '') !== '' ? $ce['label'] : $t('no_nickname_contributor_label')) ?> · <span class="mono"><?= $esc($cid) ?></span> · <?= $t('record_count_suffix', ['n' => $cnt]) ?><?php if ($isBlocked): ?> · <span class="tag"><?= $t('locked_tag') ?></span><?php endif; ?></span><span class="idacts">
+                    <div class="idline"><span><?= $esc(($ce['label'] ?? '') !== '' ? $ce['label'] : $t('empty_nickname_contributor_label')) ?> · <span class="mono"><?= $esc($cid) ?></span> · <?= $t('record_count_suffix', ['n' => $cnt]) ?><?php if ($isBlocked): ?> · <span class="tag"><?= $t('locked_tag') ?></span><?php endif; ?></span><span class="idacts">
                       <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delcontrib"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="contrib_id" value="<?= $esc($cid) ?>"><button class="x" title="<?= $t('revoke_contrib_title') ?>">×</button></form>
                     </span></div>
                     <div class="permrow">
@@ -4608,7 +4608,7 @@ if (!$authed) {
                 <?php endforeach; ?>
               </div>
             <?php else: ?>
-              <div class="emptystate"><i class="fa-solid fa-inbox" aria-hidden="true"></i><?= $t('no_records_yet_msg') ?></div>
+              <div class="emptystate"><i class="fa-solid fa-inbox" aria-hidden="true"></i><?= $t('empty_records_yet_msg') ?></div>
             <?php endif; ?>
           </div>
 
@@ -4620,7 +4620,7 @@ if (!$authed) {
                 <?php if ($primary):
                   foreach ($realPins as $e): $pid = (string)($e['id'] ?? ''); $perms = $e['perms'] ?? pin_default_perms(); ?>
                   <div class="pinchip pinchip-block">
-                    <div class="idline"><span><?= $esc(($e['label'] ?? '') !== '' ? $e['label'] : $t('no_nickname_label')) ?> · <span class="mono">••••••</span>
+                    <div class="idline"><span><?= $esc(($e['label'] ?? '') !== '' ? $e['label'] : $t('empty_nickname_label')) ?> · <span class="mono">••••••</span>
                       <?php if (!empty($e['via_link'])): ?><span class="tag"><?= $t('invite_redeemed_tag') ?></span><?php endif; ?></span><span class="idacts">
                       <?php if ($pid !== ''): ?>
                       <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="migrate_create"><input type="hidden" name="source" value="project"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="legacy_id" value="<?= $esc($pid) ?>"><input type="hidden" name="label" value="<?= $esc($e['label'] ?? '') ?>"><button type="submit" class="chipbtn" title="<?= $t('migrate_to_account_title') ?>"><i class="fa-solid fa-right-left"></i></button></form>
@@ -4639,7 +4639,7 @@ if (!$authed) {
                   </div>
                 <?php endforeach; else: ?>
                   <?php foreach ($realPins as $e): if (!auth_source_visible($cfg, $p, $e['perms'] ?? [])) continue; ?>
-                    <span class="pinchip" title="<?= $t('primary_only_pin_visible_title') ?>"><?= $esc(($e['label'] ?? '') !== '' ? $e['label'] : $t('no_nickname_label')) ?></span>
+                    <span class="pinchip" title="<?= $t('primary_only_pin_visible_title') ?>"><?= $esc(($e['label'] ?? '') !== '' ? $e['label'] : $t('empty_nickname_label')) ?></span>
                   <?php endforeach; ?>
                 <?php endif; ?>
               </div>
@@ -4660,7 +4660,7 @@ if (!$authed) {
                       <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delinvite"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="invite_id" value="<?= $esc($inviteId) ?>"><button class="x" title="<?= $t('revoke_invite_title') ?>">×</button></form>
                     </span></div>
                     <div class="badge">
-                      <?= !empty($e['expires_at']) ? $t('expires_at_label', ['date' => substr((string)$e['expires_at'], 0, 16)]) : $t('no_expiry_label') ?>
+                      <?= !empty($e['expires_at']) ? $t('expires_at_label', ['date' => substr((string)$e['expires_at'], 0, 16)]) : $t('empty_expiry_label') ?>
                       ・<?= isset($e['max_uses']) && $e['max_uses'] !== null ? $t('redeemed_of_max_label', ['used' => (int)($e['used_count'] ?? 0), 'max' => (int)$e['max_uses']]) : $t('redeemed_unlimited_label', ['used' => (int)($e['used_count'] ?? 0)]) ?>
                     </div>
                   </div>
@@ -4675,7 +4675,7 @@ if (!$authed) {
                   <label class="fieldlabel"><?= $t('expiry_time_label') ?>
                     <div class="expirywidget">
                       <div class="expirychips">
-                        <button type="button" class="chip" data-preset="none"><?= $t('no_expiry_label') ?></button>
+                        <button type="button" class="chip" data-preset="none"><?= $t('empty_expiry_label') ?></button>
                         <button type="button" class="chip" data-preset="1h"><?= $t('preset_1h') ?></button>
                         <button type="button" class="chip" data-preset="1d"><?= $t('preset_1d') ?></button>
                         <button type="button" class="chip" data-preset="1w"><?= $t('preset_1w') ?></button>
@@ -4719,7 +4719,7 @@ if (!$authed) {
                 <?php endforeach; ?>
               </div>
             <?php else: ?>
-              <div class="emptystate"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><?= $t('no_account_admins_msg') ?></div>
+              <div class="emptystate"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><?= $t('empty_account_admins_msg') ?></div>
             <?php endif; ?>
             <form class="row" method="post" style="flex-wrap:wrap;margin-top:8px"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="addacctperm"><input type="hidden" name="project" value="<?= $esc($p) ?>">
               <label class="fieldlabel"><?= $t('add_account_admin_label') ?><input name="userid" autocomplete="off" placeholder="<?= $t('add_account_admin_placeholder') ?>"></label>
@@ -4828,8 +4828,8 @@ if (!$authed) {
       foreach (array_slice($byHour, 0, 3, true) as $k => $v) $hTop[] = i18n_t($DICT, 'hour_item', ['h' => (int)$k, 'n' => (int)$v]);
       $dTop = [];
       foreach (array_slice($byDow, 0, 3, true) as $k => $v) $dTop[] = i18n_t($DICT, 'weekday_item', ['d' => $dowNames[(int)$k] ?? $k, 'n' => (int)$v]);
-      $hourAria = i18n_t($DICT, 'top_hours_label') . ($hTop ? implode('、', $hTop) : i18n_t($DICT, 'no_data_msg'));
-      $dowAria = i18n_t($DICT, 'top_weekdays_label') . ($dTop ? implode('、', $dTop) : i18n_t($DICT, 'no_data_msg'));
+      $hourAria = i18n_t($DICT, 'top_hours_label') . ($hTop ? implode('、', $hTop) : i18n_t($DICT, 'empty_data_msg'));
+      $dowAria = i18n_t($DICT, 'top_weekdays_label') . ($dTop ? implode('、', $dTop) : i18n_t($DICT, 'empty_data_msg'));
       // 空間佔用：純算術讀 $storageCache（見上面的共用宣告），沒算過就是 null，畫面顯示「—」而不是 0
       $upB = $lyB = $pkB = null;
       $projBytes = null;
@@ -5069,7 +5069,7 @@ if (!$authed) {
           <?php $sitePackCur = souliong_site_pack($cfg); $installedPacks = souliong_pack_list($cfg); ?>
           <label class="setrow"><b><?= $t('site_pack_label') ?></b>
             <select name="site_pack">
-              <option value=""><?= $t('no_pack_option') ?></option>
+              <option value=""><?= $t('empty_pack_option') ?></option>
               <?php foreach ($installedPacks as $pid => $pinfo): ?>
               <option value="<?= $esc($pid) ?>" <?= $sitePackCur === $pid ? 'selected' : '' ?>><?= $esc($pinfo['label'] ?? $pid) ?></option>
               <?php endforeach; ?>
@@ -5103,7 +5103,7 @@ if (!$authed) {
           <?php endforeach; ?>
         </div>
         <?php else: ?>
-        <div class="emptystate"><i class="fa-solid fa-users" aria-hidden="true"></i><?= $t('no_accounts_msg') ?></div>
+        <div class="emptystate"><i class="fa-solid fa-users" aria-hidden="true"></i><?= $t('empty_accounts_msg') ?></div>
         <?php endif; ?>
       </div>
       <form class="card section-card danger-zone" method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -5140,7 +5140,7 @@ if (!$authed) {
           <?php endforeach; ?>
         </div>
         <?php else: ?>
-        <div class="hint" style="margin-top:8px"><?= $t('no_packs_msg') ?></div>
+        <div class="hint" style="margin-top:8px"><?= $t('empty_packs_msg') ?></div>
         <?php endif; ?>
         <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
           <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="packimport">
@@ -5165,7 +5165,7 @@ if (!$authed) {
           <?php endforeach; ?>
         </div>
         <?php else: ?>
-        <div class="hint" style="margin-top:8px"><?= $t('no_layers_msg') ?></div>
+        <div class="hint" style="margin-top:8px"><?= $t('empty_layers_msg') ?></div>
         <?php endif; ?>
         <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
           <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="layerimport">

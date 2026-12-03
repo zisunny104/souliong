@@ -1,7 +1,7 @@
 # 命名規範
 
-適用於 souliong 全部前端、後端與資料。強制對象是**新程式碼**；舊名稱列在第 9 節，按批次遷移。
-檢查：`node tools/namingcheck.js`（已併入 `php tools/checkall.php`）。檢查腳本裡的 `REGISTERED`、`LEGACY_*` 清單是前綴註冊表的程式版，兩邊要一起改。
+適用於 souliong 全部前端、後端與資料。現有程式碼已按第 9 節的批次遷移完成；新程式碼一律照本文件寫。
+檢查：`node tools/namingcheck.js`（已併入 `php tools/checkall.php`）。檢查腳本裡的 `REGISTERED` 清單是前綴註冊表的程式版，兩邊要一起改；`LEGACY_*` 清單目前是空的，如果之後必須暫時保留舊名稱，才往裡面加。
 
 ## 1. 原則
 
@@ -37,7 +37,7 @@
 | 紀錄與 API 欄位 | snake_case | `created_at`、`edit_of` |
 | URL 參數 | 小寫單字，必要時底線；布林用 `1`／`0` | `spot`、`collapsed=1` |
 | i18n 鍵 | `<元件>_<用途>[_<細項>]`，snake_case；結尾語系代碼允許大寫 | `content_discard_yes`、`maplabel_lang_zh_TW` |
-| localStorage 鍵 | camelCase；偏好類用 `pref` 開頭；動態尾綴用 `:` | `ctlCollapsed`、`prefLicense`、`uploadCode:<專案>` |
+| localStorage 鍵 | camelCase；偏好類用 `pref` 開頭；新增的動態尾綴用 `:` | `ctlCollapsed`、`prefLicense` |
 
 ## 3. 元件前綴註冊表
 
@@ -92,14 +92,14 @@
 
 ## 8. i18n
 
-- 同一功能只用一個前綴，與元件前綴一致；投稿一律 `contrib_`（現有 `contribution_*` 待遷移）。
-- 管理頁與工具頁的鍵（`tilecut_`、`region3d_`、`exiffix_`、`newproject_`、`layermigrate_`）屬於後台，不與前台元件的鍵混在一起。
-- 不用否定詞開頭（現有 `no_*`）；空狀態用 `<元件>_empty_<用途>`。
+- 同一功能只用一個前綴，與元件前綴一致；投稿一律 `contrib_`。
+- 管理頁與工具頁的鍵用該頁名稱當前綴（`tilecut_`、`region3d_`、`exiffix_`、`newproject_`、`layermigrate_`，已是現況）；現在仍與前台的鍵放在同一個檔案，沒有分檔。
+- 不用否定詞開頭：空狀態用 `empty_<用途>`，沒有權限一類的錯誤用 `error_<用途>`（原 `no_*` 已改）。
 - 全站共用的短動詞（`cancel`、`delete`）不加元件前綴。
 
 ## 9. 舊名稱與遷移批次
 
-檢查腳本的 `LEGACY_*` 清單就是待遷移項目；每遷移一批就從清單刪掉，清空表示規範全面生效。
+以下批次都已完成；`namingcheck` 的 `LEGACY_*` 清單已清空。
 
 | 批次 | 內容 | 風險 | 驗證 |
 |---|---|---|---|
@@ -117,6 +117,8 @@
 - 第三方樣式（`maplibregl-*`、`fa-*`）不受規範約束。
 
 - 獨立示範頁與工具頁自己的區域 id（`tools/embed-demo.html`、`tools/pack-contrast-checker.html`、`api/manager.php` 的 `toAcct*`／`toPin*`、`api/newproject.php`、`api/exiffix.php`）不套用 id 縮寫規則。
+
+- localStorage 既有鍵（`anonName`、`myName`、`theme`、`contrib_<專案>`、`uploadCode_<專案>`）維持原樣：它們存在使用者的瀏覽器裡，改名會讓使用者已儲存的投稿碼與暱稱失效。新增的鍵照第 2 節。
 
 ## 11. 還沒涵蓋
 

@@ -126,7 +126,7 @@ footer a:hover .lbl,footer a:hover:not(:has(.lbl)){text-decoration:underline;tex
 </header>
 <div class="wrap" role="main">
   <?php if (!$maps): ?>
-    <div class="empty"><?= $t('no_maps_yet') ?><a href="<?= $b ?>manager"><?= $t('create_first_map_link') ?></a><?= $t('or_contact_admin_suffix') ?></div>
+    <div class="empty"><?= $t('empty_maps_yet') ?><a href="<?= $b ?>manager"><?= $t('create_first_map_link') ?></a><?= $t('or_contact_admin_suffix') ?></div>
   <?php else: ?>
     <div class="grid">
       <?php foreach ($maps as $m): ?>
