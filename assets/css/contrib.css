@@ -456,6 +456,12 @@
 }
 .contrib-modal .markdown-field textarea { margin-bottom: 0; }
 
+/* 驗證不過的欄位：紅框，跟卡片上的錯誤訊息同色 */
+.contrib-modal [aria-invalid="true"] {
+  border-color: #c0392b;
+  outline: 1px solid #c0392b;
+}
+
 /* 手機（粗指標）上，投稿與建立點位視窗裡的按鈕至少 44 點高。卡片右上角的小圖示取消鈕維持原樣 */
 @media (pointer: coarse) {
   .contrib-modal .btn:not(.c-cancel) {
