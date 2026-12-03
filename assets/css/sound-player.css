@@ -359,6 +359,9 @@
 
 .sound-mini[hidden] { display: none }
 
+/* 往上滑時迷你列跟著手指走，不能有 transition；放開時由 JS 設定彈回的過渡 */
+.sound-mini.is-sound-dragging { transition: none; will-change: transform }
+
 .sound-mini-cover {
   width: 44px;
   height: 44px
