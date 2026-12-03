@@ -498,6 +498,19 @@ body.embed .tr-group .tr-toggle {
   border-top: 1px solid var(--line)
 }
 
+/* 手機（粗指標）上，隱私權連結的可點範圍擴大到約 44 高，不改變文字位置 */
+@media (pointer: coarse) {
+  .foot-note a {
+    position: relative;
+  }
+
+  .foot-note a::after {
+    content: '';
+    position: absolute;
+    inset: -16px -6px;
+  }
+}
+
 .foot-src:empty {
   display: none
 }
