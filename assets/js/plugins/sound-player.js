@@ -52,6 +52,32 @@
 
     isMobile() { return window.matchMedia('(max-width:640px)').matches; }
 
+    /* ---------- 跟手與吸附 ----------
+       拖曳時卡片跟著手指走（往下 1:1，往上有阻尼），放開時才決定要不要換狀態：
+       達標就執行 action（切尺寸或關閉），沒達標就彈回。換狀態時卡片高度會瞬間改變，
+       用 FLIP 把視覺位置先固定在手指放開的地方，再交給 CSS transition 滑到新位置，不會跳一下。 */
+    dragFollow(panel, dy) {
+      panel.classList.add('sl-dragging');
+      const y = dy > 0 ? dy : Math.max(-48, dy * 0.35);
+      panel.style.transform = 'translateY(' + y + 'px)';
+    }
+
+    dragRelease(panel, action) {
+      if (!panel.classList.contains('sl-dragging')) { if (action) action(); return; }
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const before = panel.getBoundingClientRect().top;
+      const current = panel.style.transform;
+      if (action) action();
+      if (!calm && action) {
+        const delta = before - panel.getBoundingClientRect().top;
+        const match = /translateY\((-?[\d.]+)px\)/.exec(current);
+        panel.style.transform = 'translateY(' + ((match ? parseFloat(match[1]) : 0) + delta) + 'px)';
+      }
+      void panel.offsetHeight;   // 先讓上面的位置生效，再開 transition
+      panel.classList.remove('sl-dragging');
+      panel.style.transform = '';
+    }
+
     /* ---------- 建立一次性的新 DOM ---------- */
 
     buildHandle(panel) {
@@ -62,22 +88,32 @@
       handle.setAttribute('aria-label', t('expand_panel'));
       panel.insertBefore(handle, panel.firstChild);
       this.handle = handle;
-      let startY = null, moved = false;
+      let startY = null, startT = 0, moved = false;
       handle.addEventListener('pointerdown', ev => {
-        startY = ev.clientY; moved = false;
+        startY = ev.clientY; startT = performance.now(); moved = false;
         try { handle.setPointerCapture(ev.pointerId); } catch (err) {}
       });
       handle.addEventListener('pointermove', ev => {
         if (startY == null) return;
         const dy = ev.clientY - startY;
-        if (Math.abs(dy) < 24) return;
-        moved = true; startY = null;
-        if (dy < 0) { this.setSize('full'); return; }
-        if (panel.classList.contains('sl-full')) this.setSize('medium');
-        else this.mapApp.closePanel();
+        if (Math.abs(dy) < 6 && !moved) return;
+        moved = true;
+        this.dragFollow(panel, dy);
       });
-      handle.addEventListener('pointerup', () => { startY = null; });
-      handle.addEventListener('pointercancel', () => { startY = null; });
+      const endHandle = ev => {
+        if (startY == null) return;
+        const dy = ev.clientY - startY, dt = Math.max(1, performance.now() - startT);
+        startY = null;
+        if (!moved) return;
+        const up = dy < -30 || dy / dt < -0.5, down = dy > 30 || dy / dt > 0.5;
+        const isFull = panel.classList.contains('sl-full');
+        if (up && !isFull) this.dragRelease(panel, () => this.setSize('full'));
+        else if (down && isFull) this.dragRelease(panel, () => this.setSize('medium'));
+        else if (down && !isFull) this.dragRelease(panel, () => this.mapApp.closePanel());
+        else this.dragRelease(panel, null);
+      };
+      handle.addEventListener('pointerup', endHandle);
+      handle.addEventListener('pointercancel', () => { startY = null; if (moved) this.dragRelease(panel, null); });
       handle.addEventListener('click', () => { if (!moved) this.toggleSize(); });
       // 鍵盤等效：上下滑動手勢分別對應方向鍵，Enter/Space 對應點擊（切換全卡／中卡）
       handle.addEventListener('keydown', ev => {
@@ -150,19 +186,23 @@
         startY = ev.clientY; startT = performance.now(); moved = false;
         try { el.setPointerCapture(ev.pointerId); } catch (err) {}
       });
+      const panel = document.getElementById('panel');
       el.addEventListener('pointermove', ev => {
         if (startY == null) return;
-        if (Math.abs(ev.clientY - startY) > 6) moved = true;
+        const dy = ev.clientY - startY;
+        if (Math.abs(dy) > 6) moved = true;
+        if (moved) this.dragFollow(panel, dy);
       });
       el.addEventListener('pointerup', ev => {
         if (startY == null) return;
         const dy = ev.clientY - startY;
         const dt = Math.max(1, performance.now() - startT);
         startY = null;
-        if (dy < -30 || dy / dt < -0.5 || !moved) { this.setSize('full'); return; }
-        if (dy > 30 || dy / dt > 0.5) this.mapApp.closePanel();
+        if (dy < -30 || dy / dt < -0.5 || !moved) { this.dragRelease(panel, () => this.setSize('full')); return; }
+        if (dy > 30 || dy / dt > 0.5) this.dragRelease(panel, () => this.mapApp.closePanel());
+        else this.dragRelease(panel, null);
       });
-      el.addEventListener('pointercancel', () => { startY = null; });
+      el.addEventListener('pointercancel', () => { startY = null; if (moved) this.dragRelease(panel, null); });
     }
 
     /* .p-head 下滑收合成中卡，只做下滑、不做點擊（標題文字／編輯鈕本來就要點擊閱讀，
@@ -178,14 +218,20 @@
         startY = ev.clientY; startT = performance.now();
         try { el.setPointerCapture(ev.pointerId); } catch (err) {}
       });
+      el.addEventListener('pointermove', ev => {
+        if (startY == null) return;
+        const dy = ev.clientY - startY;
+        if (dy > 6) this.dragFollow(panel, dy);
+      });
       el.addEventListener('pointerup', ev => {
         if (startY == null) return;
         const dy = ev.clientY - startY;
         const dt = Math.max(1, performance.now() - startT);
         startY = null;
-        if (dy > 30 || dy / dt > 0.5) this.setSize('medium');
+        if (dy > 30 || dy / dt > 0.5) this.dragRelease(panel, () => this.setSize('medium'));
+        else this.dragRelease(panel, null);
       });
-      el.addEventListener('pointercancel', () => { startY = null; });
+      el.addEventListener('pointercancel', () => { startY = null; this.dragRelease(panel, null); });
     }
 
     /* 迷你列點擊會重開，這裡加上滑手勢（門檻同 attachMediumGesture）。手勢達標時標記
