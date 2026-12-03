@@ -3990,9 +3990,9 @@ if (!$authed) {
                   <div class="hint"><?= $t('pinmark_image_hint') ?></div>
                   <div data-category-icons <?= $pinMarkCur !== 'icon' ? 'hidden' : '' ?>>
                     <div class="hint"><?= $t('pinmark_icon_hint') ?></div>
-                    <?php $iconCategories = ['new' => ['catLabel' => i18n_t($DICT, 'pinmark_uncategorized')]] + $markerCategories;
+                    <?php $iconCategories = ['new' => ['cat_label' => i18n_t($DICT, 'pinmark_uncategorized')]] + $markerCategories;
                       foreach ($iconCategories as $catKey => $markerSpot): $iconCur = souliong_marker_icon($meta['categoryIcons'][$catKey] ?? null); ?>
-                    <label><?= $esc($markerSpot['catLabel'] ?? $catKey) ?>
+                    <label><?= $esc($markerSpot['cat_label'] ?? $catKey) ?>
                       <span class="pin-icon-picker"><span class="pin-icon-preview" aria-hidden="true"><?= souliong_marker_icon_svg($iconCur) ?></span>
                         <select name="categoryIcons[<?= $esc($catKey) ?>]" data-pin-icon-select>
                           <?php foreach (souliong_marker_icons() as $iconName => $iconData): ?><option value="<?= $esc($iconName) ?>" <?= $iconName === $iconCur ? 'selected' : '' ?>><?= $esc($iconName) ?></option><?php endforeach; ?>
@@ -4022,7 +4022,7 @@ if (!$authed) {
                   </label>
                   <div class="hint"><?= $t('uncategorized_color_hint') ?></div>
                   <?php foreach ($markerCategories as $catKey => $markerSpot): ?>
-                  <label><?= $t('field_categorycolor_label') ?> · <?= $esc($markerSpot['catLabel'] ?? $catKey) ?>
+                  <label><?= $t('field_categorycolor_label') ?> · <?= $esc($markerSpot['cat_label'] ?? $catKey) ?>
                     <input type="color" name="categoryColors[<?= $esc($catKey) ?>]" value="<?= $esc(souliong_spot_color($meta, $markerSpot)) ?>">
                   </label>
                   <?php endforeach; ?>

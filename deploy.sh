@@ -467,6 +467,17 @@ if [ -n "${DEPLOY_RELOAD_CMD:-}" ] && [ "$BEFORE" != "$AFTER" ]; then
     exit 1
   fi
 fi
+# 資料欄位遷移（可重複執行，沒有舊欄位就什麼都不做）：catLabel／markerColor → cat_label／marker_color，
+# 見 docs/NAMING.md 第 7 節。程式已不再讀舊欄位，所以每次部署都跑一次，確保新舊版本之間不會漏改。
+if [ "$HAS_PHP" -eq 1 ] && [ -f tools/migrate-record-fields.php ]; then
+  step "資料欄位遷移"
+  if MIGRATE_OUT="$(php tools/migrate-record-fields.php --apply 2>&1)"; then
+    ok "$(printf '%s' "$MIGRATE_OUT" | tail -n 1)"
+  else
+    fail "資料欄位遷移失敗：${MIGRATE_OUT}"
+    exit 1
+  fi
+fi
 if [ "${DEPLOY_SKIP_SOCIAL_PREVIEW:-0}" != 1 ] && [ -f tools/setup-social-preview.sh ]; then
   mkdir -p state
   if bash tools/setup-social-preview.sh --check > state/social-preview-environment.log 2>&1; then

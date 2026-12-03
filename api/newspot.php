@@ -1,5 +1,5 @@
 <?php
-// 建立新的點位。POST project, name(建立者暱稱), title, cat, catLabel, color, description, lat, lon, csrf(管理者模式)
+// 建立新的點位。POST project, name(建立者暱稱), title, cat, cat_label, color, description, lat, lon, csrf(管理者模式)
 //
 // 點位資料只有 spots.jsonl 一個來源：往裡附加一筆 kind:'spot' 起點
 // （無 edit_of，帶 num/title），前端讀取時把它併進點位清單（見 viewer-core.js
@@ -70,34 +70,34 @@ if ($title === null) {
 $description = clean_str($_POST['description'] ?? null, $cfg['comment_max']);
 $by    = clean_str($_POST['name'] ?? null, $cfg['name_max']) ?? '匿名';
 
-// 分類：優先沿用這張地圖既有的分類（連 catLabel／color 一起繼承），圖例與篩選才對得上。
+// 分類：優先沿用這張地圖既有的分類（連 cat_label／color 一起繼承），圖例與篩選才對得上。
 // 送了不存在的分類就另外收下它的標籤與顏色，由前端的圖例自行補上這一類。
 $cat = preg_replace('/[^a-z0-9_-]/', '', strtolower((string)($_POST['cat'] ?? '')));
-$catLabel = null;
+$cat_label = null;
 $color    = null;
 foreach (_store_read_lines(store_file($cfg, $project, 'spot')) as $r) {
     if (empty($r['edit_of']) && isset($r['num']) && ($r['cat'] ?? null) === $cat) {
-        $catLabel = $r['catLabel'] ?? null;
+        $cat_label = $r['cat_label'] ?? null;
         $color    = $r['color'] ?? null;
         break;
     }
 }
-if ($catLabel === null) {
-    $catLabel = clean_str($_POST['catLabel'] ?? null, 30);
+if ($cat_label === null) {
+    $cat_label = clean_str($_POST['cat_label'] ?? null, 30);
     $c = strtoupper(trim((string)($_POST['color'] ?? '')));
     $color = preg_match('/^#[0-9A-F]{6}$/', $c) ? $c : null;
 }
 if ($cat === '') {
     // 沒指定分類就自成一類，這樣圖例上至少分得出「訪客新增的點位」
     $cat = 'new';
-    $catLabel = $catLabel ?? '新增點位';
+    $cat_label = $cat_label ?? '新增點位';
 }
 if ($color === null) $color = '#7a7f87';
 
 try {
     // 配號要在鎖裡做：num 是從「現有 spot 起點」取 max+1，用 store_all() 讀完再
     // store_append() 是兩段各自的鎖，兩個人同時建點會撞號。
-    $record = store_append_locked($cfg, $project, function (array $records) use ($project, $title, $cat, $catLabel, $color, $description, $lat, $lon, $by, $ownerHash, $contribId) {
+    $record = store_append_locked($cfg, $project, function (array $records) use ($project, $title, $cat, $cat_label, $color, $description, $lat, $lon, $by, $ownerHash, $contribId) {
         $max = 0;
         foreach ($records as $r) {
             // 只算起點（無 edit_of、有 num），搬移／內容那幾筆沒有自己的 num 可算
@@ -114,7 +114,7 @@ try {
             'item_num'   => $max + 1,
             'title'      => $title,
             'cat'        => $cat,
-            'catLabel'   => $catLabel,
+            'cat_label'   => $cat_label,
             'color'      => $color,
             'lat'        => $lat,
             'lon'        => $lon,

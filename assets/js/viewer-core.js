@@ -798,7 +798,7 @@ window.MapApp = (() => {
       });
       eff.content = asBlocks(eff.content);
       return {
-        ...eff, cat: o.cat || 'new', color: SouliongMarkerColors.spot(META, eff), categoryColor: SouliongMarkerColors.spot(META, { ...eff, markerColor: '' }),
+        ...eff, cat: o.cat || 'new', color: SouliongMarkerColors.spot(META, eff), categoryColor: SouliongMarkerColors.spot(META, { ...eff, marker_color: '' }),
         addedBy: o.name, addedAt: o.created_at,
         posEdited: eff.lat !== o.lat || eff.lon !== o.lon, origLat: o.lat, origLon: o.lon,
         contentVersions, contentRev,
@@ -1194,14 +1194,14 @@ window.MapApp = (() => {
 
   // 類別名稱只供顯示；內部 key、篩選與樣式維持原值。
   function categoryDisplayName(item) {
-    const label = typeof item.catLabel === 'string' ? item.catLabel.trim() : '';
+    const label = typeof item.cat_label === 'string' ? item.cat_label.trim() : '';
     return label && !(item.cat === 'new' && ['new', '新增點位'].includes(label))
       ? label : String(META.title || '').trim();
   }
 
   /* ---------- legend ---------- */
   // 圖例的分類清單。用 effectiveSpots() 而非 SPOTS：訪客建立的點位可能帶了一個這張地圖
-  // 原本沒有的分類（newspot.php 已把 catLabel／color 存進紀錄），不從這裡推導的話，
+  // 原本沒有的分類（newspot.php 已把 cat_label／color 存進紀錄），不從這裡推導的話，
   // 那些點會畫在地圖上、圖例卻沒有對應的一格可以開關。投稿載入後會再跑一次。
   const urlCats = (params.get('cat') || '').split(',').map(s => s.trim()).filter(Boolean);
   const catDefaulted = {};   // ?cat= 的預設只對「第一次出現」的分類套用，不覆蓋使用者後來按過的開關
@@ -1393,7 +1393,7 @@ window.MapApp = (() => {
     current = c;
     const cat = CATS.find(x => x.key === c.cat) || { label: '', color: '' };
     document.getElementById('panelCat').textContent = categoryDisplayName(c);
-    document.getElementById('panelCat').style.color = c.markerColor ? c.color : cat.color; // 單點有自訂色時，類別字樣跟著這個顏色
+    document.getElementById('panelCat').style.color = c.marker_color ? c.color : cat.color; // 單點有自訂色時，類別字樣跟著這個顏色
     document.getElementById('panelTitle').textContent = spotTitle(c);
     document.getElementById('panelSub').innerHTML = spotSub(c);
     const panelWasOpen = document.getElementById('panel').classList.contains('open');
@@ -1597,7 +1597,7 @@ window.MapApp = (() => {
     const c = current;
     const lat0 = c.lat, lon0 = c.lon;
     el.innerHTML =
-      '<label>' + esc(t('spot_marker_color')) + ' <input type="color" class="spot-editor-color" value="' + esc(c.color) + '"></label><label><input type="checkbox" class="spot-editor-inherit-color"' + (c.markerColor ? '' : ' checked') + '> ' + esc(t('spot_marker_inherit')) + '</label>' +
+      '<label>' + esc(t('spot_marker_color')) + ' <input type="color" class="spot-editor-color" value="' + esc(c.color) + '"></label><label><input type="checkbox" class="spot-editor-inherit-color"' + (c.marker_color ? '' : ' checked') + '> ' + esc(t('spot_marker_inherit')) + '</label>' +
       '<div class="mini spot-editor-mini"></div><div class="spot-links-editor"><div class="spot-link-rows"></div><button type="button" class="btn small add-spot-link">' + esc(t('spot_link_add')) + '</button></div>' +
       '<div class="row">' +
       '<button class="btn small spot-editor-revert" type="button">' + esc(t('reset_location_btn')) + '</button>' +
@@ -1637,7 +1637,7 @@ window.MapApp = (() => {
     btn.disabled = true; status.textContent = t('saving');
     try {
       const links = [...panel.querySelectorAll('.spot-link-row')].map(row => ({ icon: row.querySelector('select').value, url: row.querySelector('input').value.trim() })).filter(link => link.url);
-      await submitSpotEdit(orig.num, { lat: state.lat, lon: state.lon, links, markerColor: panel.querySelector('.spot-editor-inherit-color').checked ? '' : panel.querySelector('.spot-editor-color').value });
+      await submitSpotEdit(orig.num, { lat: state.lat, lon: state.lon, links, marker_color: panel.querySelector('.spot-editor-inherit-color').checked ? '' : panel.querySelector('.spot-editor-color').value });
       resetSpotEditor();
     } catch (err) {
       status.textContent = t('save_failed', { err: err.message });
@@ -1663,7 +1663,7 @@ window.MapApp = (() => {
     fd.append('name', fields.name || displayName());
     if (APP.csrf) fd.append('csrf', APP.csrf);
     ['lat', 'lon'].forEach(k => { if (fields[k] !== undefined && fields[k] !== null) fd.append(k, fields[k]); });
-    if (fields.markerColor !== undefined) fd.append('markerColor', fields.markerColor);
+    if (fields.marker_color !== undefined) fd.append('marker_color', fields.marker_color);
     if (fields.links !== undefined) fd.append('links', JSON.stringify(fields.links));
     const res = await fetch(apiUrl('editspot'), { method: 'POST', body: fd });
     const j = await res.json().catch(() => ({ error: 'HTTP ' + res.status }));

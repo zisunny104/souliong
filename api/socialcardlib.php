@@ -79,7 +79,7 @@ function souliong_social_data(array $cfg, string $project, array $meta, string $
         'author' => (string)($entry['name'] ?? ''),
         'license' => (string)($licenses[$entry['license'] ?? '']['label'] ?? ''),
         'image' => $image,
-        'markerColor' => $spot ? souliong_spot_color($meta, $spot) : null,
+        'marker_color' => $spot ? souliong_spot_color($meta, $spot) : null,
         'audioSeconds' => souliong_social_audio_seconds($entry, $spot),
         'metaRevision' => hash('sha256', json_encode($meta)),
     ];
@@ -349,8 +349,8 @@ function souliong_social_render(array $data, string $font, ?string $bold = null)
     souliong_social_text_bold($canvas, $brandText, $font, $bold, 14, $left, 589, $brandW + 10, 1, $accent, 20);
     if ($attr !== '') imagettftext($canvas, 9, 0, $left + $brandW + $gap, 588, $muted, $font, souliong_social_glyphs($attr));
     // 上緣一條粗線，顏色就是這個點位的地標色；沒有點位（專案預覽）時用主色。不倒圓角，整條切齊上緣
-    $barColor = is_string($data['markerColor'] ?? null) && preg_match('/^#[0-9a-f]{6}$/iD', $data['markerColor'])
-        ? imagecolorallocate($canvas, hexdec(substr($data['markerColor'], 1, 2)), hexdec(substr($data['markerColor'], 3, 2)), hexdec(substr($data['markerColor'], 5, 2))) : $accent;
+    $barColor = is_string($data['marker_color'] ?? null) && preg_match('/^#[0-9a-f]{6}$/iD', $data['marker_color'])
+        ? imagecolorallocate($canvas, hexdec(substr($data['marker_color'], 1, 2)), hexdec(substr($data['marker_color'], 3, 2)), hexdec(substr($data['marker_color'], 5, 2))) : $accent;
     imagefilledrectangle($canvas, 0, 0, 1199, 27, $barColor);
     ob_start(); $ok = imagejpeg($canvas, null, 88); $bytes = ob_get_clean();
     return $ok ? $bytes : null;

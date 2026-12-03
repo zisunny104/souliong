@@ -64,7 +64,7 @@
       if (cat) f.cat = cat;
       else {
         const label = card.querySelector('.contrib-card-catlabel').value.trim();
-        if (label) { f.cat = slugify(label); f.catLabel = label; f.color = card.querySelector('.contrib-card-catcolor').value; }
+        if (label) { f.cat = slugify(label); f.cat_label = label; f.color = card.querySelector('.contrib-card-catcolor').value; }
       }
       return f;
     }

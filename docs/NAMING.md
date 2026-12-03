@@ -85,9 +85,10 @@
 ## 7. 資料欄位
 
 - 專案設定 `meta.json`：camelCase。
-- 紀錄與 API 回傳欄位：snake_case。
-- 現有例外（磁碟資料已存在，待一次性遷移）：`catLabel`、`markerColor`、`contentRev`、`contentVersions`、`addedAt`、`addedBy`。
-- 遷移一律先備份、先乾跑、一次性改完，不保留舊欄位的相容讀取。
+- 存進磁碟或在 API 往返的紀錄欄位（`spots.jsonl`、`entries.jsonl`、POST 參數、API 回傳）：snake_case，例如 `created_at`、`edit_of`、`cat_label`、`marker_color`。
+- 只存在於前端記憶體、由紀錄算出來的欄位：JS 慣例 camelCase（`contentRev`、`contentVersions`、`addedAt`、`addedBy` 是 `effectiveSpots()` 算出的衍生值，不寫回磁碟）。
+- 舊欄位 `catLabel`、`markerColor` 已改名為 `cat_label`、`marker_color`。程式不再讀舊欄位；`tools/migrate-record-fields.php` 負責把磁碟資料改過來（先乾跑、`--apply` 才寫檔、改前備份成 `<檔名>.pre-rename-<時間>`、可重複執行），`deploy.sh` 每次部署會自動跑一次。
+- 還原舊的備份（ZIP 或 `.bak`）後，要再跑一次遷移腳本。
 
 ## 8. i18n
 
@@ -108,7 +109,7 @@
 | D | CSS：`c-`→`contrib-card-`、`modal-`→`contrib-modal-`、`queue-`／`license-`／`author-`／`location-`→`contrib-`；`tr-`→`topright-`；`cr-`→`copyright-`；`sk-`→`skeleton-`；模式旗標改 `is-`（已完成） | 中 | layoutcheck、tapcheck、flowcheck 與各元件測試 |
 | E | CSS：`sl-` 拆掉——聲音卡 `sound-`（狀態 `is-sound-*`／`has-sound*`）、音訊播放器 `audio-player-`／`audio-play-`、控制卡 `ctl-`、標記 `marker-`、身分選單 `identity-menu-`、確認對話框 `dialog-confirm-`；CSS 變數 `--sl-*` 改帶元件前綴（已完成） | 中高 | sheetcheck、motioncheck、iconcheck、layoutcheck、ctlheightcheck |
 | F | 小元件前綴歸屬（`eb-`→`embed-`、`lbi-`→`lb-info-`、`hist-`／`edited-`／`byline-`／`del-`→`entry-…`、`pe-`→`photo-editor-`、`pt-`→`spot-editor-`、`foot-`→`ctl-foot-`、`loc-`→`location-`、`mapop-`→`map-control-`、`name-in`→`field-input`）；id 縮寫 `pCat`／`pSub`／`pTitle`→`panelCat`／`panelSub`／`panelTitle`、`ctlBody`→`controlsBody`、`trToggle`／`trItems`→`topRightToggle`／`topRightItems`、`idFields`／`idToggleBtn`→`identityFields`／`identityToggleBtn`（已完成） | 高 | 全套 |
-| G | 第 7 節 6 個紀錄欄位改 snake_case | 最高 | 全套＋遷移腳本＋備份 |
+| G | 紀錄欄位 `catLabel`→`cat_label`、`markerColor`→`marker_color`，附遷移腳本 `tools/migrate-record-fields.php`，`deploy.sh` 自動執行（已完成） | 最高 | checkall、全套、遷移腳本乾跑與套用 |
 
 ## 10. 例外
 

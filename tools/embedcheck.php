@@ -82,7 +82,7 @@ $ID3 = 'c3c3c3c3c3c3c3c3';
 $ID4 = 'd4d4d4d4d4d4d4d4';
 $mk = fn(string $id, int $num, string $title, float $lat, float $lon, array $extra = []) => $extra + [
     'id' => $id, 'project' => $E, 'kind' => 'spot', 'num' => $num, 'item_num' => $num, 'title' => $title,
-    'cat' => 'green', 'catLabel' => '綠', 'color' => '#2e9e5b', 'area' => '甲區', 'lat' => $lat, 'lon' => $lon,
+    'cat' => 'green', 'cat_label' => '綠', 'color' => '#2e9e5b', 'area' => '甲區', 'lat' => $lat, 'lon' => $lon,
     'name' => '匿名', 'owner_hash' => $secrets[1], 'contrib_hash' => $secrets[0], 'src_hash' => $secrets[2],
     'ip' => $secrets[3], 'created_at' => $now, 'edit_of' => '',
 ];
