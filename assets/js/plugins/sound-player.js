@@ -57,25 +57,46 @@
        達標就執行 action（切尺寸或關閉），沒達標就彈回。換狀態時卡片高度會瞬間改變，
        用 FLIP 把視覺位置先固定在手指放開的地方，再交給 CSS transition 滑到新位置，不會跳一下。 */
     dragFollow(panel, dy) {
+      if (!panel.classList.contains('sl-dragging')) this.dragSamples = [];
       panel.classList.add('sl-dragging');
       const y = dy > 0 ? dy : Math.max(-48, dy * 0.35);
       panel.style.transform = 'translateY(' + y + 'px)';
+      // 記下最近 100 毫秒的位置，放開時用「手指最後的速度」決定滑到定位要多久：甩得快就快滑到，慢慢放就慢一點
+      const now = performance.now();
+      this.dragSamples.push({ y: dy, t: now });
+      while (this.dragSamples.length > 1 && now - this.dragSamples[0].t > 100) this.dragSamples.shift();
     }
 
-    dragRelease(panel, action) {
+    dragVelocity() {
+      const sm = this.dragSamples || [];
+      if (sm.length < 2) return 0;
+      const a = sm[0], b = sm[sm.length - 1];
+      return b.t > a.t ? Math.abs(b.y - a.y) / (b.t - a.t) : 0;   // 像素／毫秒
+    }
+
+    dragRelease(panel, action, closing) {
       if (!panel.classList.contains('sl-dragging')) { if (action) action(); return; }
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const before = panel.getBoundingClientRect().top;
       const current = panel.style.transform;
+      const match = /translateY\((-?[\d.]+)px\)/.exec(current);
+      let offset = match ? parseFloat(match[1]) : 0;
+      const velocity = this.dragVelocity();
+      this.dragSamples = [];
       if (action) action();
       if (!calm && action) {
-        const delta = before - panel.getBoundingClientRect().top;
-        const match = /translateY\((-?[\d.]+)px\)/.exec(current);
-        panel.style.transform = 'translateY(' + ((match ? parseFloat(match[1]) : 0) + delta) + 'px)';
+        offset += before - panel.getBoundingClientRect().top;
+        panel.style.transform = 'translateY(' + offset + 'px)';
       }
       void panel.offsetHeight;   // 先讓上面的位置生效，再開 transition
+      // 滑到定位的時間 = 剩下的距離 ÷ 手指最後的速度，夾在 140 到 300 毫秒；彈回最多 240
+      const distance = closing ? Math.max(0, panel.offsetHeight + 28 - Math.max(0, offset)) : Math.abs(offset);
+      let duration = Math.round(Math.min(300, Math.max(140, distance / Math.max(0.5, velocity))));
+      if (!action) duration = Math.min(duration, 240);
+      if (!calm) panel.style.transitionDuration = duration + 'ms';
       panel.classList.remove('sl-dragging');
       panel.style.transform = '';
+      if (!calm) setTimeout(() => { if (!panel.classList.contains('sl-dragging')) panel.style.removeProperty('transition-duration'); }, duration + 80);
     }
 
     /* ---------- 建立一次性的新 DOM ---------- */
@@ -109,7 +130,7 @@
         const isFull = panel.classList.contains('sl-full');
         if (up && !isFull) this.dragRelease(panel, () => this.setSize('full'));
         else if (down && isFull) this.dragRelease(panel, () => this.setSize('medium'));
-        else if (down && !isFull) this.dragRelease(panel, () => this.mapApp.closePanel());
+        else if (down && !isFull) this.dragRelease(panel, () => this.mapApp.closePanel(), true);
         else this.dragRelease(panel, null);
       };
       handle.addEventListener('pointerup', endHandle);
@@ -199,7 +220,7 @@
         const dt = Math.max(1, performance.now() - startT);
         startY = null;
         if (dy < -30 || dy / dt < -0.5 || !moved) { this.dragRelease(panel, () => this.setSize('full')); return; }
-        if (dy > 30 || dy / dt > 0.5) this.dragRelease(panel, () => this.mapApp.closePanel());
+        if (dy > 30 || dy / dt > 0.5) this.dragRelease(panel, () => this.mapApp.closePanel(), true);
         else this.dragRelease(panel, null);
       });
       el.addEventListener('pointercancel', () => { startY = null; if (moved) this.dragRelease(panel, null); });

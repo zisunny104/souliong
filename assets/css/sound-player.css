@@ -36,7 +36,7 @@
   #panel.sl-audio.sl-has-audio .p-close { display: none }
 
   /* 拖曳時卡片直接跟著手指，不能有 transition；放開時由 JS 拿掉這個 class 才滑到新位置 */
-  #panel.sl-dragging { transition: none }
+  #panel.sl-dragging { transition: none; will-change: transform }
 
   /* 標題列也能往下拖回中卡，瀏覽器不能把它當捲動 */
   #panel.sl-audio.sl-has-audio .p-head { touch-action: none }
