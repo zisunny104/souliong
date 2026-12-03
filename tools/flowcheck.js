@@ -114,6 +114,17 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     const ask2 = g.evaluate(() => MapApp.confirmDialog('測試訊息', '好', '否'));
     await g.waitForSelector('.dialog-confirm-ok'); await g.locator('.dialog-confirm-ok').click();
     assert.equal(await ask2, true, '按確認回傳 true');
+    // 錯誤提示改站內 toast：不擋頁面、role=alert、同時只留一則、點一下收起
+    await g.evaluate(() => { MapApp.notifyError('第一則'); MapApp.notifyError('第二則'); });
+    assert.equal(await g.locator('.toast-error').count(), 1, '同時只留一則錯誤提示');
+    assert.equal(await g.locator('.toast-error').getAttribute('role'), 'alert');
+    assert.ok((await g.locator('.toast-error').textContent()).includes('第二則'), '後來的蓋掉前一則');
+    await g.locator('.toast-error').click();
+    assert.equal(await g.locator('.toast-error').count(), 0, '點一下收起');
+    // 定位被拒絕：出現站內提示，不呼叫原生 alert
+    await g.evaluate(() => { Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: (ok, err) => err({ code: 1 }) }, configurable: true }); });
+    await g.evaluate(() => document.getElementById('locateBtn').click());   // 模擬地圖引擎沒有掛載這顆鈕，直接觸發
+    await g.waitForSelector('.toast-error', { timeout: 3000 });
     assert.deepEqual(g._native, [], '不該出現原生對話框：' + g._native.join(','));
     assert.deepEqual(g._errors, [], '頁面錯誤：' + g._errors.join(' | '));
     assert.deepEqual(e._native, [], '不該再出現原生對話框：' + e._native.join(','));

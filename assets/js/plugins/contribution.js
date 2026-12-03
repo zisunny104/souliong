@@ -611,7 +611,7 @@
       const jobs = [];
       const rejected = [];
       files.forEach(f => { const k = SL.match(f, this.tab); if (k) jobs.push([k, f]); else rejected.push(f.name); });
-      if (rejected.length) alert(t('unsupported_files_alert', { files: rejected.join('、') }));
+      if (rejected.length) this.mapApp.notifyError(t('unsupported_files_alert', { files: rejected.join('、') }));
       for (const [kind, file] of jobs) {
         try { await this.addCard(kind, file); }
         catch (err) { console.warn('這個檔案處理失敗，略過：', err); }

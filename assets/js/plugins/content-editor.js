@@ -142,7 +142,7 @@
     async onFile(file, ctx) {
       const st = { urls: [] };
       await window.SLAudioTools.prepare(file, st);
-      if (st.mediaError) { this.dispose(st); alert(t('media_read_failed')); return; }
+      if (st.mediaError) { this.dispose(st); ctx.mapApp.notifyError(t('media_read_failed')); return; }
       ctx.add({
         key: ++uid, kind: 'audio', comment: '', blob: file, fileName: file.name || 'audio',
         duration: st.duration || null, playUrl: st.playUrl, urls: st.urls, source_url: '', source_license: 'cc0',
@@ -205,7 +205,7 @@
           try { thumb = await tools.toWebp(blob, 640, 0.78); } catch (e) { thumb = null; }
         }
         if (!blob) throw new Error('empty');
-      } catch (e) { alert(t('image_read_failed')); return; }
+      } catch (e) { ctx.mapApp.notifyError(t('image_read_failed')); return; }
       const url = URL.createObjectURL(blob);
       ctx.add({
         key: ++uid, kind: 'photo', comment: '', blob, thumb, previewUrl: url, urls: [url],
@@ -516,7 +516,7 @@
         const blocks = [], files = {};
         for (const b of draft.blocks) {
           const type = this.typeOf(b);
-          if (type.isEmpty(b)) { alert(t('enter_story_content')); return; }
+          if (type.isEmpty(b)) { this.mapApp.notifyError(t('enter_story_content')); return; }
           blocks.push(type.serialize(b, files));
         }
         if (!this.isDirty(draft)) { this.discard(draft); mapApp.refreshEntries(); return; }
@@ -529,9 +529,9 @@
           draft.done = false;
           if (err.status === 409) {
             if (await this.mapApp.confirmDialog(t('content_conflict_merge_confirm'), t('content_conflict_load'), t('content_conflict_keep'))) {
-              try { await this.mergeLatest(draft); return; } catch (e2) { alert(t('save_failed', { err: e2.message || e2 })); }
+              try { await this.mergeLatest(draft); return; } catch (e2) { this.mapApp.notifyError(t('save_failed', { err: e2.message || e2 })); }
             }
-          } else alert(t('save_failed', { err: err.message || err }));
+          } else this.mapApp.notifyError(t('save_failed', { err: err.message || err }));
           saveBtn.disabled = cancelBtn.disabled = false; saveBtn.textContent = t('save');
           if (!host.isConnected) mapApp.refreshEntries();
           return;
