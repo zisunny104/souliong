@@ -257,6 +257,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   await page.keyboard.press(' ');assert.equal(await chip.getAttribute('aria-pressed'),'true');
   assert.ok(!(await page.locator('meta[name="viewport"]').getAttribute('content')).includes('user-scalable=no'));
   if(process.env.AXE_PATH){
+    const savedCookies=await context.cookies();   // 掃描用訪客視角，做完要把管理者登入還回去，後面的步驟需要編輯權限
     await context.clearCookies();
     entryEdit.comment='### 內容標題\n###### 子標題';
     fs.writeFileSync(tmp+'/projects/test/spots.jsonl',[spot,edit,entry,entryEdit,...photos,ordinary].map(JSON.stringify).join('\n')+'\n');
@@ -271,6 +272,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
       assert.equal(await page.locator('#panel').getAttribute('inert'),'');
       assert.equal(await page.locator('#panel').evaluate(el=>el.contains(document.activeElement)),false);
     }
+    await context.addCookies(savedCookies);
     console.log('PASS: 地圖 390／1280 無障礙掃描、分類鍵盤操作、面板隱藏與焦點、精選星章及 Markdown 語意');
   }
   // 各型別共用操作列：編輯與分享、引用相鄰，授權文字接在後面。

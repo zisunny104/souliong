@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
-const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'/workspace/.cloud-setup/browser/node_modules/playwright-core');
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright');
 (async()=>{
  const root=path.resolve(__dirname,'..');
  const source='**經典日常**\n李奕智\n作品簡述\n\n第二段說明\n\n```\n  第一行\n    第二行\n```';
