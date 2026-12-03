@@ -455,3 +455,9 @@
   .contrib-modal .location-tools .c-reset-loc { justify-self: end; }
 }
 .contrib-modal .markdown-field textarea { margin-bottom: 0; }
+
+/* 驗證不過的欄位：紅框，跟卡片上的錯誤訊息同色 */
+.contrib-modal [aria-invalid="true"] {
+  border-color: #c0392b;
+  outline: 1px solid #c0392b;
+}

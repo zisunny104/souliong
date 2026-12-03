@@ -328,6 +328,24 @@
       button.textContent = pending === 1 ? t(this.scope === 'spot' ? 'create_dialog_title' : 'submit_this_one') : t('submit_all');
     }
 
+    // 驗證不過時，把錯誤標在欄位本身：aria-invalid 加紅框、錯誤訊息接到欄位（讀屏會唸出來），
+    // 並把游標放進去（批次送出時只有第一個有問題的欄位會拿到焦點，不然畫面會一直跳）。
+    // 一開始輸入就拿掉標記，並清掉還顯示著的同一則錯誤。
+    flagInvalid(field, statusEl, message, opts) {
+      if (!field) return;
+      field.setAttribute('aria-invalid', 'true');
+      if (statusEl.id) field.setAttribute('aria-describedby', statusEl.id);
+      const clear = () => {
+        field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby');
+        if (statusEl.classList.contains('err') && statusEl.textContent === message) { statusEl.textContent = ''; statusEl.className = 'status'; }
+      };
+      field.addEventListener('input', clear, { once: true });
+      if (!opts || !opts.bulk || !this.invalidFocused) {
+        this.invalidFocused = true;
+        try { field.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }
+
     revealStatus(card) {
       const content = this.$('modal').querySelector('.modal-content');
       const status = card.querySelector('.status');
@@ -565,8 +583,25 @@
       const statusEl = card.querySelector('.status');
       const btn = card.querySelector('.c-send');
       const cancelBtn = card.querySelector('.c-cancel');
+      if (!statusEl.id) statusEl.id = card.id + '-status';
       const bad = kind.validate(state, card);
-      if (bad) { statusEl.textContent = bad; statusEl.className = 'status err'; this.revealStatus(card); return false; }
+      if (bad) {
+        statusEl.textContent = bad; statusEl.className = 'status err';
+        // 缺的是哪個欄位就標哪個：標題、說明，先找空的那個；缺檔案就沒有欄位可標，只留訊息
+        const empty = ['.c-title', '.c-cmt'].map(sel => card.querySelector(sel)).find(el => el && !el.value.trim());
+        this.flagInvalid(empty, statusEl, bad, opts);
+        this.revealStatus(card); return false;
+      }
+      // 作者連結在共用區的摺疊裡，格式不對時展開它再標出來，不要只在卡片上丟一句「儲存失敗」
+      const authorUrlEl = this.scope === 'contrib' ? document.getElementById('authorUrl') : null;
+      const authorUrl = authorUrlEl ? authorUrlEl.value.trim() : '';
+      if (authorUrl && !/^https?:\/\//i.test(authorUrl)) {
+        const bad2 = t('author_url_invalid');
+        statusEl.textContent = bad2; statusEl.className = 'status err';
+        const fold = authorUrlEl.closest('details'); if (fold) fold.open = true;
+        this.flagInvalid(authorUrlEl, statusEl, bad2, opts);
+        this.revealStatus(card); return false;
+      }
       state.sending = true;
       this.updateSubmitState();
       btn.disabled = true; if (cancelBtn) cancelBtn.disabled = true;
@@ -626,6 +661,7 @@
       const ids = Object.keys(this.cards).filter(id => !this.cards[id].done && !this.cards[id].preparing && !this.cards[id].sending);
       if (!ids.length) return;
       this.batchRunning = true;
+      this.invalidFocused = false;
       const submitBtn = this.$('submit');
       const prog = this.$('prog');
       const total = ids.length;
