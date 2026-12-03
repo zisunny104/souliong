@@ -219,8 +219,45 @@ window.MapApp = (() => {
     return j.item;
   }
 
+  // 站內確認對話框，取代原生 confirm()：樣式與其他對話框一致，按鈕寫清楚各自會做什麼
+  // （原生只有「確定／取消」，「取消」其實會捨棄草稿，很容易誤按）。回傳 Promise<boolean>；
+  // Esc 與點背景視為取消；開啟時焦點在 safeFocus 指定的那顆（會丟資料的動作預設落在安全的一邊）。
+  let cfmUid = 0;
+  function confirmDialog(message, okLabel, cancelLabel, opts) {
+    return new Promise(resolve => {
+      const prev = document.activeElement;
+      const id = 'sl-cfm-' + (++cfmUid);
+      const dlg = document.createElement('div');
+      dlg.className = 'dialog open';
+      dlg.setAttribute('role', 'alertdialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', id);
+      dlg.innerHTML = '<div class="dialog-box"><p class="sl-cfm-msg" id="' + id + '">' + esc(message) + '</p>' +
+        '<div class="sl-cfm-actions"><button type="button" class="btn sl-cfm-cancel">' + esc(cancelLabel) + '</button>' +
+        '<button type="button" class="btn primary sl-cfm-ok">' + esc(okLabel) + '</button></div></div>';
+      const ok = dlg.querySelector('.sl-cfm-ok'), cancel = dlg.querySelector('.sl-cfm-cancel');
+      const done = (value) => {
+        dlg.removeEventListener('keydown', onKey);
+        dlg.remove();
+        if (prev && prev.isConnected) try { prev.focus({ preventScroll: true }); } catch (e) {}
+        resolve(value);
+      };
+      const onKey = (ev) => {
+        if (ev.key === 'Escape') { ev.preventDefault(); done(false); return; }
+        if (ev.key !== 'Tab') return;
+        // 兩顆按鈕之間循環，不讓焦點跑到背後的頁面
+        ev.preventDefault();
+        (document.activeElement === ok ? cancel : ok).focus();
+      };
+      ok.onclick = () => done(true);
+      cancel.onclick = () => done(false);
+      dlg.addEventListener('click', (ev) => { if (ev.target === dlg) done(false); });
+      dlg.addEventListener('keydown', onKey);
+      document.body.appendChild(dlg);
+      ((opts && opts.safeFocus) ? cancel : ok).focus();
+    });
+  }
+
   async function deleteEntry(id) {
-    if (!confirm(t('confirm_delete'))) return;
+    if (!await confirmDialog(t('confirm_delete'), t('delete'), t('cancel'), { safeFocus: true })) return;
     try {
       const fd = new FormData();
       fd.append('project', PROJECT); fd.append('id', id); fd.append('owner', ownerToken());
@@ -2891,7 +2928,7 @@ window.MapApp = (() => {
     isUnlocked, isEmbedMode: () => EMBED, isSubmitEmbed: () => SUBMIT, embedOpts: () => EMBED_UI, applyTheme,
     canTogglePreview: canPreview, isPreviewMode: () => PREVIEW_MODE, setPreviewMode,
     hasIdentity: () => !!contribToken(),
-    trackFeature: feature, currentScopeParams, getProjectId: () => PROJECT,
+    trackFeature: feature, confirmDialog, currentScopeParams, getProjectId: () => PROJECT,
     // effectivePhotos／photoFullUrl 是「只有照片」的那份，route-tour／person-explore 兩個插件在用
     // （那些畫面只處理得了 <img>）；要拿到全部型別的投稿請用 effectiveEntries + entryFullUrl。
     effectivePhotos, effectiveEntries, entryFullUrl, entryThumbUrl, effectiveSpots, spotMarkerSpecs,

@@ -103,6 +103,19 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     await e.keyboard.press('Escape');                  // Esc 等於按取消按鈕，也就是捨棄草稿
     await e.waitForSelector('.sc-ta');
     assert.equal(await e.locator('.sc-ta').first().inputValue(), '初版', '捨棄草稿後要回到原本內容');
+
+    // 4. 核心提供的共用確認對話框（刪除投稿、關閉說明頁編輯、刪除分頁都用它）
+    const g = await newPage(true);
+    await g.goto(base + '/test'); await g.waitForFunction(() => window.MapApp && MapApp.confirmDialog, null, { timeout: 15000 });
+    assert.equal(await g.evaluate(() => typeof MapApp.confirmDialog), 'function', '核心要提供 MapApp.confirmDialog');
+    const ask = g.evaluate(() => MapApp.confirmDialog('測試訊息', '好', '否'));
+    await g.waitForSelector('.sl-cfm-msg'); await g.keyboard.press('Escape');
+    assert.equal(await ask, false, 'Esc 視為取消');
+    const ask2 = g.evaluate(() => MapApp.confirmDialog('測試訊息', '好', '否'));
+    await g.waitForSelector('.sl-cfm-ok'); await g.locator('.sl-cfm-ok').click();
+    assert.equal(await ask2, true, '按確認回傳 true');
+    assert.deepEqual(g._native, [], '不該出現原生對話框：' + g._native.join(','));
+    assert.deepEqual(g._errors, [], '頁面錯誤：' + g._errors.join(' | '));
     assert.deepEqual(e._native, [], '不該再出現原生對話框：' + e._native.join(','));
     assert.deepEqual(e._errors, [], '頁面錯誤：' + e._errors.join(' | '));
     console.log('PASS：手機按鈕至少 44 點、空狀態只有一顆新增鈕、草稿還原與捨棄用站內對話框');
