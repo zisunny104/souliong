@@ -109,6 +109,8 @@
       handle.setAttribute('aria-label', t('expand_panel'));
       panel.insertBefore(handle, panel.firstChild);
       this.handle = handle;
+      // 視窗寬度跨過手機斷點（轉向、拖寬視窗）時，圖示與標籤改照新斷點該看的那套狀態重畫
+      window.matchMedia('(max-width:640px)').addEventListener('change', () => this.syncExpandIcon(this.isExpanded()));
       let startY = null, startT = 0, moved = false;
       handle.addEventListener('pointerdown', ev => {
         startY = ev.clientY; startT = performance.now(); moved = false;
@@ -357,7 +359,7 @@
       this.paintCover(this.headCover, url);
       this.paintCover(this.mediumCover, url);
 
-      this.syncExpandIcon(panel.classList.contains('wide'));
+      this.syncExpandIcon(this.isExpanded());
 
       this.miniSpot = spot;
       this.miniCatText = catText;
@@ -441,6 +443,12 @@
     toggleSize() {
       const panel = document.getElementById('panel');
       this.setSize(panel.classList.contains('sl-full') ? 'medium' : 'full');
+    }
+
+    // 目前算不算「展開」：手機看全卡，電腦看 .wide（兩套狀態各管各的，換視窗寬度時要照目前的那套重畫圖示）
+    isExpanded() {
+      const panel = document.getElementById('panel');
+      return panel.classList.contains(this.isMobile() ? 'sl-full' : 'wide');
     }
 
     syncExpandIcon(expanded) {
