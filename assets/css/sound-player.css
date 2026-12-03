@@ -35,6 +35,12 @@
      buildHandle()），不是另外做一套關閉邏輯。 */
   #panel.sl-audio.sl-has-audio .p-close { display: none }
 
+  /* 拖曳時卡片直接跟著手指，不能有 transition；放開時由 JS 拿掉這個 class 才滑到新位置 */
+  #panel.sl-dragging { transition: none }
+
+  /* 標題列也能往下拖回中卡，瀏覽器不能把它當捲動 */
+  #panel.sl-audio.sl-has-audio .p-head { touch-action: none }
+
   /* 迷你列出現時，把左下地圖操作區（縮放／羅盤／重置視角）跟版權列往上推，避免被迷你列
      蓋住（迷你列高度隨標題／副標換行而變，位移量由 sound-player.js 的 updateMiniGap()
      即時量測寫進 --sl-mini-gap，這裡只負責套用）。*/
