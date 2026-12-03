@@ -54,10 +54,10 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
     await page.locator('#toPinLogin').focus();await page.keyboard.press('Enter');await page.locator('#loginPinFields').waitFor({state:'visible'});assert.equal(await page.locator('#loginAcctFields [name=userid]').isDisabled(),true);await page.locator('#loginPinFields [name=pin]').fill('9999');await Promise.all([page.waitForNavigation(),page.locator('#panel-login > button').click()]);assert.equal(await page.locator('#loginMode').inputValue(),'pin');await audit('PIN 登入錯誤 '+width);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);}}
    await page.goto(base+'/test');await page.waitForSelector('#uploadBtn');await page.waitForTimeout(400);await audit('地圖 '+width);
    await page.evaluate(()=>MapApp.openPanel(MapApp.effectiveSpots()[0]));await page.waitForTimeout(350);await audit('點位 '+width);
-   await page.evaluate(()=>MapApp.closePanel());await page.locator('#uploadBtn').click();await page.locator('#addMoreBtn').click();await audit('投稿 '+width);
+   await page.evaluate(()=>MapApp.closePanel());await page.locator('#uploadBtn').click();await page.locator('#contribModal #pickBtn').click();await audit('投稿 '+width);
    await page.locator('#queue [data-markdown-help]').click();await audit('Markdown '+width);await page.keyboard.press('Escape');
-   await page.evaluate(()=>MapApp.closeModal());await page.locator('#createBtn').click();await page.locator('#spotAddMore').click();await audit('建立點位 '+width);
-   await page.goto(base+'/test?embed=1&ui=submit');await page.locator('#contribModal.open').waitFor();await page.locator('#addMoreBtn').click();await audit('嵌入投稿 '+width);
+   await page.evaluate(()=>MapApp.closeModal());await page.locator('#createBtn').click();await page.locator('#spotModal #pickBtn').click();await audit('建立點位 '+width);
+   await page.goto(base+'/test?embed=1&ui=submit');await page.locator('#contribModal.open').waitFor();await page.locator('#contribModal #pickBtn').click();await audit('嵌入投稿 '+width);
    await page.goto(base+'/test?embed=1&ui=bare');await page.waitForFunction(()=>!!window.MapApp);await audit('純地圖 '+width);
   }
   const auth=JSON.parse(execFileSync('php',['-r','require '+JSON.stringify(tmp+'/api/security.php')+'; $cfg=require '+JSON.stringify(tmp+'/api/config.php')+'; $token=primary_session_issue($cfg,"cfg"); echo json_encode(["name"=>PRIMARY_COOKIE,"token"=>$token]);'],{encoding:'utf8'}));
