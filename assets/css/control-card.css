@@ -126,6 +126,10 @@
   animation: brandpop .3s cubic-bezier(.3, 1.5, .5, 1)
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .brand-shape:not(:empty) { animation: none }
+}
+
 @keyframes brandpop {
   0% {
     transform: scale(.2) rotate(-25deg);
@@ -178,6 +182,9 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   background: var(--hover-strong);
   color: var(--fg)
 }
+}
+.icon-btn:active {
+  background: var(--hover-strong)
 }
 
 .ctl-body {
@@ -248,6 +255,11 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
 .chip:hover {
   background: linear-gradient(var(--hover), var(--hover)), var(--bg)
 }
+}
+
+/* 按下回饋：觸控沒有 hover，靠 :active 讓人看到碰到了；疊色寫法同 :hover */
+.chip:active {
+  background: linear-gradient(var(--hover-strong), var(--hover-strong)), var(--bg)
 }
 
 .chip .dot {
@@ -400,6 +412,9 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
 .sl-directory-list button:hover {
   background: var(--hover);
 }
+.sl-directory-list button:active {
+  background: var(--hover-strong);
+}
 
 .sl-directory-section button:focus-visible {
   outline: 2px solid currentColor;
@@ -440,6 +455,9 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
 .sl-spot-list-item:hover {
   background: var(--hover)
 }
+}
+.sl-spot-list-item:active {
+  background: var(--hover-strong)
 }
 
 .sl-spot-list-dot {
@@ -586,6 +604,7 @@ button i {
 .sl-filter-options { position: fixed; inset: auto; margin: 0; padding: 3px; max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-sizing: border-box; z-index: 1100; font-size: .8125rem; }
 .sl-filter-option { display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 6px; border: 0; border-radius: 0; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .sl-filter-option:hover, .sl-filter-option:focus-visible, .sl-filter-option[aria-current="true"] { background: linear-gradient(var(--hover), var(--hover)), var(--bg); }
+.sl-filter-option:active { background: linear-gradient(var(--hover-strong), var(--hover-strong)), var(--bg); }
 
 .sl-list-marker { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px; min-height: 28px; }
 .sl-list-marker .dot-pin { box-sizing: border-box; flex: none; box-shadow: none; }

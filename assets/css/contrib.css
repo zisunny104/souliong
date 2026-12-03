@@ -95,6 +95,9 @@
   color: var(--fg)
 }
 }
+.sl-tab:active {
+  background: var(--hover)
+}
 
 .sl-tab.on {
   color: var(--accent);
@@ -223,6 +226,11 @@
   background: var(--hover);
   color: #c0392b
 }
+}
+.card .c-cancel:active:not(:disabled) {
+  border-color: var(--line);
+  background: var(--hover-strong);
+  color: #c0392b
 }
 
 .card .thumb {

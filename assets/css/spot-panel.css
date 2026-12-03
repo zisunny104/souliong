@@ -268,6 +268,9 @@
   background: var(--line);
   outline: none
 }
+.p-nav-item:active {
+  background: var(--line)
+}
 
 .p-head .spot-editor {
   margin: 12px -18px 0;
@@ -313,6 +316,9 @@
   color: var(--fg)
 }
 }
+.p-close:active {
+  background: var(--hover-strong)
+}
 
 /* 展開/縮回鈕：樣式同關閉鈕，排在它左邊；手機版面板是底部抽屜，展開沒有意義，直接隱藏 */
 .p-expand {
@@ -339,6 +345,9 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 35%, transparent);
   color: var(--fg)
 }
+}
+.p-expand:active {
+  background: var(--hover-strong)
 }
 
 @media (max-width:640px) {
@@ -507,6 +516,9 @@
   background: color-mix(in srgb, var(--accent) 75%, transparent)
 }
 }
+.sl-play-btn:active {
+  background: color-mix(in srgb, var(--accent) 55%, transparent)
+}
 
 .sl-play-btn i {
   pointer-events: none
@@ -623,6 +635,9 @@
 .del-btn:hover {
   text-decoration: underline
 }
+}
+.del-btn:active {
+  text-decoration: underline
 }
 
 @media (prefers-color-scheme: dark) {

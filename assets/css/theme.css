@@ -82,6 +82,11 @@
   box-sizing: border-box
 }
 
+/* 觸控點擊的預設閃光（iOS/Android 的藍色或灰色色塊）統一關掉，按下回饋改由各元件的 :active 給 */
+* {
+  -webkit-tap-highlight-color: transparent
+}
+
 html,
 body {
   margin: 0;

@@ -240,6 +240,7 @@
 @media (hover: hover) {
 .sl-mp-side-btn:hover { background: var(--hover) }
 }
+.sl-mp-side-btn:active { background: var(--hover-strong) }
 
 .sl-mp-side-btn.on { color: var(--accent) }
 

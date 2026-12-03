@@ -106,6 +106,9 @@
   background: var(--hover-strong)
 }
 }
+.idchip:active {
+  background: var(--hover-strong)
+}
 
 .lang-menu {
   position: relative
@@ -133,6 +136,9 @@
 .lang-btn:hover {
   background: var(--hover-strong)
 }
+}
+.lang-btn:active {
+  background: var(--hover-strong)
 }
 
 .lang-menu.open .lang-btn {
@@ -181,6 +187,9 @@
   background: var(--hover)
 }
 }
+.lang-list li:active {
+  background: var(--hover-strong)
+}
 
 .lang-list li[aria-selected="true"] {
   font-weight: 700;
@@ -213,6 +222,9 @@
 .sl-idmenu-btn:hover {
   background: var(--hover-strong)
 }
+}
+.sl-idmenu-btn:active {
+  background: var(--hover-strong)
 }
 
 .sl-idmenu.open .sl-idmenu-btn {
@@ -258,6 +270,9 @@
 .sl-idmenu-list li:hover {
   background: var(--hover)
 }
+}
+.sl-idmenu-list li:active {
+  background: var(--hover-strong)
 }
 
 .sl-idmenu-list li[aria-selected="true"] {
@@ -551,5 +566,8 @@ body.focus-contrib .dot-pin:not(.has-contrib) {
 .src-links a:hover {
   color: var(--fg)
 }
+}
+.src-links a:active {
+  color: var(--fg)
 }
 .sl-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

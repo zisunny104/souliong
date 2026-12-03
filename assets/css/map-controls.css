@@ -27,6 +27,9 @@
   background: var(--hover)
 }
 }
+.maplibregl-ctrl-group button:active {
+  background: var(--hover-strong)
+}
 
 .maplibregl-ctrl-group button:last-child {
   border-bottom: none
