@@ -250,3 +250,25 @@ textarea:focus {
     transition-duration: 60ms;
   }
 }
+
+/* 觸控裝置的小圖示鈕可點範圍擴到約 44 點，視覺大小不變：用透明的 ::after 往外撐。
+   橫向只撐一點，相鄰的鈕不會互相搶點擊；只在粗指標（手指）生效，滑鼠不受影響。 */
+@media (pointer: coarse) {
+  :is(.ctl-head, .tr-group) > .icon-btn {
+    position: relative;
+  }
+
+  :is(.ctl-head, .tr-group) > .icon-btn::after,
+  .p-close::after,
+  .p-expand::after {
+    content: '';
+    position: absolute;
+    inset: -7px -3px;
+  }
+
+  .pin-toggle-btn::after {
+    content: '';
+    position: absolute;
+    inset: -9px;
+  }
+}
