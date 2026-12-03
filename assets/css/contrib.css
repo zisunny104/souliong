@@ -461,3 +461,6 @@
   border-color: #c0392b;
   outline: 1px solid #c0392b;
 }
+
+/* 軟鍵盤升起時，內容區底部多留鍵盤高度，最後一欄才捲得出來 */
+.contrib-modal .modal-content { padding-bottom: var(--sl-kb, 0px); }
