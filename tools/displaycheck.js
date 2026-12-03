@@ -269,6 +269,9 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
       assert.equal(await page.locator('.entry-featured-star').first().getAttribute('role'),'img');
       assert.equal(await page.locator('.entry .sc-md h5').getAttribute('aria-level'),'3');
       await page.locator('.p-close').focus();await page.keyboard.press('Enter');
+      // 面板關閉與焦點移走是在關閉動畫之後才發生：等條件成立再斷言，不要按完 Enter 立刻看（快慢機器結果不同）
+      await page.waitForFunction(()=>document.getElementById('panel').getAttribute('inert')==='');
+      await page.waitForFunction(()=>!document.getElementById('panel').contains(document.activeElement));
       assert.equal(await page.locator('#panel').getAttribute('inert'),'');
       assert.equal(await page.locator('#panel').evaluate(el=>el.contains(document.activeElement)),false);
     }
