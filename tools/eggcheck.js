@@ -40,6 +40,12 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     // 點主標題 1 下：出現第一個形狀
     await page.locator('#titleTxt').click();
     assert.ok((await shape()).includes('<svg'), '點主標題要出現形狀');
+    // 完整流程：主標題連點 6 下（中間夾副標題不算數）開出 PIN 面板
+    await page.waitForTimeout(1900);   // 讓前面累計的第一下過期重來
+    for (let i = 0; i < 5; i++) { await page.locator('#titleTxt').click(); await page.locator('#titleSub').click(); }
+    assert.equal(await page.locator('#pinDialog.open').count(), 0, '主標題只點 5 下，PIN 面板不該開');
+    await page.locator('#titleTxt').click();
+    assert.equal(await page.locator('#pinDialog.open').count(), 1, '主標題連點 6 下要開 PIN 面板');
     assert.deepEqual(errors, [], '頁面錯誤：' + errors.join(' | '));
     console.log('eggcheck: 只有主標題會啟動彩蛋');
   } finally { if (browser) await browser.close(); if (server) server.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
