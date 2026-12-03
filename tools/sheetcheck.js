@@ -51,6 +51,17 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
       return async () => { await page.mouse.up(); await page.waitForTimeout(700); };
     };
 
+    // 0. 把手可點範圍：手機上約 36 點高，而且不蓋住標題列裡的按鈕，也沒有把標題列往下推
+    await reopenMedium();
+    const hb0 = await page.locator('#panel .sl-mp-handle').boundingBox();
+    assert.ok(hb0.height >= 35, '把手可點高度手機上要約 36，實際 ' + hb0.height);
+    await page.locator('#panel .sl-mp-handle').click(); await page.waitForTimeout(600);   // 標題列只在全卡出現
+    assert.equal((await state()).full, true, '前提：點把手要進全卡');
+    const stolen0 = await page.evaluate(() => [...document.querySelectorAll('#panel .p-head button, #panel .p-head a')].filter(b => { const r = b.getBoundingClientRect(); if (!r.width) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && t.classList.contains('sl-mp-handle'); }).length);
+    assert.equal(stolen0, 0, '把手不能蓋住標題列的按鈕');
+    const headTop0 = await page.evaluate(() => Math.round(document.querySelector('#panel .p-head').getBoundingClientRect().top - document.querySelector('#panel .sl-mp-handle').getBoundingClientRect().top));
+    assert.equal(headTop0, 20, '標題列位置不能因為把手變高而下移，實際離把手頂端 ' + headTop0);
+
     // A. 中卡往下拖：拖到一半時卡片跟著手指（約 1:1），放開超過門檻就收起
     await reopenMedium();
     let up = await drag(await handleCenter(), 90, 6);
