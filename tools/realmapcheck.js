@@ -123,14 +123,19 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   await page.evaluate(()=>MapApp.getEngine().getRawMap().jumpTo({zoom:14}));
   assert.equal(await page.locator('.marker-move').first().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
 
+  // 定位失敗（拒絕、無法取得、逾時）改成站內錯誤提示，不再跳原生 alert
   const dialogs=[];page.on('dialog',async dialog=>{dialogs.push(dialog.message());await dialog.accept();});
+  const toasts=[];
   for(const code of [1,2,3]) {
    await page.evaluate(code=>{navigator.geolocation.getCurrentPosition=(success,failure)=>failure({code});},code);
    await page.locator('#locateBtn').click();
    assert.equal(await page.locator('#locateBtn').isEnabled(),true);
    assert.equal(await page.locator('#locateBtn').getAttribute('aria-busy'),null);
+   await page.waitForSelector('.toast-error');
+   toasts.push(await page.locator('.toast-error').textContent());
   }
-  assert.equal(dialogs.length,3);assert.ok(dialogs[0].includes('網站設定'));assert.ok(dialogs[2].includes('逾時'));
+  assert.equal(dialogs.length,0,'不該再出現原生對話框：'+dialogs.join(','));
+  assert.equal(toasts.length,3);assert.ok(toasts[0].includes('網站設定'));assert.ok(toasts[2].includes('逾時'));
   const meta=JSON.parse(fs.readFileSync(tmp+'/projects/test/meta.json','utf8'));meta.features.locate=false;
   fs.writeFileSync(tmp+'/projects/test/meta.json',JSON.stringify(meta));
   await page.goto(base+'/test');await page.waitForFunction(()=>window.MapApp?.getEngine()?.getRawMap()?.loaded());
