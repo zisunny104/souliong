@@ -1676,7 +1676,10 @@ window.MapApp = (() => {
   registerSpotContent('audio', {
     standalone: true, audible: true,
     valid: (c) => !!c.media,
-    bodyHtml: (c) => '<div class="story-body">' + audioPlayerHtml(mediaFullUrl(c), c.duration, { big: true }) +
+    // c.thumb 有值就在播放器上方放這段錄音自己的封面（專輯封面）；沒有就維持原樣
+    bodyHtml: (c) => '<div class="story-body">' +
+      (c.thumb ? '<div class="sl-aplay-cover"><img src="' + esc(entryThumbUrl(c) || '') + '" alt="" loading="lazy" decoding="async"></div>' : '') +
+      audioPlayerHtml(mediaFullUrl(c), c.duration, { big: true }) +
       (c.comment ? '<div class="story-caption">' + esc(c.comment) + '</div>' : '') + '</div>',
     footHtml: (c) => sourceLineHtml(c),
     summary: (c) => String(c.comment || ''),

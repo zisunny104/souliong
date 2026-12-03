@@ -285,7 +285,7 @@
       this.mediumTitle.textContent = titleText;
       this.mediumSub.textContent = subText;
 
-      const url = this.coverUrlFor(spot);
+      const url = this.coverUrlFor(spot, this.audioEl);
       panel.classList.toggle('sl-has-cover', !!url);
       this.paintCover(this.headCover, url);
       this.paintCover(this.mediumCover, url);
@@ -340,8 +340,20 @@
 
     /* ---------- 封面圖：點位自己的 photo/thumb 欄位，沒有就用分類色＋唱片圖示頂替 ---------- */
 
-    coverUrlFor(spot) {
-      return this.mapApp.entryThumbUrl(spot) || null;
+    // 優先用這段錄音自己的封面（audio 區塊的 thumb，核心已畫在播放器上方），沒有才用點位的圖
+    coverUrlFor(spot, audio) {
+      const own = audio && audio.closest('.story-body') && audio.closest('.story-body').querySelector('.sl-aplay-cover img');
+      return (own && own.getAttribute('src')) || this.mapApp.entryThumbUrl(spot) || null;
+    }
+
+    // 換成別段錄音播放時，標題列與迷你列的封面跟著換
+    syncCover(audio) {
+      const url = this.coverUrlFor(this.miniSpot, audio);
+      document.getElementById('panel').classList.toggle('sl-has-cover', !!url);
+      this.paintCover(this.headCover, url);
+      this.paintCover(this.mediumCover, url);
+      this.miniCoverUrl = url;
+      this.paintCover(this.miniCover, url);
     }
 
     paintCover(el, url) {
@@ -490,6 +502,7 @@
         el.addEventListener('play', () => {
           this.audios.forEach(o => { if (o !== el && !o.paused) o.pause(); });
           this.audioEl = el;
+          this.syncCover(el);
           this.syncAll();
         });
         el.addEventListener('pause', onlyCurrent(el, () => this.syncPlayIcon(false)));
