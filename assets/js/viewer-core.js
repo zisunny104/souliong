@@ -264,10 +264,10 @@ window.MapApp = (() => {
       const ct = contribToken(); if (ct) fd.append('ctoken', ct);
       const res = await fetch(apiUrl('delete'), { method: 'POST', body: fd });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || j.error) { alert(t('delete_failed', { reason: j.error || ('HTTP ' + res.status) })); return; }
+      if (!res.ok || j.error) { notifyError(t('delete_failed', { reason: j.error || ('HTTP ' + res.status) })); return; }
       CONTRIB = CONTRIB.filter(e => String(e.id) !== String(id));
       refreshAll();
-    } catch (e) { alert(t('delete_failed', { reason: e.message })); }
+    } catch (e) { notifyError(t('delete_failed', { reason: e.message })); }
   }
 
   // 匿名統計（只累加計數，不送個資）
@@ -372,6 +372,20 @@ window.MapApp = (() => {
       }
       return { ok: false, msg: j.error || t('code_incorrect') };
     } catch (e) { return { ok: false, msg: t('connection_failed') }; }
+  }
+  // 錯誤提示：取代原生 alert()（不擋住頁面、樣式一致、讀屏會唸出來）。文字越長停留越久，點一下就收起；
+  // 同時只留一則，後來的蓋掉前一則，避免連續失敗時疊成一排。
+  function notifyError(message) {
+    document.querySelectorAll('.toast-error').forEach(el => el.remove());
+    const el = document.createElement('div');
+    el.className = 'toast toast-error';
+    el.setAttribute('role', 'alert');
+    el.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ' + esc(String(message));
+    document.body.appendChild(el);
+    const ms = Math.min(9000, 4000 + String(message).length * 60);
+    const fade = setTimeout(() => { el.style.opacity = '0'; }, ms);
+    const gone = setTimeout(() => el.remove(), ms + 500);
+    el.onclick = () => { clearTimeout(fade); clearTimeout(gone); el.remove(); };
   }
   function toast(html) { const t = document.createElement('div'); t.className = 'toast egg'; t.innerHTML = html; document.body.appendChild(t); setTimeout(() => { t.style.opacity = '0'; }, 2200); setTimeout(() => t.remove(), 2800); }
 
@@ -1802,7 +1816,7 @@ window.MapApp = (() => {
         entry.featured = result.featured;
         update();
         renderSpots(); renderContribLayer();
-      } catch (error) { alert(error.message || '儲存失敗'); }
+      } catch (error) { notifyError(error.message || t('save_failed', { err: '' }).replace(/[：:]\s*$/, '')); }
       finally { star.disabled = false; }
     });
     card.appendChild(star);
@@ -2598,13 +2612,13 @@ window.MapApp = (() => {
     const resetBtn = document.getElementById('resetBtn'); if (resetBtn) resetBtn.onclick = resetView;
     const locateBtn = document.getElementById('locateBtn');
     if (locateBtn) locateBtn.onclick = () => {
-      if (!navigator.geolocation || !window.isSecureContext) { alert(t('locate_unavailable')); return; }
+      if (!navigator.geolocation || !window.isSecureContext) { notifyError(t('locate_unavailable')); return; }
       locateBtn.disabled = true; locateBtn.setAttribute('aria-busy', 'true');
       const finish = () => { locateBtn.disabled = false; locateBtn.removeAttribute('aria-busy'); };
       navigator.geolocation.getCurrentPosition(position => {
         try {
           const { latitude: lat, longitude: lon } = position.coords;
-          if (!Number.isFinite(lat) || !Number.isFinite(lon)) { alert(t('locate_failed')); return; }
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) { notifyError(t('locate_failed')); return; }
           engine.setMarkerLayer('location', [{
             id: 'me', lat, lon, size: [20, 20], anchor: [10, 10],
             html: '<div class="marker-user-location" role="img" aria-label="' + esc(t('locate_here')) + '"></div>',
@@ -2613,7 +2627,7 @@ window.MapApp = (() => {
         } finally { finish(); }
       }, error => {
         finish();
-        alert(t(error.code === 1 ? 'locate_denied' : error.code === 3 ? 'locate_timeout' : 'locate_failed'));
+        notifyError(t(error.code === 1 ? 'locate_denied' : error.code === 3 ? 'locate_timeout' : 'locate_failed'));
       }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
     };
 
@@ -2940,7 +2954,7 @@ window.MapApp = (() => {
     // 自訂聲音播放器元件（大播放鍵＋進度條，取代預設 <audio controls>）：說明區、投稿卡片預覽共用，
     // 供插件（如 content-editor.js 錄音後的即時試聽）也能用同一套外觀，見 renderEntries() 內的用法。
     audioPlayerHtml, wireAudioPlayer, mediaFullUrl,
-    personColor, toast,
+    personColor, toast, notifyError,
     displayName, anonName: () => SESSION_ANON, submitContribution, submitNewSpot, submitSpotEdit, saveSpotContent,
     can, registerSpotContent,
     rerollAnon, identityChipClick,

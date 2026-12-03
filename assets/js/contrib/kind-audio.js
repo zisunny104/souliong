@@ -81,7 +81,7 @@
         try {
           stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (e) {
-          alert(t('record_denied'));
+          window.MapApp.notifyError(t('record_denied'));
           stream = null;
           return;
         }
@@ -90,7 +90,7 @@
         const mime = want.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
         const chunks = [];
         try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
-        catch (e) { alert(t('record_denied')); stopAll(); return; }
+        catch (e) { window.MapApp.notifyError(t('record_denied')); stopAll(); return; }
         rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
         rec.onstop = () => {
           const type = (rec && rec.mimeType) || mime || 'audio/webm';

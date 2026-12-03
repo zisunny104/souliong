@@ -104,3 +104,9 @@ body.embed-bare .dot-pin.is-highlight.embed-still::after {
     transition: none
   }
 }
+
+/* 錯誤提示（取代原生 alert）在嵌入模式也要看得到 */
+body.embed-bare .toast.toast-error,
+body.embed-submit .toast.toast-error {
+  display: block !important
+}
