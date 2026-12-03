@@ -298,12 +298,12 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
 
   .sl-directory-toggle i,
   .sl-directory-list button::after {
-    transition: transform 180ms cubic-bezier(.2, .75, .3, 1);
+    transition: transform 180ms var(--ease-out);
   }
 
   .sl-directory-content:not([hidden]),
   .sl-exhibit-html details[open] > :not(summary) {
-    animation: sl-directory-reveal 180ms cubic-bezier(.2, .75, .3, 1) both;
+    animation: sl-directory-reveal 180ms var(--ease-out) both;
   }
 
   @keyframes sl-directory-reveal {
@@ -314,7 +314,7 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
 
 @media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
   #controls.sl-directory-resizable {
-    transition: width 240ms cubic-bezier(.2, .75, .3, 1);
+    transition: width 240ms var(--ease-out);
   }
 }
 
