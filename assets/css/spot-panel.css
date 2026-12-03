@@ -545,23 +545,6 @@
 /* 自訂音訊播放器：大顆播放鍵＋進度條，取代瀏覽器原生 <audio controls>（不顯示音量／速度／
    下載等雜項設定）。卡片牆（.sl-prev-audio 裡）與故事區的主要聲音內容共用同一份樣式；
    .sl-aplay-lg 是故事區用的放大版，播放鍵要比卡片牆上的更顯眼。 */
-/* 錄音自己的封面（audio 區塊的 thumb）：方形、放在播放器上方 */
-.sl-aplay-cover {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  margin-bottom: 12px;
-  border-radius: var(--r-sm);
-  overflow: hidden;
-  background: var(--hover)
-}
-
-.sl-aplay-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block
-}
-
 .sl-aplay {
   display: flex;
   align-items: center;

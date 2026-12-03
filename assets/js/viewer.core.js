@@ -1676,9 +1676,9 @@ window.MapApp = (() => {
   registerSpotContent('audio', {
     standalone: true, audible: true,
     valid: (c) => !!c.media,
-    // c.thumb 有值就在播放器上方放這段錄音自己的封面（專輯封面）；沒有就維持原樣
-    bodyHtml: (c) => '<div class="story-body">' +
-      (c.thumb ? '<div class="sl-aplay-cover"><img src="' + esc(entryThumbUrl(c) || '') + '" alt="" loading="lazy" decoding="async"></div>' : '') +
+    // c.thumb 有值就把這段錄音的封面網址記在 data-cover，由播放器插件拿去畫標題列／中卡／迷你列的封面
+    // （說明區本身不再放一張大圖，避免跟地點內文的海報重複）
+    bodyHtml: (c) => '<div class="story-body"' + (c.thumb ? ' data-cover="' + esc(entryThumbUrl(c) || '') + '"' : '') + '>' +
       audioPlayerHtml(mediaFullUrl(c), c.duration, { big: true }) +
       (c.comment ? '<div class="story-caption">' + esc(c.comment) + '</div>' : '') + '</div>',
     footHtml: (c) => sourceLineHtml(c),
