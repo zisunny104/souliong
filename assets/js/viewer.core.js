@@ -2482,6 +2482,8 @@ window.MapApp = (() => {
     });
 
     watchSheetTop();
+    // iOS Safari 要頁面上有 touchstart 監聽，按鈕的 :active（按下回饋）才會在手指按下當下套用；空的被動監聽不影響捲動
+    document.addEventListener('touchstart', () => {}, { passive: true });
 
     // 點位位置微調（僅有 edit_spots 權限者，顯示與否由 openPanel() 依 APP.canEditSpots 控制）
     const peBtn = document.getElementById('spotEditBtn');

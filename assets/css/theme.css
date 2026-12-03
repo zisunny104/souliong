@@ -272,3 +272,9 @@ textarea:focus {
     inset: -9px;
   }
 }
+
+/* 點擊不等雙擊縮放的判斷：可點的東西都標成 manipulation（保留捲動與捏合，去掉雙擊縮放造成的延遲）。
+   用 :where 讓優先權為零，不會蓋掉把手、進度條等自己設的 touch-action: none */
+:where(a, button, [role="button"], summary, select, input, label) {
+  touch-action: manipulation;
+}

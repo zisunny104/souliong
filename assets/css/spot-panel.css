@@ -43,6 +43,11 @@
   color: var(--fg);
 }
 
+/* 進場用減速曲線：手指一放就立刻動起來，後段才慢下來；離場維持上面的標準曲線 */
+#panel.open {
+  transition-timing-function: var(--ease-out), ease-out, var(--ease-out);
+}
+
 /* 主題包底圖：獨立圖層放在內容後面，opacity 只影響材質本身，不會連文字一起淡化 */
 #panel::before {
   content: '';

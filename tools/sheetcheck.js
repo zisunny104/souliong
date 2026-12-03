@@ -57,7 +57,15 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     const mid = await ty(), midState = await state();
     assert.ok(mid > 60 && mid < 110, '拖曳中卡片要跟著手指往下約 90，實際 ' + mid);
     assert.equal(midState.dragging, true, '拖曳中要有 sl-dragging');
-    await up();
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('panel')).willChange), 'transform', '拖曳中要提升成合成層');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#panel .sl-mp-handle')).touchAction), 'none', '把手要自己處理手勢');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('collapseBtn')).touchAction), 'manipulation', '一般按鈕要去掉雙擊縮放的延遲');
+    await page.mouse.up();
+    const settle = await page.evaluate(() => document.getElementById('panel').style.transitionDuration);
+    assert.match(settle, /^\d+ms$/, '放開時要依手指速度設定滑到定位的時間，實際：' + settle);
+    assert.ok(parseInt(settle) >= 140 && parseInt(settle) <= 300, '滑到定位的時間要在 140 到 300 毫秒：' + settle);
+    await page.waitForTimeout(700);
+    assert.equal(await page.evaluate(() => document.getElementById('panel').style.transitionDuration), '', '滑完後要拿掉行內的 transition-duration');
     assert.equal((await state()).open, false, '往下拖過門檻放開要收起');
     assert.equal((await state()).dragging, false, '放開後要拿掉 sl-dragging');
     assert.equal((await state()).inline, '', '放開後不能留下行內位移');
