@@ -635,7 +635,13 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 | `displaycheck.js`、`contributionuicheck.js` | 顯示、投稿操作列、精選預覽、嵌入投稿等整體流程 |
 | `namingcheck.js` | 命名規範（見 [`NAMING.md`](NAMING.md)），已併入 `checkall` |
 
-`realmapcheck.js`（需要 `MAPLIBRE_DIST`）與 `accessibilitycheck.js`（需要 `AXE_PATH`）要額外環境，不在預設流程裡。
+以下三支要額外環境，不在預設流程裡：
+
+| 腳本 | 需要 | 檢查 |
+|---|---|---|
+| `realmapcheck.js` | `MAPLIBRE_DIST`（`npm i maplibre-gl@6.6.0` 後的 `dist` 目錄） | 真實 MapLibre：標記間距與縮放重繪、定位與重置視角的緩動（會印出耗時與最大畫格間隔） |
+| `embedscenecheck.js` | 同上 | 嵌入協定搭配真實 MapLibre：`scene` 飛行、`skip`、`cancel`、新場景取代舊場景、未知指令 |
+| `accessibilitycheck.js` | `AXE_PATH`（`axe-core/axe.min.js`） | 各頁面 axe 無障礙檢查 |
 
 **資料欄位遷移**：`php tools/migrate-record-fields.php`（乾跑）與 `--apply`（實際改寫）把紀錄欄位改成 snake_case，可重複執行；`deploy.sh` 每次部署會自動跑一次。還原舊備份後要再跑。
 

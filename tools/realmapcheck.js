@@ -54,6 +54,25 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
    await page.waitForFunction(()=>MapApp.getEngine()._markerSpecs.location?.length===1);
    assert.equal(await page.evaluate(()=>MapApp.getEngine()._markerSpecs.location[0].lat),24.002);
    assert.equal(await page.locator('#locateBtn').isEnabled(),true);
+   // 定位與重置視角用緩動過去（真實 MapLibre）：點下後還在移動，結束時到達目標；回報實際耗時與最大畫格間隔供效能參考
+   {
+    const probe=()=>page.evaluate(()=>new Promise(resolve=>{const m=MapApp.getEngine().getRawMap(),t0=performance.now();let last=t0,maxGap=0,moving=m.isMoving();const tick=now=>{maxGap=Math.max(maxGap,now-last);last=now;if(m.isMoving()||now-t0<150){requestAnimationFrame(tick);}else resolve({ms:Math.round(now-t0),maxGap:Math.round(maxGap),moving});};requestAnimationFrame(tick);}));
+    await page.evaluate(()=>MapApp.getEngine().getRawMap().jumpTo({center:[121.5,25.5],zoom:12}));
+    await page.waitForTimeout(500);
+    await page.evaluate(()=>{window.__moveSeen=false;const m=MapApp.getEngine().getRawMap();m.on('movestart',()=>{window.__moveSeen=true;});});
+    await page.locator('#locateBtn').click();
+    const t=await probe();
+    assert.equal(await page.evaluate(()=>window.__moveSeen),true,'定位要有移動過程（緩動），不是瞬間跳到');
+    const c=await page.evaluate(()=>{const m=MapApp.getEngine().getRawMap(),c=m.getCenter();return{lat:c.lat,lon:c.lng,zoom:m.getZoom()};});
+    assert.ok(Math.abs(c.lat-24.002)<1e-4&&Math.abs(c.lon-120.0012)<1e-4&&c.zoom>=16,'定位結束要停在目標：'+JSON.stringify(c));
+    assert.ok(t.ms>=300&&t.ms<=1800,'緩動時間要在合理範圍，實際 '+t.ms+' 毫秒');
+    report.push({width,locateMs:t.ms,locateMaxFrameGapMs:t.maxGap});
+    await page.evaluate(()=>{window.__moveSeen=false;});
+    await page.keyboard.press('r');
+    const t2=await probe();
+    assert.equal(await page.evaluate(()=>window.__moveSeen),true,'重置視角要有移動過程（緩動）');
+    report.push({width,resetMs:t2.ms,resetMaxFrameGapMs:t2.maxGap});
+   }
 
    for(const [zoom,size] of [[13,14],[14,22],[16,32],[13,14],[16,32]]){
     await page.evaluate(zoom=>MapApp.getEngine().getRawMap().jumpTo({center:[120.0012,24.002],zoom}),zoom);
@@ -76,8 +95,10 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
    await page.evaluate(()=>MapApp.getEngine().getRawMap().jumpTo({zoom:18}));
    await page.waitForTimeout(700);
    await page.locator('.marker-featured-body .photo-sq').first().evaluate(el=>el.click());
-   assert.equal(await page.locator('#lb').evaluate(el=>el.style.display),'flex');
-   await page.evaluate(()=>document.getElementById('lb').style.display='none');
+   // 精選預覽有所屬點位時，點了開那個點位的卡片（#48），不是滿版燈箱
+   await page.waitForSelector('#panel.open .entry');
+   assert.equal(await page.locator('#lb').evaluate(el=>el.style.display),'');
+   await page.locator('.p-close').evaluate(el=>el.click());
    // 畫面外不保留預覽，移回時恢復；拖曳途中不更換 DOM 標記。
    await page.evaluate(()=>MapApp.getEngine().getRawMap().jumpTo({center:[122,26],zoom:16}));
    assert.equal(await page.evaluate(()=>MapApp.getEngine()._markerSpecs.contrib.length),0);
