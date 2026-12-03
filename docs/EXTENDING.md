@@ -619,6 +619,26 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 
 `php tools/checkall.php` 依序跑 `php -l`（全專案 php，不含 `vendor`／`projects`／`state`）、`authlint`、`authcheck`、`contentcheck`、`embedcheck`、`securitycheck`、`contributioncheck`、`sessioncheck`；環境有 `node` 時再對 `assets/js` 跑 `node --check`、`securitycheck.js`、`markercolorcheck.js`、`featuredlayoutcheck.js`、`spotsnapshotcheck.js`。`tools/` 的 Node 腳本一律是 ES module，由根目錄 `package.json` 的 `"type": "module"` 決定，瀏覽器端 `assets/js` 是一般 script，檢查腳本用 `vm` 載入它們的匯出。全過結束碼 0，任一項失敗結束碼 1，最後列出每項結果與失敗摘要。`authcheck` 與 `contentcheck` 在臨時沙盒跑，不碰真實的 `projects/` 與 `state/`。改動端點、權限或前端腳本後跑一次。
 
+**瀏覽器測試**（`tools/*check.js`，需要 Playwright、Chromium 與 PHP CLI；Chromium 路徑用 `CHROME_PATH` 指定，預設 `/usr/bin/chromium`；每支都在臨時沙盒與模擬地圖引擎裡跑，不碰 `projects/`、`state/`）：
+
+| 腳本 | 檢查 |
+|---|---|
+| `flowcheck.js` | 投稿與建立點位視窗的按鈕尺寸、空狀態、草稿還原與捨棄的站內對話框 |
+| `validcheck.js` | 缺欄位時的紅框、焦點與作者連結錯誤 |
+| `keyboardcheck.js` | 手機軟鍵盤升起時的底部留白與欄位捲動 |
+| `tapcheck.js` | 手機上小圖示鈕、標題、隱私權連結的可點範圍 |
+| `layoutcheck.js`、`ctlheightcheck.js` | 小螢幕左上卡與底部卡片的版面、讓位與高度 |
+| `sheetcheck.js`、`motioncheck.js` | 聲音卡拖曳跟手、吸附與把手範圍；圖示鈕按下回饋 |
+| `iconcheck.js` | 展開／收合圖示與標籤跟狀態一致 |
+| `eggcheck.js` | 只有主標題連點會啟動品牌彩蛋 |
+| `viewtransitioncheck.js` | 重置視角與定位的緩動時間與曲線（不需要瀏覽器） |
+| `displaycheck.js`、`contributionuicheck.js` | 顯示、投稿操作列、精選預覽、嵌入投稿等整體流程 |
+| `namingcheck.js` | 命名規範（見 [`NAMING.md`](NAMING.md)），已併入 `checkall` |
+
+`realmapcheck.js`（需要 `MAPLIBRE_DIST`）與 `accessibilitycheck.js`（需要 `AXE_PATH`）要額外環境，不在預設流程裡。
+
+**資料欄位遷移**：`php tools/migrate-record-fields.php`（乾跑）與 `--apply`（實際改寫）把紀錄欄位改成 snake_case，可重複執行；`deploy.sh` 每次部署會自動跑一次。還原舊備份後要再跑。
+
 部署用 `./deploy.sh`，其中 `--check-only` 只做設定與網站自我檢查：用金絲雀檔確認 `state/`、`projects/` 沒被網頁直接下載，也確認 `.git/` 沒外洩。檢查網址用 `./deploy.sh --set-check-url https://example.com/project` 設定一次，或設環境變數 `DEPLOY_CHECK_URL`。檢查邏輯用 `bash tools/deploycheck.sh` 驗證。Apache 部署可用根目錄的 `.htaccess` 拒絕 `state/`、`projects/`；Nginx 規則見 `deploy.sh` 自檢輸出。投稿代碼猜錯另有獨立限流（`rate_limits.codefail`）。
 
 ## 十三、權限系統：`Auth` / `Actor` / `auth_registry()`
