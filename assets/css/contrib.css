@@ -455,3 +455,10 @@
   .contrib-modal .location-tools .c-reset-loc { justify-self: end; }
 }
 .contrib-modal .markdown-field textarea { margin-bottom: 0; }
+
+/* 手機（粗指標）上，投稿與建立點位視窗裡的按鈕至少 44 點高。卡片右上角的小圖示取消鈕維持原樣 */
+@media (pointer: coarse) {
+  .contrib-modal .btn:not(.c-cancel) {
+    min-height: 44px;
+  }
+}

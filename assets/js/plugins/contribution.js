@@ -326,6 +326,9 @@
       const pending = Object.values(this.cards).filter(state => !state.done && !state.preparing).length;
       button.disabled = this.batchRunning || pending === 0 || Object.values(this.cards).some(state => state.preparing || state.sending);
       button.textContent = pending === 1 ? t(this.scope === 'spot' ? 'create_dialog_title' : 'submit_this_one') : t('submit_all');
+      // 空佇列時畫面中央已經有同一個動作的大按鈕，底部的「新增」先收起來，有卡片了才出現
+      const addBtn = this.$('add');
+      if (addBtn) addBtn.style.display = Object.keys(this.cards).length ? '' : 'none';
     }
 
     revealStatus(card) {
