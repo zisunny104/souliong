@@ -27,17 +27,17 @@
       const cats = (window.MapApp.getCats() || []);
       const opts = cats.map(c => '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>').join('') +
         '<option value="">' + esc(t('newspot_cat_new')) + '</option>';
-      return '<input type="text" class="c-title" maxlength="80" placeholder="' + esc(t('newspot_title_placeholder')) + '">' +
-        '<label class="c-lab">' + esc(t('newspot_cat_label')) + '</label>' +
-        '<div class="row"><select class="c-cat" aria-label="' + esc(t('newspot_cat_label')) + '">' + opts + '</select>' +
-        '<input type="text" class="c-catlabel" maxlength="30" placeholder="' + esc(t('newspot_cat_name_placeholder')) + '" style="display:none">' +
-        '<input type="color" class="c-catcolor" value="#7A7F87" style="display:none" aria-label="' + esc(t('newspot_cat_color')) + '"></div>';
+      return '<input type="text" class="contrib-card-title" maxlength="80" placeholder="' + esc(t('newspot_title_placeholder')) + '">' +
+        '<label class="contrib-card-label">' + esc(t('newspot_cat_label')) + '</label>' +
+        '<div class="row"><select class="contrib-card-cat" aria-label="' + esc(t('newspot_cat_label')) + '">' + opts + '</select>' +
+        '<input type="text" class="contrib-card-catlabel" maxlength="30" placeholder="' + esc(t('newspot_cat_name_placeholder')) + '" style="display:none">' +
+        '<input type="color" class="contrib-card-catcolor" value="#7A7F87" style="display:none" aria-label="' + esc(t('newspot_cat_color')) + '"></div>';
     }
 
     wireExtra(state, card) {
-      const sel = card.querySelector('.c-cat');
-      const lab = card.querySelector('.c-catlabel');
-      const col = card.querySelector('.c-catcolor');
+      const sel = card.querySelector('.contrib-card-cat');
+      const lab = card.querySelector('.contrib-card-catlabel');
+      const col = card.querySelector('.contrib-card-catcolor');
       const sync = () => {
         // 選了既有分類就沿用它的標籤與顏色（伺服器也會這樣做），只有新分類才要自己填
         const isNew = sel.value === '';
@@ -49,13 +49,13 @@
     }
 
     validate(state, card) {
-      return card.querySelector('.c-title').value.trim() ? null : t('newspot_need_title');
+      return card.querySelector('.contrib-card-title').value.trim() ? null : t('newspot_need_title');
     }
 
     fields(state, card, common) {
-      const cat = card.querySelector('.c-cat').value;
+      const cat = card.querySelector('.contrib-card-cat').value;
       const f = {
-        title: card.querySelector('.c-title').value.trim(),
+        title: card.querySelector('.contrib-card-title').value.trim(),
         description: common.comment,
         name: common.name,
         lat: common.lat,
@@ -63,8 +63,8 @@
       };
       if (cat) f.cat = cat;
       else {
-        const label = card.querySelector('.c-catlabel').value.trim();
-        if (label) { f.cat = slugify(label); f.catLabel = label; f.color = card.querySelector('.c-catcolor').value; }
+        const label = card.querySelector('.contrib-card-catlabel').value.trim();
+        if (label) { f.cat = slugify(label); f.catLabel = label; f.color = card.querySelector('.contrib-card-catcolor').value; }
       }
       return f;
     }

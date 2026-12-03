@@ -1987,7 +1987,7 @@ window.MapApp = (() => {
     opts = opts || {};
     panel.innerHTML =
       '<textarea class="pe-cmt" placeholder="' + esc(t('write_something_placeholder')) + '">' + esc(e.comment || '') + '</textarea>' +
-      '<label class="c-lab">' + esc(t('related_spot_label')) + '</label>' +
+      '<label class="contrib-card-label">' + esc(t('related_spot_label')) + '</label>' +
       '<select class="pe-spot"></select>' +
       '<div class="mini pe-mini"></div>' +
       '<div class="loc pe-loc"></div>' +
@@ -2535,7 +2535,7 @@ window.MapApp = (() => {
         photoLayerOn = on;
         plb.classList.toggle('on', on);
         apb.classList.toggle('on', !on);
-        document.body.classList.toggle('focus-contrib', on);
+        document.body.classList.toggle('is-focus-contrib', on);
         if (!on) filterPerson = '';   // 切回「全部」時，下拉選單改為點位清單，投稿者篩選狀態一併清掉
         rebuildPersonFilter();
         renderContribLayer();

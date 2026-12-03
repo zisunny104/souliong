@@ -46,16 +46,16 @@
 | 點位卡（標題列、內文容器） | `p-`、`spot-` | spot-panel | `p-` 是縮寫，已登記 |
 | 點位內容區塊 | `sc-` | spot-panel | spot content，已登記 |
 | 投稿條目 | `entry-` | spot-panel、lightbox | |
-| 投稿視窗與卡片 | `contrib-` | contrib | 原 `c-`、`queue-`、`license-`、`author-`、`location-` 併入 |
+| 投稿視窗與卡片 | `contrib-`（卡片 `contrib-card-`、視窗 `contrib-modal-`） | contrib | 原 `c-`、`modal-`、`queue-`、`license-`、`author-`、`location-` 併入 |
 | 聲音卡 | `sound-` | sound-player | 原 `sl-` |
 | 底部導航面板 | `nsheet-` | navsheet | |
 | 燈箱 | `lb-` | lightbox | 縮寫，已登記 |
-| 路徑 | `route-` | page-frame | 原 `tr-` |
-| 版權列 | `credit-` | map-controls | 原 `cr-` |
+| 右上角工具列 | `topright-` | page-frame | 原 `tr-`（top right） |
+| 版權列 | `copyright-` | map-controls | 原 `cr-` |
 | 嵌入 | `embed-` | embed-bare、embed-submit | |
 | 密碼面板 | `pin-` | popups | |
 | 語言選單 | `lang-` | page-frame | |
-| 對話框 | `dialog-` | popups、contrib | 原 `modal-`、`sl-cfm-` 併入 |
+| 對話框 | `dialog-` | popups | 原 `sl-cfm-` 併入；投稿視窗另屬 `contrib-modal-` |
 | 骨架載入 | `skeleton-` | theme | 原 `sk-` |
 | 圖示鈕 | `icon-` | 多處 | |
 | 狀態 | `is-`、`has-` | 多處 | 第 4 節 |
@@ -101,7 +101,7 @@
 | A | 本文件、`namingcheck`（已完成） | 無 | `node tools/namingcheck.js` |
 | B | `tools/` 腳本改 kebab-case、`viewer.core.js`→`viewer-core.js`、i18n `contribution_`→`contrib_` | 低 | `checkall`、對應 `*check` |
 | C | 全域名稱：`SouliongContribution`→`SLContribClient`、`PinInput`→`SLPinInput`（`SLContrib` 是投稿型別註冊表，保留） | 中 | contributionuicheck、embedcheck、flowcheck |
-| D | CSS：`c-`、`queue-`、`license-`、`author-`、`location-`→`contrib-`；`modal-`→`dialog-`；`tr-`→`route-`；`cr-`→`credit-`；`sk-`→`skeleton-`；模式旗標改 `is-`／`has-` | 中 | layoutcheck、tapcheck、flowcheck 與各元件測試 |
+| D | CSS：`c-`→`contrib-card-`、`modal-`→`contrib-modal-`、`queue-`／`license-`／`author-`／`location-`→`contrib-`；`tr-`→`topright-`；`cr-`→`copyright-`；`sk-`→`skeleton-`；模式旗標改 `is-`（已完成） | 中 | layoutcheck、tapcheck、flowcheck 與各元件測試 |
 | E | CSS：`sl-` 拆掉，聲音卡 `sound-`，其餘依所在 CSS 檔對應元件 | 中高 | sheetcheck、motioncheck、iconcheck、layoutcheck |
 | F | HTML id 縮寫改全名；小元件前綴（`eb-`、`lbi-`、`hist-`、`pe-` 等）歸屬或登記 | 高 | 全套 |
 | G | 第 7 節 6 個紀錄欄位改 snake_case | 最高 | 全套＋遷移腳本＋備份 |

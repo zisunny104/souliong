@@ -130,7 +130,7 @@
     injectButton() {
       const btn = document.createElement('button');
       btn.id = 'embedBtn';
-      btn.className = 'icon-btn hide-in-embed';
+      btn.className = 'icon-btn is-hidden-in-embed';
       btn.title = t('get_embed_code');
       btn.setAttribute('aria-label', t('embed_this_map'));
       btn.innerHTML = '<i class="fa-solid fa-code" aria-hidden="true"></i>';

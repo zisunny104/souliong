@@ -118,7 +118,7 @@ window.MapLibreEngine = (() => {
 
   // MapLibre 原生的 AttributionControl 除了吃 customAttribution，還會自己去掃目前載入的
   // style 裡每個 source 自帶的 attribution（向量 style JSON 內建的那份），兩邊用「|」接在一起
-  // 顯示、無法去重、也套不到我們自己的版權排版（cr-ext/cr-own/cr-sep，見 map-engine.js
+  // 顯示、無法去重、也套不到我們自己的版權排版（copyright-ext/copyright-own/copyright-sep，見 map-engine.js
   // buildCredit()）——結果就是「我們的」版權跟「它原生秀出來的」擠在一起、風格對不上。
   // 這裡完全不用原生控制項，自己刻一個只顯示 buildCredit() 產出內容的最小控制項：畫面上
   // 看到的版權永遠是我們自己排版、自己翻譯過的那一份，向量 style 內建的來源標註改成透過
@@ -129,7 +129,7 @@ window.MapLibreEngine = (() => {
     setHtml(html) { this._html = html; if (this._container) this._container.innerHTML = html; }
     onAdd() {
       this._container = document.createElement('div');
-      this._container.className = 'maplibregl-ctrl cr-bar';
+      this._container.className = 'maplibregl-ctrl copyright-bar';
       this._container.innerHTML = this._html;
       return this._container;
     }

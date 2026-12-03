@@ -618,7 +618,7 @@
 
     /* ---------- 版權連結一律開新分頁（沒有離站確認框） ---------- */
     markCreditLinks() {
-      document.querySelectorAll('.cr-bar a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+      document.querySelectorAll('.copyright-bar a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
     }
   }
 

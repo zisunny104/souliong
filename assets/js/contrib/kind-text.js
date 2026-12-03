@@ -18,7 +18,7 @@
     needsSpot() { return true; }
 
     validate(state, card) {
-      return card.querySelector('.c-cmt').value.trim() ? null : t('need_text_content');
+      return card.querySelector('.contrib-card-comment').value.trim() ? null : t('need_text_content');
     }
   }
 

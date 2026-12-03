@@ -289,13 +289,13 @@ if ($pack) {
 
 <?php if (!$bare): ?>
 <div id="skeleton" aria-hidden="true">
-  <div class="sk-card sk">
-    <div class="sk-line" style="width:55%"></div>
-    <div class="sk-line" style="width:80%"></div>
-    <div class="sk-line" style="width:80%"></div>
-    <div class="sk-row"><span class="sk-btn"></span><span class="sk-btn"></span></div>
+  <div class="skeleton-card sk">
+    <div class="skeleton-line" style="width:55%"></div>
+    <div class="skeleton-line" style="width:80%"></div>
+    <div class="skeleton-line" style="width:80%"></div>
+    <div class="skeleton-row"><span class="skeleton-btn"></span><span class="skeleton-btn"></span></div>
   </div>
-  <div class="sk-fab sk"></div>
+  <div class="skeleton-fab sk"></div>
 </div>
 <?php endif; ?>
 
@@ -339,13 +339,13 @@ if ($pack) {
   </div>
 </div>
 
-<div id="topright" class="tr-group">
-  <button class="icon-btn tr-toggle" id="trToggle" title="<?= $t('more_options') ?>" aria-label="<?= $t('expand_options_aria') ?>" aria-expanded="false" aria-controls="trItems"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-  <div class="tr-items" id="trItems">
-    <?php if ($mod('homeLink')): ?><a class="icon-btn hide-in-embed" id="homeBtn" href="<?= $b ?>" title="<?= $t('back_to_list') ?>" aria-label="<?= $t('back_to_list') ?>"><i class="fa-solid fa-house" aria-hidden="true"></i></a><?php endif; ?>
+<div id="topright" class="topright-group">
+  <button class="icon-btn topright-toggle" id="trToggle" title="<?= $t('more_options') ?>" aria-label="<?= $t('expand_options_aria') ?>" aria-expanded="false" aria-controls="trItems"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+  <div class="topright-items" id="trItems">
+    <?php if ($mod('homeLink')): ?><a class="icon-btn is-hidden-in-embed" id="homeBtn" href="<?= $b ?>" title="<?= $t('back_to_list') ?>" aria-label="<?= $t('back_to_list') ?>"><i class="fa-solid fa-house" aria-hidden="true"></i></a><?php endif; ?>
     <button id="themeBtn" class="icon-btn" title="<?= $t('toggle_theme') ?>" aria-label="<?= $t('toggle_theme_aria') ?>"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
     <button id="shortcutsBtn" class="icon-btn shortcuts-btn" title="<?= $t('shortcuts_btn') ?>" aria-label="<?= $t('shortcuts_btn') ?>"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></button>
-    <div class="lang-menu hide-in-embed" id="langMenu">
+    <div class="lang-menu is-hidden-in-embed" id="langMenu">
       <button type="button" class="lang-btn" id="langBtn" title="<?= $t('lang_switch') ?>" aria-haspopup="listbox" aria-expanded="false">
         <span id="langBtnLabel"><?= $LANG === 'en' ? 'English' : '中文' ?></span>
         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
@@ -355,7 +355,7 @@ if ($pack) {
         <li role="option" data-lang="en" aria-selected="<?= $LANG === 'en' ? 'true' : 'false' ?>">English</li>
       </ul>
     </div>
-    <?php if ($isManager && !$bare): ?><a class="icon-btn hide-in-embed" id="adminBtn" href="<?= $esc($APP['manager']) ?>" title="<?= $t('admin_settings_btn') ?>" aria-label="<?= $t('admin_settings_btn') ?>"><i class="fa-solid fa-gear" aria-hidden="true"></i></a><?php endif; ?>
+    <?php if ($isManager && !$bare): ?><a class="icon-btn is-hidden-in-embed" id="adminBtn" href="<?= $esc($APP['manager']) ?>" title="<?= $t('admin_settings_btn') ?>" aria-label="<?= $t('admin_settings_btn') ?>"><i class="fa-solid fa-gear" aria-hidden="true"></i></a><?php endif; ?>
   </div>
 </div>
 

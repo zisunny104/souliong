@@ -100,11 +100,11 @@ footer a:hover .lbl,footer a:hover:not(:has(.lbl)){text-decoration:underline;tex
 .langsw{position:fixed;top:16px;right:16px;z-index:3;display:flex;gap:2px;font-size:0.75rem}
 .langsw a{color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:999px}
 .langsw a.on{color:var(--fg);font-weight:700;background:var(--card);border:1px solid var(--line)}
-.cr-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
-.cr-sep{width:1px;align-self:stretch;background:var(--line);margin:0 .5em}
+.copyright-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.copyright-sep{width:1px;align-self:stretch;background:var(--line);margin:0 .5em}
 @media (max-width:560px){
-  .cr-line{flex-direction:column}
-  .cr-sep{width:60%;height:1px;align-self:center;margin:.3em 0}
+  .copyright-line{flex-direction:column}
+  .copyright-sep{width:60%;height:1px;align-self:center;margin:.3em 0}
 }
 </style>
 </head>
@@ -139,12 +139,12 @@ footer a:hover .lbl,footer a:hover:not(:has(.lbl)){text-decoration:underline;tex
   <?php endif; ?>
 </div>
 <footer>
-  <div class="cr-line">
+  <div class="copyright-line">
     <?php if ($creditParts): ?>
-    <span class="cr-ext"><?= implode(' &middot; ', $creditParts) ?></span>
-    <span class="cr-sep" aria-hidden="true"></span>
+    <span class="copyright-ext"><?= implode(' &middot; ', $creditParts) ?></span>
+    <span class="copyright-sep" aria-hidden="true"></span>
     <?php endif; ?>
-    <span class="cr-own">
+    <span class="copyright-own">
       <a href="https://github.com/zisunny104/souliong" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> <span class="lbl">GitHub</span></a>
       ・ <a href="<?= $b ?>">Souliong</a>
       ・ <a href="https://toka.dev" target="_blank" rel="noopener">prjToka</a>

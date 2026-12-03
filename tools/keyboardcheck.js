@@ -50,7 +50,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     });
     await p.goto(base + '/test'); await p.waitForSelector('#uploadBtn'); await p.locator('#uploadBtn').click(); await p.waitForTimeout(400);
     await p.locator('#contribModal #pickBtn').click(); await p.waitForTimeout(400);
-    await p.locator('#contribModal details.author-link summary').click();
+    await p.locator('#contribModal details.contrib-author-link summary').click();
     const field = p.locator('#authorUrl');
     await p.evaluate(() => { __vv.height = 400; __vv.dispatchEvent(new Event('resize')); });
     await field.focus(); await p.waitForTimeout(500);

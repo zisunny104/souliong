@@ -11,15 +11,13 @@ const REGISTERED = new Set([
   'p', 'sc', 'spot', 'entry', 'story', 'photo', 'src',      // 點位卡與內容
   'contrib', 'src',                                         // 投稿
   'sound',                                                  // 聲音卡
-  'nsheet', 'lb', 'embed', 'pin', 'lang', 'icon', 'dialog', 'dot', 'is', 'route', 'credit', 'skeleton',
-  'markdown', 'stat', 'has', 'ctl', 'brand', 'sheet', 'toast', 'layer', 'pack', 'tab', 'card', 'btn', 'field', 'modal-field',
+  'nsheet', 'lb', 'embed', 'pin', 'lang', 'icon', 'dialog', 'dot', 'is', 'topright', 'copyright', 'skeleton',
+  'markdown', 'stat', 'has', 'ctl', 'brand', 'sheet', 'toast', 'layer', 'pack', 'tab', 'card', 'btn', 'field',
 ]);
 // 舊名稱：目前還在使用，等對應批次遷移後刪除（見 docs/NAMING.md 遷移批次）
 const LEGACY_PREFIXES = new Set([
-  'sl', 'c', 'modal', 'tr', 'cr', 'sk',                     // 批次 D、E：依 docs/NAMING.md 改名
-  'queue', 'license', 'author', 'location',                 // 投稿視窗內部，歸到 contrib-
+  'sl',                                                     // 批次 E：依 docs/NAMING.md 拆掉
   'name', 'eb', 'lbi', 'del', 'shortcuts', 'mapop', 'foot', 'pt', 'hist', 'edited', 'pe', 'loc', 'byline', // 小元件，各自登記或併入所屬元件
-  'focus', 'hide', 'upload', 'create',                      // 模式旗標，改成 is-／has- 形式
 ]);
 const LEGACY_FILES = new Set([]);
 const LEGACY_CLASSES = new Set([]);

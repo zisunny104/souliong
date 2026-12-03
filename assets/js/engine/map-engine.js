@@ -27,8 +27,8 @@ window.MapEngine = (() => {
   const SITE_URL = (APP.base || '/');
   const ORG_URL = 'https://toka.dev';
   const CREDIT_OWN =
-    '<span class="cr-sep" aria-hidden="true"></span>' +
-    '<span class="cr-own">' +
+    '<span class="copyright-sep" aria-hidden="true"></span>' +
+    '<span class="copyright-own">' +
       '<a href="' + REPO_URL + '" target="_blank" rel="noopener" aria-label="' + t('github_source_aria') + '"><i class="fa-brands fa-github"></i></a>' + SEP +
       '<a href="' + SITE_URL + '">Souliong</a>' + SEP + '<a href="' + ORG_URL + '" target="_blank" rel="noopener">prjToka</a>' +
     '</span>';
@@ -63,7 +63,7 @@ window.MapEngine = (() => {
     });
     const eng = creditHtml(engineCredit);
     if (eng) src.push(eng);
-    return '<span class="cr-ext">' + src.join(SEP) + '</span>' + CREDIT_OWN;
+    return '<span class="copyright-ext">' + src.join(SEP) + '</span>' + CREDIT_OWN;
   }
 
   // APP.layers 缺席時的保命底圖（獨立部署，或 view.php 還沒更新到有 layers 的版本）。寧可在這裡放一份

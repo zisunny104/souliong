@@ -20,7 +20,7 @@
   display: flex
 }
 
-.modal-box {
+.contrib-modal-box {
   background: var(--panel);
   width: 100%;
   max-width: 620px;
@@ -39,14 +39,14 @@
     padding: 0
   }
 
-  .modal-box {
+  .contrib-modal-box {
     max-width: none;
     max-height: 90dvh;
     border-radius: var(--r-lg) var(--r-lg) 0 0
   }
 }
 
-.modal-head {
+.contrib-modal-head {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -54,7 +54,7 @@
   border-bottom: 1px solid var(--line)
 }
 
-.modal-head h3 {
+.contrib-modal-head h3 {
   margin: 0;
   font-size: 1rem;
   font-weight: 800;
@@ -108,25 +108,25 @@
   margin-right: 5px
 }
 
-.modal-body {
+.contrib-modal-body {
   flex: 1;
   overflow-y: auto;
   padding: 16px 18px
 }
 
-.queue-empty {
+.contrib-queue-empty {
   text-align: center;
   padding: 36px 16px
 }
 
-.queue-empty .hint {
+.contrib-queue-empty .hint {
   font-size: 0.75rem;
   color: var(--muted);
   margin-top: 10px
 }
 
 /* 空狀態可能有兩顆鈕（音訊分頁：選檔 + 現場錄音） */
-.queue-empty .sl-actions {
+.contrib-queue-empty .sl-actions {
   display: flex;
   gap: 10px;
   justify-content: center;
@@ -151,7 +151,7 @@
   }
 }
 
-.modal-consent {
+.contrib-modal-consent {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -161,7 +161,7 @@
   color: var(--muted)
 }
 
-.modal-consent label {
+.contrib-modal-consent label {
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -169,12 +169,12 @@
   line-height: 1.4
 }
 
-.modal-consent input[type="checkbox"] {
+.contrib-modal-consent input[type="checkbox"] {
   margin-top: 2px;
   flex-shrink: 0
 }
 
-.modal-foot {
+.contrib-modal-foot {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -209,7 +209,7 @@
   opacity: .6
 }
 
-.card .c-cancel {
+.card .contrib-card-cancel {
   grid-area: cancel;
   align-self: start;
   justify-self: end;
@@ -221,13 +221,13 @@
   color: var(--muted)
 }
 @media (hover: hover) {
-.card .c-cancel:hover:not(:disabled) {
+.card .contrib-card-cancel:hover:not(:disabled) {
   border-color: var(--line);
   background: var(--hover);
   color: #c0392b
 }
 }
-.card .c-cancel:active:not(:disabled) {
+.card .contrib-card-cancel:active:not(:disabled) {
   border-color: var(--line);
   background: var(--hover-strong);
   color: #c0392b
@@ -306,12 +306,12 @@
 }
 
 /* 建立點位的標題：這張卡片最重要的欄位，比其他輸入框醒目一點 */
-.card .c-title {
+.card .contrib-card-title {
   font-size: 0.9375rem !important;
   font-weight: 700
 }
 
-.card .c-lab {
+.card .contrib-card-label {
   font-size: 0.6875rem;
   color: var(--muted);
   margin: 4px 0 4px;
@@ -319,8 +319,8 @@
   font-weight: 600
 }
 
-.card .c-spot,
-.card .c-cat {
+.card .contrib-card-spot,
+.card .contrib-card-cat {
   flex: 1;
   min-width: 0;
   border: 1px solid var(--line);
@@ -332,13 +332,13 @@
 }
 
 /* 新分類的標籤與顏色跟下拉選單擠在同一列，各自不要吃掉整行 */
-.card .c-catlabel {
+.card .contrib-card-catlabel {
   flex: 1;
   min-width: 0;
   margin-bottom: 0 !important
 }
 
-.card .c-catcolor {
+.card .contrib-card-catcolor {
   flex: none;
   width: 38px;
   height: 34px;
@@ -415,27 +415,27 @@
 }
 
 /* 投稿與建立點位共用的表單區，使用單一內容捲動區。 */
-.contrib-modal .modal-box { color: var(--fg); border: 1px solid var(--line); }
-.contrib-modal .modal-head { flex-shrink: 0; }
-.contrib-modal .modal-head h3 { min-width: 0; }
-.contrib-modal .modal-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.contrib-modal .modal-content .modal-body { overflow: visible; }
-.contrib-modal .modal-foot { flex-shrink: 0; flex-wrap: wrap; }
-.contrib-modal .license-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.contrib-modal .modal-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; cursor: default; }
-.contrib-modal .modal-field > span { color: var(--fg); }
-.contrib-modal .modal-field input,
-.contrib-modal .modal-field select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--fg-base); font: inherit; }
-.contrib-modal .modal-field input:focus-visible,
-.contrib-modal .modal-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.contrib-modal .license-summary { display: flex; flex-wrap: wrap; gap: 4px 12px; line-height: 1.5; }
-.contrib-modal .license-summary > span { flex: 1 1 240px; }
-.contrib-modal .license-summary a { color: var(--fg); text-underline-offset: 3px; }
-.contrib-modal .author-link { margin: 4px 0; }
-.contrib-modal .author-link summary { cursor: pointer; color: var(--fg); padding: 6px 0; }
-.contrib-modal .author-link .modal-field { margin-top: 6px; }
+.contrib-modal .contrib-modal-box { color: var(--fg); border: 1px solid var(--line); }
+.contrib-modal .contrib-modal-head { flex-shrink: 0; }
+.contrib-modal .contrib-modal-head h3 { min-width: 0; }
+.contrib-modal .contrib-modal-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.contrib-modal .contrib-modal-content .contrib-modal-body { overflow: visible; }
+.contrib-modal .contrib-modal-foot { flex-shrink: 0; flex-wrap: wrap; }
+.contrib-modal .contrib-license-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.contrib-modal .contrib-modal-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; cursor: default; }
+.contrib-modal .contrib-modal-field > span { color: var(--fg); }
+.contrib-modal .contrib-modal-field input,
+.contrib-modal .contrib-modal-field select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--fg-base); font: inherit; }
+.contrib-modal .contrib-modal-field input:focus-visible,
+.contrib-modal .contrib-modal-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.contrib-modal .contrib-license-summary { display: flex; flex-wrap: wrap; gap: 4px 12px; line-height: 1.5; }
+.contrib-modal .contrib-license-summary > span { flex: 1 1 240px; }
+.contrib-modal .contrib-license-summary a { color: var(--fg); text-underline-offset: 3px; }
+.contrib-modal .contrib-author-link { margin: 4px 0; }
+.contrib-modal .contrib-author-link summary { cursor: pointer; color: var(--fg); padding: 6px 0; }
+.contrib-modal .contrib-author-link .contrib-modal-field { margin-top: 6px; }
 @media (max-width: 360px) {
-  .contrib-modal .license-fields { grid-template-columns: minmax(0, 1fr); }
+  .contrib-modal .contrib-license-fields { grid-template-columns: minmax(0, 1fr); }
 }
 
 .contrib-modal .card-attribution { margin-bottom: 8px; }
@@ -443,16 +443,16 @@
 .contrib-modal .card-attribution summary::-webkit-details-marker { display: none; }
 .contrib-modal .card-attribution[open] summary .fa-angle-right { transform: rotate(90deg); }
 .contrib-modal .card-attribution input { margin-top: 6px; }
-.contrib-modal .card .row:has(.c-cat) { margin-bottom: 8px; }
-.contrib-modal .location-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; margin: 0 0 12px; }
-.contrib-modal .location-tools .loc { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.contrib-modal .location-tools .c-reset-loc { white-space: nowrap; }
-.contrib-modal .author-link summary { display: flex; align-items: center; gap: 8px; list-style: none; }
-.contrib-modal .author-link summary::-webkit-details-marker { display: none; }
-.contrib-modal .author-link[open] summary .fa-angle-right { transform: rotate(90deg); }
+.contrib-modal .card .row:has(.contrib-card-cat) { margin-bottom: 8px; }
+.contrib-modal .contrib-location-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; margin: 0 0 12px; }
+.contrib-modal .contrib-location-tools .loc { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.contrib-modal .contrib-location-tools .contrib-card-reset-location { white-space: nowrap; }
+.contrib-modal .contrib-author-link summary { display: flex; align-items: center; gap: 8px; list-style: none; }
+.contrib-modal .contrib-author-link summary::-webkit-details-marker { display: none; }
+.contrib-modal .contrib-author-link[open] summary .fa-angle-right { transform: rotate(90deg); }
 @media (max-width: 360px) {
-  .contrib-modal .location-tools { grid-template-columns: minmax(0, 1fr); }
-  .contrib-modal .location-tools .c-reset-loc { justify-self: end; }
+  .contrib-modal .contrib-location-tools { grid-template-columns: minmax(0, 1fr); }
+  .contrib-modal .contrib-location-tools .contrib-card-reset-location { justify-self: end; }
 }
 .contrib-modal .markdown-field textarea { margin-bottom: 0; }
 
@@ -463,11 +463,11 @@
 }
 
 /* 軟鍵盤升起時，內容區底部多留鍵盤高度，最後一欄才捲得出來 */
-.contrib-modal .modal-content { padding-bottom: var(--sl-kb, 0px); }
+.contrib-modal .contrib-modal-content { padding-bottom: var(--sl-kb, 0px); }
 
 /* 手機（粗指標）上，投稿與建立點位視窗裡的按鈕至少 44 點高。卡片右上角的小圖示取消鈕維持原樣 */
 @media (pointer: coarse) {
-  .contrib-modal .btn:not(.c-cancel) {
+  .contrib-modal .btn:not(.contrib-card-cancel) {
     min-height: 44px;
   }
 }

@@ -50,20 +50,20 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
     const attr = (sel, a) => card.locator(sel).first().getAttribute(a);
 
     // 1. 說明空白：欄位標紅、焦點進去、錯誤訊息接到欄位；開始輸入後標記消失
-    await card.locator('.c-send').click(); await p.waitForTimeout(200);
-    assert.equal(await attr('.c-cmt', 'aria-invalid'), 'true', '缺說明時，說明欄要標 aria-invalid');
+    await card.locator('.contrib-card-send').click(); await p.waitForTimeout(200);
+    assert.equal(await attr('.contrib-card-comment', 'aria-invalid'), 'true', '缺說明時，說明欄要標 aria-invalid');
     const sid = await card.locator('.status').getAttribute('id');
-    assert.ok(sid && await attr('.c-cmt', 'aria-describedby') === sid, '欄位要用 aria-describedby 接到錯誤訊息');
-    assert.equal(await p.evaluate(() => document.activeElement.classList.contains('c-cmt')), true, '焦點要落在有問題的欄位');
-    await card.locator('.c-cmt').first().fill('內容'); 
-    assert.equal(await attr('.c-cmt', 'aria-invalid'), null, '開始輸入後要拿掉標記');
+    assert.ok(sid && await attr('.contrib-card-comment', 'aria-describedby') === sid, '欄位要用 aria-describedby 接到錯誤訊息');
+    assert.equal(await p.evaluate(() => document.activeElement.classList.contains('contrib-card-comment')), true, '焦點要落在有問題的欄位');
+    await card.locator('.contrib-card-comment').first().fill('內容'); 
+    assert.equal(await attr('.contrib-card-comment', 'aria-invalid'), null, '開始輸入後要拿掉標記');
     assert.ok(!(await card.locator('.status').textContent()).trim(), '同一則錯誤要一併清掉');
 
     // 2. 作者連結格式錯：展開摺疊、標在 #authorUrl，不是卡片上的「儲存失敗」
     await p.locator('#authorUrl').evaluate(el => { el.type = 'text'; el.value = 'ftp://x'; });
-    assert.equal(await p.locator('#contribModal details.author-link').evaluate(el => el.open), false, '前提：摺疊原本是收起的');
-    await card.locator('.c-send').click(); await p.waitForTimeout(200);
-    assert.equal(await p.locator('#contribModal details.author-link').evaluate(el => el.open), true, '作者連結有錯時要展開摺疊');
+    assert.equal(await p.locator('#contribModal details.contrib-author-link').evaluate(el => el.open), false, '前提：摺疊原本是收起的');
+    await card.locator('.contrib-card-send').click(); await p.waitForTimeout(200);
+    assert.equal(await p.locator('#contribModal details.contrib-author-link').evaluate(el => el.open), true, '作者連結有錯時要展開摺疊');
     assert.equal(await p.locator('#authorUrl').getAttribute('aria-invalid'), 'true', '作者連結欄要標 aria-invalid');
     assert.equal(await p.evaluate(() => document.activeElement.id), 'authorUrl', '焦點要落在作者連結欄');
     assert.ok((await card.locator('.status').textContent()).includes('http'), '訊息要是連結格式提示，不是儲存失敗：' + await card.locator('.status').textContent());

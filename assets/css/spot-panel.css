@@ -81,15 +81,15 @@
      探到弧線外面的部分直接消失。
    - inset 要用負值（-10px）：背景圖只畫得到自己這個盒子裡面，盒子不先往外撐開，
      background-position 再怎麼調都出不去。撐開 10px 就等於角標最多可以外掛 10px。
-     這個值不能再加大：#panel 跟 .tr-group 都貼在畫面右緣 right:14px，外掛距離一超過
+     這個值不能再加大：#panel 跟 .topright-group 都貼在畫面右緣 right:14px，外掛距離一超過
      14px，角標就會頂到瀏覽器視窗邊緣被切掉——那是視窗在裁，不是 CSS 裁得到的。
      圓角本身有 22px 半徑，外掛 10px 時角標露在輪廓外的面積已經很明顯，不需要更多。
    - 容器自己不能有 overflow:hidden，有的話子元素一律被裁回圓角形狀。#panel 跟
      .floatcard 需要裁內容，所以改用 overflow:clip + overflow-clip-margin 放行（見上面
-     #panel 的 overflow 說明）；.dialog-box 跟 .tr-group 本來就沒有 overflow，不用處理。
+     #panel 的 overflow 說明）；.dialog-box 跟 .topright-group 本來就沒有 overflow，不用處理。
 
    下面這三行（40px 正方形、bottom right、no-repeat）在四個套用覆蓋層的容器
-   （#panel、.floatcard、.dialog-box、.tr-group）必須完全一致，改一個就要四個一起改，
+   （#panel、.floatcard、.dialog-box、.topright-group）必須完全一致，改一個就要四個一起改，
    不然同一張角標在不同容器會長得不一樣大、位置也對不齊：
    - background-size 用「固定像素正方形」而不是 100% 100%：圖是正方形 viewBox，
      100% 100% 會被容器的高寬比拉成長方形——瘦高的容器（控制卡）角標會被拉得又細又長，
@@ -986,7 +986,7 @@
   line-height: 1.6
 }
 
-.photo-editor .c-lab {
+.photo-editor .contrib-card-label {
   font-size: 0.6875rem;
   color: var(--muted);
   margin: 8px 0 4px;

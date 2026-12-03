@@ -59,7 +59,7 @@
 
 /* ---------- 版權標註（MapLibre 的 CreditControl，見 maplibre-engine.js；內容來自 map-engine.js 的 buildCredit()）---------- */
 /* 只置中版權條，保留其他右下角控制項的位置。 */
-.cr-bar {
+.copyright-bar {
   position: fixed;
   left: 50%;
   bottom: 14px;
@@ -85,21 +85,21 @@
   flex-wrap: wrap
 }
 
-.cr-bar i {
+.copyright-bar i {
   margin: 0 1px
 }
 
-.cr-bar a {
+.copyright-bar a {
   color: var(--muted) !important;
   text-decoration: none
 }
 
 /* 版權：外部（義務標註）與自家連結分組——大螢幕豎線分隔，小螢幕換行加橫線 */
-.cr-ext, .cr-own {
+.copyright-ext, .copyright-own {
   white-space: normal
 }
 
-.cr-sep {
+.copyright-sep {
   width: 1px;
   align-self: stretch;
   background: var(--line);
@@ -107,22 +107,22 @@
 }
 
 @media (max-width: 560px) {
-  .cr-bar {
+  .copyright-bar {
     flex-direction: column
   }
 
-  .cr-sep {
+  .copyright-sep {
     width: 60%;
     height: 1px;
     align-self: center;
     margin: .3em 0
   }
 
-  /* .cr-bar 沒設寬度、靠內容撐開（shrink-to-fit）——不夠寬蓋外部義務標註那一整行，容器就會被
+  /* .copyright-bar 沒設寬度、靠內容撐開（shrink-to-fit）——不夠寬蓋外部義務標註那一整行，容器就會被
      撐到跟那行一樣寬，比較短的自家連結那一行只好在那個寬度裡置中，兩側就留一大片空白。反正
-     文字本來就會自動換行（見上面 .cr-ext 的 white-space:normal），把這行的寬度限縮住逼它換成
+     文字本來就會自動換行（見上面 .copyright-ext 的 white-space:normal），把這行的寬度限縮住逼它換成
      兩三行，容器改跟著換行後的寬度縮小，兩側空白自然跟著消失 */
-  .cr-ext {
+  .copyright-ext {
     max-width: min(55vw, 170px);
     display: inline-block
   }
