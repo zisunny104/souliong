@@ -30,6 +30,20 @@
     background: var(--line)
   }
 
+  /* 手機（粗指標）上把手可點高度約 36：往下多出的 16 點用負 margin 抵銷，標題列位置不變。
+     那一段本來就是標題列（標題列同樣能拖曳），所以拖曳行為沒變 */
+  @media (pointer: coarse) {
+    #panel.sl-audio.sl-has-audio .sl-mp-handle {
+      height: 36px;
+      margin-bottom: -16px;
+      position: relative;
+      z-index: 1;
+      align-items: flex-start;
+      padding-top: 8px;
+      box-sizing: border-box
+    }
+  }
+
   /* 中卡／全卡／迷你列三個狀態全靠拖曳把手切換，不留 X 或展開切換鈕（.p-expand 本來就已經
      在手機版隱藏）：把手往下滑到底呼叫既有的 App.closePanel() 退回迷你列（見 sound-player.js
      buildHandle()），不是另外做一套關閉邏輯。 */
