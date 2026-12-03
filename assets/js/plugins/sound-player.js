@@ -77,6 +77,7 @@
         else this.mapApp.closePanel();
       });
       handle.addEventListener('pointerup', () => { startY = null; });
+      handle.addEventListener('pointercancel', () => { startY = null; });
       handle.addEventListener('click', () => { if (!moved) this.toggleSize(); });
       // 鍵盤等效：上下滑動手勢分別對應方向鍵，Enter/Space 對應點擊（切換全卡／中卡）
       handle.addEventListener('keydown', ev => {
@@ -161,6 +162,7 @@
         if (dy < -30 || dy / dt < -0.5 || !moved) { this.setSize('full'); return; }
         if (dy > 30 || dy / dt > 0.5) this.mapApp.closePanel();
       });
+      el.addEventListener('pointercancel', () => { startY = null; });
     }
 
     /* .p-head 下滑收合成中卡，只做下滑、不做點擊（標題文字／編輯鈕本來就要點擊閱讀，
@@ -183,6 +185,7 @@
         startY = null;
         if (dy > 30 || dy / dt > 0.5) this.setSize('medium');
       });
+      el.addEventListener('pointercancel', () => { startY = null; });
     }
 
     /* 迷你列點擊會重開，這裡加上滑手勢（門檻同 attachMediumGesture）。手勢達標時標記
@@ -203,6 +206,7 @@
         startY = null;
         if (dy < -30 || dy / dt < -0.5) { swiped = true; this.reopen(); }
       });
+      el.addEventListener('pointercancel', () => { startY = null; });
       el.addEventListener('click', ev => {
         if (ev.target.closest(IGNORE)) return;
         if (swiped) return;
@@ -439,6 +443,7 @@
       // 寫入的 style.width 輪流觸發強制重排（layout thrashing），拖曳期間位置不會變不需要重量。
       bar.addEventListener('pointermove', ev => { if (dragging) seek(ev.clientX); });
       bar.addEventListener('pointerup', () => { dragging = false; rect = null; });
+      bar.addEventListener('pointercancel', () => { dragging = false; rect = null; });
       // 鍵盤等效：左右／上下鍵各跳 5 秒，Home/End 跳到頭尾，取代僅能用滑鼠拖曳的操作
       bar.addEventListener('keydown', ev => {
         const a = this.audioEl;

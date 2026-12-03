@@ -1907,6 +1907,7 @@ window.MapApp = (() => {
     bar.addEventListener('pointerdown', ev => { dragging = true; bar.setPointerCapture(ev.pointerId); seek(ev.clientX); });
     bar.addEventListener('pointermove', ev => { if (dragging) seek(ev.clientX); });
     bar.addEventListener('pointerup', () => { dragging = false; });
+    bar.addEventListener('pointercancel', () => { dragging = false; });
     if (itemNum != null) bindAudioPlayState(audio, itemNum);
     return audio;
   }

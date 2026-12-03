@@ -120,6 +120,9 @@
   opacity: 1
 }
 }
+#lb .cap .lb-info-i:active {
+  opacity: 1
+}
 
 #lb .cap .lb-txt {
   white-space: pre-wrap;
@@ -167,6 +170,9 @@
   background: rgba(255, 255, 255, .24)
 }
 }
+#lb .cap .entry-footer .entry-icon-action:active {
+  background: rgba(255, 255, 255, .24)
+}
 
 #lb .cap .lb-actions .del-btn {
   font-size: 0.6875rem;
@@ -181,6 +187,9 @@
 #lb .cap .lb-actions .del-btn:hover {
   text-decoration: underline
 }
+}
+#lb .cap .lb-actions .del-btn:active {
+  text-decoration: underline
 }
 
 #lb .photo-editor {
