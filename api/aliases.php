@@ -83,12 +83,6 @@ function souliong_url_registry(?array $cfg = null, bool $fresh = false): array
     return $cache = $reg;
 }
 
-/** 任何名字（內部代號／公開代號／別名）→ 內部代號；找不到回 null */
-function souliong_resolve_project(string $name, ?array $cfg = null): ?string
-{
-    return souliong_url_registry($cfg)['names'][$name] ?? null;
-}
-
 /** 內部代號 → 網址上要用的公開代號（沒設定或不存在就原樣回傳） */
 function souliong_public_slug(string $id, ?array $cfg = null): string
 {
