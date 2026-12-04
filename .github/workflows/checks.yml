@@ -1,0 +1,19 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checkall:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # 不含瀏覽器的檢查（語法、權限、內容、嵌入、命名）；需要 Chromium 的 tools/*check.js 見 docs/EXTENDING.md，在本機跑
+      - run: cp api/config.example.php api/config.php
+      - run: php tools/checkall.php
