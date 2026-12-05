@@ -1358,6 +1358,14 @@ window.MapApp = (() => {
     if (top === Infinity) root.style.removeProperty('--sheet-top');
     else root.style.setProperty('--sheet-top', Math.round(top) + 'px');
   }
+  // 右上角按鈕群的寬度（語言、身分、嵌入等，隨功能與語言變動），展開的左上卡要讓開它
+  function watchTopright() {
+    const group = document.getElementById('topright');
+    if (!group || !window.ResizeObserver) return;
+    const sync = () => document.documentElement.style.setProperty('--topright-w', Math.ceil(group.getBoundingClientRect().width) + 'px');
+    new ResizeObserver(sync).observe(group);
+    sync();
+  }
   function watchSheetTop() {
     if (EMBED || BARE) return;
     const panel = document.getElementById('panel');
@@ -2500,6 +2508,28 @@ window.MapApp = (() => {
         if (navigateInSite(link.getAttribute('href'))) event.preventDefault();
       });
     }
+    // 左上卡的寬高變化（展開目錄、收合、手機上被點位卡讓位）用 Web Animations 補間：
+    // mutate 先照常改好 class 並量出新尺寸，再從舊尺寸補到新尺寸。收合時內容在動畫期間保留，結束才真正隱藏。
+    // 偏好減少動態、尺寸沒變、或瀏覽器不支援時直接套用。
+    let morphing = null;
+    const morphCard = (mutate, collapsing) => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !controls.animate) { mutate(); return; }
+      if (morphing) { morphing.cancel(); morphing = null; }
+      const body = document.getElementById('controlsBody');
+      const w0 = controls.getBoundingClientRect().width, h0 = controls.getBoundingClientRect().height;
+      mutate();
+      const w1 = controls.getBoundingClientRect().width, h1 = controls.getBoundingClientRect().height;
+      if (Math.abs(w1 - w0) < 1 && Math.abs(h1 - h0) < 1) return;
+      if (collapsing && body) body.style.display = 'flex';
+      const anim = controls.animate(
+        [{ width: w0 + 'px', height: h0 + 'px' }, { width: w1 + 'px', height: h1 + 'px' }],
+        { duration: 240, easing: 'cubic-bezier(.2, .75, .3, 1)' }
+      );
+      morphing = anim;
+      const done = () => { if (morphing === anim) morphing = null; if (body) body.style.display = ''; };
+      anim.onfinish = done; anim.oncancel = done;
+    };
     const directoryExpand = document.getElementById('directoryExpandBtn');
     const setDirectoryExpanded = expanded => {
       if (!directoryExpand) return;
@@ -2514,12 +2544,16 @@ window.MapApp = (() => {
       }
       directoryExpand.onclick = () => {
         controls.classList.add('ctl-directory-resizable');
-        setDirectoryExpanded(directoryExpand.getAttribute('aria-pressed') !== 'true');
+        const next = directoryExpand.getAttribute('aria-pressed') !== 'true';
+        morphCard(() => setDirectoryExpanded(next));
       };
     }
     document.getElementById('collapseBtn').onclick = function () {
-      const c = controls.classList.toggle('collapsed');
-      if (c) setDirectoryExpanded(false);
+      const c = !controls.classList.contains('collapsed');
+      morphCard(() => {
+        controls.classList.toggle('collapsed', c);
+        if (c) setDirectoryExpanded(false);
+      }, c);
       this.innerHTML = chevron(c);
       lsSet('ctlCollapsed', c ? '1' : '0');
     };
@@ -2530,12 +2564,12 @@ window.MapApp = (() => {
     onHook('panelOpen', () => {
       if (keepExpandedOnce) { keepExpandedOnce = false; return; }
       if (!window.matchMedia(MOBILE_MQ).matches || controls.classList.contains('collapsed')) return;
-      controls.classList.add('collapsed');
-      setDirectoryExpanded(false);
+      morphCard(() => { controls.classList.add('collapsed'); setDirectoryExpanded(false); }, true);
       document.getElementById('collapseBtn').innerHTML = chevron(true);
     });
 
     watchSheetTop();
+    watchTopright();
     // iOS Safari 要頁面上有 touchstart 監聽，按鈕的 :active（按下回饋）才會在手指按下當下套用；空的被動監聽不影響捲動
     document.addEventListener('touchstart', () => {}, { passive: true });
 
