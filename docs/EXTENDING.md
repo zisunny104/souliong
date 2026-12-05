@@ -638,6 +638,7 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 | `tapcheck.js` | 手機上小圖示鈕、標題、隱私權連結的可點範圍 |
 | `layoutcheck.js`、`ctlheightcheck.js` | 小螢幕左上卡與底部卡片的版面、讓位與高度 |
 | `directorymotioncheck.js` | 左上卡展開目錄與收合：各種視窗寬度都有明顯變化且不蓋右上角按鈕群、寬高補間、收合時內容保留到結束、減少動態直接套用 |
+| `panelgridcheck.js` | 點位卡展開成大卡片時，聲音區塊多欄（1280 兩欄以上、1920 三欄以上）、文字區塊占滿一列、順序正確、縮回單欄 |
 | `sheetcheck.js`、`motioncheck.js` | 聲音卡拖曳跟手、吸附與把手範圍；圖示鈕按下回饋 |
 | `iconcheck.js` | 展開／收合圖示與標籤跟狀態一致 |
 | `eggcheck.js` | 只有主標題連點會啟動品牌彩蛋 |
