@@ -653,8 +653,8 @@
     syncProgress() {
       const a = this.audioEl;
       const ratio = (a && a.duration) ? Math.min(1, a.currentTime / a.duration) : 0;
-      this.mediumFill.style.transform = 'scaleX(' + ratio + ')';
-      this.miniFill.style.transform = 'scaleX(' + ratio + ')';
+      this.mediumFill.style.setProperty('--progress', ratio);
+      this.miniFill.style.setProperty('--progress', ratio);
       this.mediumCur.textContent = a ? this.mapApp.fmtDur(a.currentTime) : '0:00';
       this.mediumDur.textContent = (a && a.duration) ? this.mapApp.fmtDur(a.duration) : (this.knownDurs.get(a) || '');
       const dur = (a && a.duration) ? a.duration : 0;

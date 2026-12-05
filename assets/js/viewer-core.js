@@ -1992,7 +1992,7 @@ window.MapApp = (() => {
     audio.addEventListener('pause', () => { icon.className = 'fa-solid fa-play'; });
     audio.addEventListener('ended', () => { icon.className = 'fa-solid fa-play'; });
     audio.addEventListener('timeupdate', () => {
-      if (audio.duration) fill.style.transform = 'scaleX(' + Math.min(1, audio.currentTime / audio.duration) + ')';
+      if (audio.duration) fill.style.setProperty('--progress', Math.min(1, audio.currentTime / audio.duration));
       curEl.textContent = fmtDur(audio.currentTime);
     });
     audio.addEventListener('loadedmetadata', () => { if (!durEl.textContent && audio.duration) durEl.textContent = fmtDur(audio.duration); });
@@ -2002,7 +2002,7 @@ window.MapApp = (() => {
       const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
       if (!audio.duration) return;
       audio.currentTime = ratio * audio.duration;
-      fill.style.transform = 'scaleX(' + ratio + ')';
+      fill.style.setProperty('--progress', ratio);
       curEl.textContent = fmtDur(audio.currentTime);
     };
     bar.addEventListener('pointerdown', ev => { dragging = true; bar.setPointerCapture(ev.pointerId); seek(ev.clientX); });
