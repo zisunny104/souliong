@@ -638,12 +638,14 @@ CSS 全部前綴 `.stat-card .col`，因為要蓋過同層的 `.stat-card .col o
 | `tapcheck.js` | 手機上小圖示鈕、標題、隱私權連結的可點範圍 |
 | `layoutcheck.js`、`ctlheightcheck.js` | 小螢幕左上卡與底部卡片的版面、讓位與高度 |
 | `directorymotioncheck.js` | 左上卡展開目錄與收合：各種視窗寬度都有明顯變化且不蓋右上角按鈕群、寬高補間、收合時內容保留到結束、減少動態直接套用 |
+| `panelgridcheck.js` | 點位卡展開成大卡片時，聲音區塊多欄（1280 兩欄以上、1920 三欄以上）、文字區塊占滿一列、順序正確、縮回單欄 |
 | `sheetcheck.js`、`motioncheck.js` | 聲音卡拖曳跟手、吸附與把手範圍；圖示鈕按下回饋 |
 | `iconcheck.js` | 展開／收合圖示與標籤跟狀態一致 |
 | `eggcheck.js` | 只有主標題連點會啟動品牌彩蛋 |
 | `viewtransitioncheck.js` | 重置視角與定位的緩動時間與曲線（不需要瀏覽器） |
 | `displaycheck.js`、`contributionuicheck.js` | 顯示、投稿操作列、精選預覽、嵌入投稿等整體流程 |
 | `panelresizecheck.js` | 點位卡展開與縮回大卡片：寬度單調補間、內容欄數不在動畫中途跳動、內容不超出卡片、動畫途中再按、減少動態直接套用 |
+| `lightboxcheck.js` | 燈箱底部說明列：照片區塊沒有署名與說明時只剩 i 鈕（不畫空卡片、不出現捲軸）、展開照片資訊回到說明卡、背景夠暗 |
 | `namingcheck.js` | 命名規範（見 [`NAMING.md`](NAMING.md)），已併入 `checkall` |
 
 以下三支要額外環境，不在預設流程裡：
