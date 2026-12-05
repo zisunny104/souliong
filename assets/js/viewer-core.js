@@ -1591,17 +1591,29 @@ window.MapApp = (() => {
     return true;
   }
   // 電腦版：點位卡片在「預設寬度」與「接近全螢幕的大卡片」之間切換（狀態保留到下次開啟）
+  // 寬度用 Web Animations 補間，動畫期間內部排版固定在最終寬度（#panel.is-resizing，見 spot-panel.css）：
+  // 只有外框在長大或縮小，內容（照片牆、聲音區塊的欄數）一次排好，不會在動畫中途換欄而跳動。
+  let panelMorph = null;
   function togglePanelSize() {
     const p = document.getElementById('panel');
+    let w0 = p.getBoundingClientRect().width;
+    if (panelMorph) { const m = panelMorph; panelMorph = null; m.onfinish = m.oncancel = null; m.cancel(); }   // 動畫途中又按：從目前寬度接著走
+    p.classList.add('is-resizing');
     const wide = p.classList.toggle('wide');
+    const w1 = p.getBoundingClientRect().width;
     const btn = p.querySelector('.p-expand');
     if (btn) {
       btn.title = t(wide ? 'collapse_panel' : 'expand_panel');
       btn.setAttribute('aria-label', btn.title);
       btn.innerHTML = '<i class="fa-solid ' + (wide ? 'fa-down-left-and-up-right-to-center' : 'fa-up-right-and-down-left-from-center') + '" aria-hidden="true"></i>';
     }
-    // 寬度動畫結束後觸發 resize，讓卡片內的迷你地圖重算尺寸
-    setTimeout(() => window.dispatchEvent(new Event('resize')), 320);
+    // 結束後觸發 resize，讓卡片內的迷你地圖重算尺寸
+    const finish = () => { p.classList.remove('is-resizing'); p.style.removeProperty('--panel-inner-w'); window.dispatchEvent(new Event('resize')); };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !p.animate || Math.abs(w1 - w0) < 1) { finish(); return; }
+    p.style.setProperty('--panel-inner-w', p.clientWidth + 'px');
+    const anim = p.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: 280, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    panelMorph = anim;
+    anim.onfinish = anim.oncancel = () => { if (panelMorph === anim) panelMorph = null; finish(); };
   }
   function resetSpotEditor() {
     const el = document.getElementById('spotEditor');
