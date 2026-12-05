@@ -2,7 +2,7 @@
 #lb {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, .92);
+  background: rgba(0, 0, 0, .96);   /* 下面的頁面（版權列、卡片文字）只留一點點，不干擾照片與說明列 */
   display: none;
   align-items: center;
   justify-content: center;
@@ -85,6 +85,28 @@
   background: rgba(20, 20, 20, .72);
   border-radius: var(--r-md);
   padding: 10px 40px 10px 14px; /* 右側 40px 留給 i 鈕 */
+  scrollbar-width: thin;        /* 內容超過 30vh 要捲動時用細的淡色捲軸，不用瀏覽器預設的白底箭頭捲軸 */
+  scrollbar-color: rgba(255, 255, 255, .45) transparent;
+}
+
+/* 沒有署名、說明與頁尾（例如沒開點位署名、也沒寫說明的照片區塊）時，說明列只剩一顆 i 鈕：
+   不畫卡片，只留一顆圓形按鈕。否則卡片矮過 i 鈕（32 點）而出現捲軸，看起來是一個空盒子加箭頭。
+   展開照片資訊後就回到一般說明卡（viewer-core.js 在切換時拿掉這個 class）。 */
+#lb .cap.is-icon-only {
+  background: transparent;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  overflow: visible
+}
+
+#lb .cap.is-icon-only .lb-info-i {
+  position: static;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, .72);
+  opacity: .9
 }
 
 #lb .cap:empty {

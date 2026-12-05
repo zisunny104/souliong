@@ -2243,12 +2243,16 @@ window.MapApp = (() => {
     if (!e.spotBlock) entryActionFns.forEach(fn => { const el = fn(e); if (el?.dataset.entryLink) cap.querySelector('.lb-link-actions').appendChild(el); });
     if (!e.spotBlock) { const footer = cap.querySelector('.entry-footer'); footer.insertBefore(citationButton(e), footer.querySelector('.entry-license')); }
     contentHeadingLevels(cap, 2);
+    // 只剩 i 鈕（沒有署名、說明、頁尾）時不畫說明卡；展開照片資訊後才回到卡片
+    const iconOnly = !who && !txt && !!e.spotBlock;
+    cap.classList.toggle('is-icon-only', iconOnly);
     const ib = cap.querySelector('#lbInfoBtn');
     if (ib) ib.onclick = (ev) => {
       ev.stopPropagation();
       const box = cap.querySelector('#lbInfo');
       if (box.style.display === 'none') { box.innerHTML = photoInfoHtml(e); box.style.display = ''; feature('info'); }
       else { box.style.display = 'none'; box.innerHTML = ''; }
+      cap.classList.toggle('is-icon-only', iconOnly && box.style.display === 'none');
     };
     const eb = cap.querySelector('#lbEditBtn');
     if (eb) eb.onclick = (ev) => { ev.stopPropagation(); toggleLightboxEditor(e); };
