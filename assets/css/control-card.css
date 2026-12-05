@@ -278,8 +278,15 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   display: none;
 }
 
-/* 右邊的點位卡寬 372、兩側各留 14、中間留 12，展開寬度不蓋到它（平板約 768 寬時原本會重疊） */
+/* 展開寬度：最寬 540，右邊要讓出右上角按鈕群（--topright-w，由 viewer-core.js 量，沒量到先用 250）
+   和兩側各 14、中間 12 的間距。
+   原本一律讓出右邊點位卡的位置（寬 372），視窗 641 到 692 寬時展開寬度剛好等於 280（完全沒變化）、
+   693 到 720 寬也只多 28 點以內。現在只在點位卡開著時才讓出它的位置。 */
 #controls.ctl-directory-expanded {
+  width: min(540px, max(280px, calc(100vw - 40px - var(--topright-w, 250px))));
+}
+
+body:has(#panel.open) #controls.ctl-directory-expanded {
   width: min(540px, max(280px, calc(100vw - 412px)));
 }
 
@@ -327,12 +334,6 @@ a.btn, a.btn:hover, a.icon-btn, a.icon-btn:hover { text-decoration: none; }
   @keyframes ctl-directory-reveal {
     from { opacity: 0; transform: translateY(-3px); }
     to { opacity: 1; transform: translateY(0); }
-  }
-}
-
-@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
-  #controls.ctl-directory-resizable {
-    transition: width 240ms var(--ease-out);
   }
 }
 
