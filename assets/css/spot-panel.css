@@ -43,6 +43,18 @@
   color: var(--fg);
 }
 
+/* 展開、縮回大卡片的寬度動畫期間（viewer-core.js togglePanelSize）：寬度由 Web Animations 補間，
+   這裡暫停 CSS 的 transition，並把內部排版固定在最終寬度，內容不會在動畫中途換欄而跳動 */
+#panel.is-resizing {
+  transition: none
+}
+
+#panel.is-resizing > .p-head,
+#panel.is-resizing > .p-body {
+  width: var(--panel-inner-w);
+  box-sizing: border-box
+}
+
 /* 進場用減速曲線：手指一放就立刻動起來，後段才慢下來；離場維持上面的標準曲線 */
 #panel.open {
   transition-timing-function: var(--ease-out), ease-out, var(--ease-out);
