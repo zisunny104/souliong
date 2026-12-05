@@ -158,6 +158,25 @@
   margin-bottom: 0
 }
 
+/* 大卡片時點位內容的聲音區塊也排成多欄（依順序由左到右、由上到下）；文字等其他區塊占滿一整列。
+   用 :not(.sc-editing) 是因為編輯模式靠 .story.sc-editing .sc-list { display: none } 藏起唯讀清單，
+   這裡的 display: grid 比它優先，不排除就會讓編輯中的唯讀清單跑出來。 */
+#panel.wide .story:not(.sc-editing) .sc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+  align-items: start
+}
+
+#panel.wide .story:not(.sc-editing) .sc-block+.sc-block {
+  margin-top: 0
+}
+
+#panel.wide .story:not(.sc-editing) .sc-block:not(.sc-block-audio),
+#panel.wide .story:not(.sc-editing) .sc-list > .story-body {
+  grid-column: 1 / -1
+}
+
 @media (max-width:640px) {
   #panel {
     top: auto;
