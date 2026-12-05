@@ -320,7 +320,9 @@
 .sound-medium-fill {
   position: absolute;
   inset: 0;
-  width: 0;
+  /* 進度用 transform: scaleX 而不是 width：只在合成層處理，不觸發排版（播放每秒數次、拖曳時每次移動都會更新） */
+  transform: scaleX(0);
+  transform-origin: left center;
   border-radius: inherit;
   background: var(--accent);
   pointer-events: none
@@ -389,7 +391,9 @@
 .sound-mini-fill {
   position: absolute;
   inset: 0;
-  width: 0;
+  /* 進度用 transform: scaleX 而不是 width：只在合成層處理，不觸發排版（播放每秒數次、拖曳時每次移動都會更新） */
+  transform: scaleX(0);
+  transform-origin: left center;
   background: var(--accent)
 }
 
