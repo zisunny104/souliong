@@ -320,9 +320,9 @@
 .sound-medium-fill {
   position: absolute;
   inset: 0;
-  /* 進度用 transform: scaleX 而不是 width：只在合成層處理，不觸發排版（播放每秒數次、拖曳時每次移動都會更新） */
-  transform: scaleX(0);
-  transform-origin: left center;
+  /* 進度用 clip-path 裁掉右邊，而不是 width：不觸發排版，而且裁切時兩端圓角照原樣（用 scaleX 縮放會把圓角壓扁，小進度時變成方塊）。
+     --progress 是 0 到 1，由 viewer-core.js／sound-player.js 寫入 */
+  clip-path: inset(0 calc((1 - var(--progress, 0)) * 100%) 0 0 round 999px);
   border-radius: inherit;
   background: var(--accent);
   pointer-events: none
@@ -391,9 +391,9 @@
 .sound-mini-fill {
   position: absolute;
   inset: 0;
-  /* 進度用 transform: scaleX 而不是 width：只在合成層處理，不觸發排版（播放每秒數次、拖曳時每次移動都會更新） */
-  transform: scaleX(0);
-  transform-origin: left center;
+  /* 進度用 clip-path 裁掉右邊，而不是 width：不觸發排版，而且裁切時兩端圓角照原樣（用 scaleX 縮放會把圓角壓扁，小進度時變成方塊）。
+     --progress 是 0 到 1，由 viewer-core.js／sound-player.js 寫入 */
+  clip-path: inset(0 calc((1 - var(--progress, 0)) * 100%) 0 0);
   background: var(--accent)
 }
 
