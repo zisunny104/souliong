@@ -1476,12 +1476,17 @@ if (!$authed) {
           need_sitewide_primary('primary_only_import_msg');
           require_once __DIR__ . '/zip.php';
           $imported = 0;
+          $skipped = [];
+          // 超過 post_max_size 時 PHP 會整包丟掉，$_POST 與 $_FILES 都是空的，走不到這裡；這裡接的是單檔超限與傳輸中斷
+          if (($_FILES['backup']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            error_page(422, $t('import_failed_title'), $t('import_upload_failed_msg'), Route::manager('', 'tools'), $t('back_to_admin'));
+          }
           if (isset($_FILES['backup']) && $_FILES['backup']['error'] === UPLOAD_ERR_OK) {
             $mode = ($_POST['mode'] ?? 'merge') === 'replace' ? 'replace' : 'merge';
             // 只接受 projects/、data/pins.json 底下、無 .. 的安全路徑
             $accept = fn($nm) => strpos(str_replace('\\', '/', (string)$nm), '..') === false
               && preg_match('#^(projects/[A-Za-z0-9_./-]+|data/pins\.json)$#', str_replace('\\', '/', (string)$nm));
-            $entries = zip_unpack($_FILES['backup']['tmp_name'], $accept);
+            $entries = zip_unpack($_FILES['backup']['tmp_name'], $accept, 64 * 1024 * 1024, 200 * 1024 * 1024, $skipped);
             foreach (array_keys($entries) as $nm) {
               if (preg_match('#^projects/([a-z0-9_-]+)/#', str_replace('\\', '/', $nm), $mm)) {
                 $dir = project_dir($cfg, $mm[1]);
@@ -1497,6 +1502,16 @@ if (!$authed) {
                 ? (@getimagesizefromstring($content)['mime'] ?? '') === 'image/webp'
                 : is_array(json_decode($content, true));
               if ($valid) @file_put_contents($dest, $content, LOCK_EX);
+            }
+            // 說明頁、標記圖、專案自己的圖層、主題包、3D 模型：只收靜態資源副檔名；合併只補缺的
+            foreach ($entries as $nm => $content) {
+              $nm = str_replace('\\', '/', $nm);
+              if (!preg_match('#^projects/([a-z0-9_-]+)/(pages\.json|pinmark\.(?:webp|jpg)|(?:layers|packs|regions3d)/[A-Za-z0-9_./-]+\.(?:json|png|jpg|jpeg|webp|css|woff2?|ttf|otf|glb|pbf))$#', $nm, $mm)) continue;
+              if (strpos($mm[2], '/.') !== false) continue;
+              $dest = project_dir($cfg, $mm[1]) . '/' . $mm[2];
+              if ($mode !== 'replace' && is_file($dest)) continue;
+              if (!is_dir(dirname($dest))) @mkdir(dirname($dest), 0775, true);
+              @file_put_contents($dest, $content, LOCK_EX);
             }
             // 1) 資料（jsonl）：spots.jsonl／entries.jsonl 各自獨立比對、各自寫回對應路徑
             // （見 store.php 的 store_file()——備份的匯出本來就是整資料夾打包，兩個檔名都會在 zip 裡）。
@@ -1573,6 +1588,9 @@ if (!$authed) {
               }
             }
             audit_log($cfg, $auditWho(), 'import', null, $mode . ', +' . $imported . ' 筆');
+            if ($skipped) {
+              error_page(200, $t('import_partial_title'), sprintf($t('import_skipped_msg'), count($skipped), implode('、', array_slice($skipped, 0, 5))), Route::manager('', 'tools'), $t('back_to_admin'));
+            }
           }
           header('Location: ' . Route::manager('', 'tools'));
           exit;
