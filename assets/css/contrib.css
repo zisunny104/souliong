@@ -426,8 +426,6 @@
 .contrib-modal .contrib-modal-field > span { color: var(--fg); }
 .contrib-modal .contrib-modal-field input,
 .contrib-modal .contrib-modal-field select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--fg-base); font: inherit; }
-.contrib-modal .contrib-modal-field input:focus-visible,
-.contrib-modal .contrib-modal-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .contrib-modal .contrib-license-summary { display: flex; flex-wrap: wrap; gap: 4px 12px; line-height: 1.5; }
 .contrib-modal .contrib-license-summary > span { flex: 1 1 240px; }
 .contrib-modal .contrib-license-summary a { color: var(--fg); text-underline-offset: 3px; }

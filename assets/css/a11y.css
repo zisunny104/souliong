@@ -1,0 +1,30 @@
+/*
+ * Souliong 的無障礙樣式。焦點樣式集中在這裡，不在各頁面與元件另外寫。
+ * 顏色只用主題變數 --accent 與 --bg，換主題包或深淺色時自動跟著走。
+ */
+
+/*
+ * 鍵盤焦點：由內到外是 2px 留白、框線、淡光暈。
+ * :focus-visible 只在鍵盤操作時出現；:where() 讓權重維持最低。
+ * 本檔要排在其他樣式之後載入。
+ */
+:where(a[href], button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"], canvas)):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 8px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* 外層容器會裁切的元件改往內畫 */
+.p-nav-item:focus-visible,
+.ctl-directory-section button:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+/* 燈箱底是深色半透明，改用白色，不然淺色主題的強調色看不見 */
+#lb :where(a[href], button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, .18);
+}

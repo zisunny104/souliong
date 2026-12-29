@@ -264,6 +264,7 @@ if ($hasAudioKind || $mod('contentEdit')) {
 }
 if ($submit) $cssFiles[] = 'embed-submit';
 if ($bare) $cssFiles[] = 'embed-bare';   // 排在最後：蓋掉前面各檔的浮層與版權樣式
+$cssFiles[] = 'a11y';
 foreach ($cssFiles as $f) {
 ?>
 <link rel="stylesheet" href="<?= $assetUrl("assets/css/$f.css") ?>">

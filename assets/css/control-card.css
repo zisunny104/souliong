@@ -435,11 +435,6 @@ body:has(#panel.open) #controls.ctl-directory-expanded {
   background: var(--hover-strong);
 }
 
-.ctl-directory-section button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -4px;
-}
-
 /* ---------- 點位列表（spotList 模組，取代「跳到點位」下拉選單） ---------- */
 .ctl-spot-list {
   display: flex;

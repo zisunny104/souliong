@@ -87,6 +87,7 @@ $closeLabel = $t('nav_sheet_close');
 <link rel="stylesheet" href="<?= $asset('assets/css/control-card.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/css/spot-panel.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/css/navsheet.css') ?>">
+<link rel="stylesheet" href="<?= $asset('assets/css/a11y.css') ?>">
 </head>
 <body class="nsheet-body<?= $embed ? ' nsheet-embed' : '' ?>" data-nsheet-origins="<?= $esc(json_encode($embed ? $origins : [], JSON_UNESCAPED_SLASHES)) ?>">
 <div class="nsheet-backdrop" id="nsheetBackdrop"></div>
