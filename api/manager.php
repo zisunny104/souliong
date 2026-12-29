@@ -885,6 +885,13 @@ if (!$authed) {
           exit;
         }
 
+        // 展區目錄的預覽：回傳過濾後實際會顯示的內容，不寫入
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'preview_exhibit') {
+          $gate(clean_id($_POST['project'] ?? ''), 'edit_meta');
+          $source = $_POST['categoryDirectoryHtml'] ?? '';
+          json_out(['html' => is_string($source) && strlen($source) <= 24000 ? souliong_exhibit_html($source) : '']);
+        }
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'meta') {
           $p = clean_id($_POST['project'] ?? '');
           $gate($p, 'edit_meta', 'error_project_permission_msg', Route::manager($scopeProject, 'access'));
@@ -3754,6 +3761,14 @@ if (!$authed) {
     .contribution-period { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
     .savedtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; padding: 10px 18px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 0.8125rem; }
     .savedtoast[hidden] { display: none; }
+    .exhibit-preview { border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--sp-2) var(--sp-3); max-height: 40vh; overflow: auto; font-size: 0.8125rem; }
+    .exhibit-preview:empty::after { content: "—"; color: var(--muted); }
+    .exhibit-preview img { max-width: 100%; height: auto; }
+    .exhibit-preview[hidden] { display: none; }
+    /* 長表單的儲存列固定在視窗底部，不必捲到最後才按得到 */
+    .metadlg .dlgactions { position: sticky; bottom: calc(var(--sp-5) * -1); background: var(--card); padding: var(--sp-2) 0 var(--sp-5); margin-bottom: calc(var(--sp-5) * -1); z-index: 2; }
+    /* 窄螢幕橫向捲動時，刪除鈕固定在右側 */
+    #rectable td:last-child, #rectable th:last-child { position: sticky; right: 0; background: var(--card); }
     .spotlist { margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-4); }
     .spotlist summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; gap: var(--sp-2); }
     .spotlist ul { list-style: none; margin: 0; padding: 0; }
@@ -4072,6 +4087,8 @@ if (!$authed) {
                   <label class="modrow"><input type="checkbox" name="categoryDirectoryExpanded" value="1" <?= !empty($meta['categoryDirectoryExpanded']) ? 'checked' : '' ?>> <span><?= $t('exhibit_default_expanded') ?></span></label>
                   <label><?= $t('exhibit_html_label') ?><textarea name="categoryDirectoryHtml" rows="10" maxlength="24000" class="mono" spellcheck="false"><?= $esc($meta['categoryDirectoryHtml'] ?? '') ?></textarea></label>
                   <div class="hint"><?= $t('exhibit_html_hint') ?></div>
+                  <div><button type="button" class="btn" data-exhibit-preview><i class="fa-solid fa-eye"></i> <?= $t('preview_btn') ?></button></div>
+                  <div class="exhibit-preview" role="region" aria-label="<?= $t('preview_btn') ?>" hidden></div>
                 </div>
               </details>
 
@@ -5533,6 +5550,19 @@ if (!$authed) {
       document.querySelectorAll('#rectable tr[data-row]').forEach(function(tr) {
         tr.style.display = !v || tr.textContent.toLowerCase().indexOf(v) !== -1 ? '' : 'none';
       });
+    });
+  </script>
+  <script>
+    document.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-exhibit-preview]');
+      if (!btn) return;
+      const form = btn.closest('form'), box = btn.closest('.metasec-body').querySelector('.exhibit-preview');
+      const fd = new FormData();
+      ['csrf', 'project', 'categoryDirectoryHtml'].forEach(k => fd.append(k, form.elements[k].value));
+      fd.append('action', 'preview_exhibit');
+      const res = await fetch(location.href, { method: 'POST', body: fd });
+      box.innerHTML = res.ok ? (await res.json()).html : '';
+      box.hidden = false;
     });
   </script>
   <div class="savedtoast" id="savedToast" role="status" hidden><i class="fa-solid fa-check"></i> <?= $t('saved_toast') ?></div>

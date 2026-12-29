@@ -123,7 +123,8 @@
 
     open() {
       this.returnFocus = document.activeElement;
-      this.mode = 'view';
+      // 還沒有任何頁面時，能編輯的人直接進編輯
+      this.mode = this.canEdit && !this.pages.length ? 'edit' : 'view';
       this.render();
       this.scr.classList.add('open');
       const first = this.scr.querySelector('.pages-tab[aria-selected="true"]') || this.scr.querySelector('#pagesClose');
