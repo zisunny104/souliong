@@ -288,12 +288,13 @@ function accounts_list_with_projects(array $cfg): array {
 
 // ── 舊 PIN 轉換為帳號：primary 產生一次性連結 → 對方輸入舊 PIN 證明本人 → 設 userid/密碼 ──
 // pending token 只記「要轉換哪把舊 PIN」的參照（來源＋id），不複製 PIN 明文，直到啟用當下才去 pins.json 核對。
-function account_migrate_create(array $cfg, string $source, ?string $project, ?string $legacyId, string $suggestedUserid, string $label): array {
+function account_migrate_create(array $cfg, string $source, ?string $project, ?string $legacyId, string $suggestedUserid, string $label, array $perms = []): array {
     $d = accounts_load($cfg);
     $token = bin2hex(random_bytes(16));
     $pending = [
         'token_hash' => hash('sha256', $token),
-        'source' => $source,               // 'bootstrap'｜'primary'｜'project'
+        'source' => $source,               // 'bootstrap'｜'primary'｜'project'｜'invite'（新成員，沒有舊 PIN）
+        'perms' => $perms,                 // 僅 invite：邀請時選定的權限
         'project' => $project,
         'legacy_id' => $legacyId,          // pins.json 該筆的 id（bootstrap 沒有 id，為 null）
         'suggested_userid' => account_userid_dedupe($cfg, $suggestedUserid),
@@ -316,6 +317,7 @@ function account_migrate_find(array $cfg, string $token): ?array {
 }
 /** 核對 pending 指向的舊 PIN 是否等於使用者輸入；同時回傳原本的 perms（僅 project 來源有意義）。 */
 function _account_migrate_check_legacy_pin(array $cfg, array $pending, string $pin): ?array {
+    if ($pending['source'] === 'invite') return (array)($pending['perms'] ?? []);   // 連結本身就是憑證
     if ($pending['source'] === 'bootstrap') {
         return _cfg_primary_pin_match($cfg, $pin) ? [] : null;
     }
@@ -343,7 +345,7 @@ function account_migrate_activate(array $cfg, string $token, string $legacyPin, 
         'userid' => $userid,
         'password_hash' => password_hash($pw, PASSWORD_DEFAULT),
         'label' => $pending['label'] !== '' ? $pending['label'] : account_default_label($userid),
-        'role' => $pending['source'] === 'project' ? 'user' : 'primary',
+        'role' => in_array($pending['source'], ['project', 'invite'], true) ? 'user' : 'primary',
         'created_at' => gmdate('c'),
         'disabled' => false,
         'fail_count' => 0,
@@ -354,8 +356,8 @@ function account_migrate_activate(array $cfg, string $token, string $legacyPin, 
     unset($p);
     accounts_save($cfg, $d);
 
-    if ($pending['source'] === 'project') { project_account_set($cfg, (string)$pending['project'], $acc['id'], $perms); }
-    audit_log($cfg, 'acct:' . $acc['id'], 'migrate_activate', $pending['source'] === 'project' ? (string)$pending['project'] : null, $pending['source'] . ' -> ' . $acc['role']);
+    if (in_array($pending['source'], ['project', 'invite'], true)) { project_account_set($cfg, (string)$pending['project'], $acc['id'], $perms); }
+    audit_log($cfg, 'acct:' . $acc['id'], 'migrate_activate', in_array($pending['source'], ['project', 'invite'], true) ? (string)$pending['project'] : null, $pending['source'] . ' -> ' . $acc['role']);
     return ['ok' => true, 'account' => $acc];
 }
 
