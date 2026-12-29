@@ -376,7 +376,7 @@ if ($pack) {
     <div class="cat" id="panelCat"></div>
     <h2 id="panelTitle"></h2>
     <div class="sub" id="panelSub"></div>
-    <button class="btn small" id="spotEditBtn" type="button" style="display:none" title="<?= htmlspecialchars($t('adjust_location'), ENT_QUOTES) ?>" aria-label="<?= htmlspecialchars($t('adjust_location'), ENT_QUOTES) ?>"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></button>
+    <button class="btn small" id="spotEditBtn" type="button" style="display:none" title="<?= htmlspecialchars($t('edit_spot_btn'), ENT_QUOTES) ?>" aria-label="<?= htmlspecialchars($t('edit_spot_btn'), ENT_QUOTES) ?>"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
     <div class="photo-editor spot-editor" id="spotEditor" style="display:none"></div>
   </div>
   <div class="p-body">

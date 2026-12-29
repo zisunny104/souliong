@@ -15,7 +15,24 @@ require_once __DIR__ . '/routes.php';
  *  spot_append_version() 與其呼叫端都以這份清單為準，不要各自硬編一份欄位名單。 */
 function spot_overridable_fields(): array
 {
-    return ['lat', 'lon', 'content', 'links', 'marker_color'];
+    return ['lat', 'lon', 'content', 'links', 'marker_color', 'title', 'theme', 'cat', 'cat_label', 'color'];
+}
+
+/**
+ * 分類欄位：地圖上已有的分類連標籤與顏色一起沿用，圖例與篩選才對得上；新分類收下送來的標籤與顏色。
+ * @return array{cat:string,cat_label:?string,color:?string}
+ */
+function spot_resolve_category(array $cfg, string $project, $cat, $label, $color): array
+{
+    $cat = preg_replace('/[^a-z0-9_-]/', '', strtolower((string)$cat));
+    foreach (spot_effective_all($cfg, $project) as $s) {
+        if ($cat !== '' && ($s['cat'] ?? null) === $cat && ($s['cat_label'] ?? null) !== null) {
+            return ['cat' => $cat, 'cat_label' => $s['cat_label'], 'color' => $s['color'] ?? null];
+        }
+    }
+    $label = clean_str($label, 30);
+    $color = strtoupper(trim((string)$color));
+    return ['cat' => $cat, 'cat_label' => $label, 'color' => preg_match('/^#[0-9A-F]{6}$/', $color) ? $color : null];
 }
 
 /**

@@ -137,7 +137,7 @@ license, owner_hash, src_hash, contrib_id, contrib_hash, edit_of, created_at
 `spot` 套用跟內容型別完全相同的 `edit_of` 鏈狀版本化，不是另開一套機制：
 
 - **起點**：`api/newspot.php` 附加一筆 `kind:'spot'`、帶 `title`、無 `edit_of`——這是「建立點位」事件。
-- **後續搬移／寫入內容**：`api/editspot.php`（改座標）與 `api/spotcontent.php`（寫入 `content`）各附加一筆
+- **後續搬移／寫入內容**：`api/editspot.php`（改座標、名稱、分類與連結）與 `api/spotcontent.php`（寫入 `content`）各附加一筆
   `kind:'spot'`、帶 `edit_of` 指回起點的 `id` 的紀錄。可覆寫欄位只有 `lat`／`lon`／`content`
   （單一清單見 `spot_overridable_fields()`），伺服器端用 `spot_effective()` 算出目前有效狀態，再以
   `spot_append_version()` 寫一筆稀疏版本紀錄：只帶這次改的欄位，沒提到的欄位不寫、也不會被蓋掉。
@@ -699,7 +699,7 @@ den 單一登入不是新的 `Actor` 種類：`api/accounts.php` 檔尾驗證 de
 |---|---|---|
 | `delete_others` | project | 刪除別人的投稿（`manager.php` 的 `action=delete`；刪點位本身另需 `edit_spots`） |
 | `edit_others` | project | 編輯別人的投稿／照片 |
-| `edit_spots` | project | 改點位位置／內容區塊（`editspot.php`／`spotcontent.php`，見 3.6 節） |
+| `edit_spots` | project | 改點位名稱／分類／位置／內容區塊（`editspot.php`／`spotcontent.php`，見 3.6 節） |
 | `edit_pages` | project | 編輯專案說明頁（`pages.php` 的 save／preview／upload，見第七節 `info-pages.js`；預設關，不回填） |
 | `grant_access` | project | 可建立「管理 PIN」型邀請連結 |
 | `edit_3d_regions` | project | 編輯 3D 模型排除區域 |
