@@ -2006,7 +2006,9 @@ if (!$authed) {
           $attr = trim((string)($_POST['attribution'] ?? ''));
           // 500 而不是 200：帶連結的 attribution 動輒 200 字以上（兩個帶 target/rel 的
           // <a>），砍在 200 會把使用者從沒碰過的欄位默默截斷，正是不該發生的那種資料遺失。
-          if ($attr === '') { unset($manifest['attribution']); } else { $manifest['attribution'] = mb_substr($attr, 0, 500); }
+          if (isset($_POST['attribution']) && !is_array($manifest['attribution'] ?? null)) {
+            if ($attr === '') { unset($manifest['attribution']); } else { $manifest['attribution'] = mb_substr($attr, 0, 500); }
+          }
 
           // 邊界四格：四格全空＝這一層本來就沒有範圍限制（外部圖磚服務就是這樣），不無中生有；
           // 填了就要四格都填、而且要是投影畫得出來的範圍。只填一兩格是打到一半，當成錯誤。
@@ -4005,7 +4007,12 @@ if (!$authed) {
           <label><?= $t('tilecut_opacity_label') ?>
             <input type="number" name="opacity" min="0" max="1" step="any" value="<?= $esc(isset($linfo['opacity']) && is_numeric($linfo['opacity']) ? (string)$linfo['opacity'] : '1') ?>"></label>
           <label><?= $t('tilecut_attr_label') ?>
-            <input name="attribution" maxlength="500" value="<?= $esc($linfo['attribution'] ?? '') ?>"></label>
+            <?php $attrNow = $linfo['attribution'] ?? ''; ?>
+            <?php if (is_array($attrNow)): // 分項版權（含連結）不在這裡改，避免存成單一字串 ?>
+            <input value="<?= $esc(implode('、', array_column($attrNow, 'text'))) ?>" readonly></label>
+            <?php else: ?>
+            <input name="attribution" maxlength="500" value="<?= $esc($attrNow) ?>"></label>
+            <?php endif; ?>
           <div class="modfields">
             <div class="modfields-head"><?= $t('layer_bounds_heading') ?></div>
             <div class="hint"><?= $t('layer_bounds_hint') ?></div>
