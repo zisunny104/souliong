@@ -481,6 +481,8 @@ return [
     'hidden_badge' => '未公開',
     'delete_project_btn' => '刪除專案',
     'delete_project_confirm' => '刪除「{project}」？資料會移到回收區。',
+    'first_spot_btn' => '建立第一個點位',
+    'saved_toast' => '已儲存',
     'backup_project_btn'         => '備份此專案',
     'project_settings_btn'       => '專案設定',
     'field_title_label'          => '標題',
