@@ -24,7 +24,7 @@ const SOULIONG_RESERVED_SLUGS = [
 ];
 
 /** 路徑第二段是專案代號的動作（<base>/<action>/<代號>/…） */
-const SOULIONG_PROJECT_SEG1_ACTIONS = ['list', 'layer', 'osm', 'cover', 'pinmark', 'manager', 'admin'];
+const SOULIONG_PROJECT_SEG1_ACTIONS = ['list', 'layer', 'osm', 'cover', 'pinmark', 'photo', 'media', 'model3d', 'manager', 'admin'];
 
 function souliong_slug_valid(string $s): bool
 {
