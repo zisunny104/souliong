@@ -472,6 +472,8 @@ return [
     'hidden_badge' => 'Unpublished',
     'delete_project_btn' => 'Delete project',
     'delete_project_confirm' => 'Delete "{project}"? Its data moves to the trash folder.',
+    'first_spot_btn' => 'Create the first point',
+    'saved_toast' => 'Saved',
     'backup_project_btn'         => 'Back up this project',
     'project_settings_btn'       => 'Project settings',
     'field_title_label'          => 'Title',

@@ -47,6 +47,13 @@ function den_landing_url(array $cfg, string $project, ?string $accountId): strin
   if ($project !== '' && in_array($project, $list, true)) return Route::manager($project);
   return count($list) === 1 ? Route::manager($list[0]) : Route::manager();
 }
+// 帶 csrf 的表單存完一律轉向、失敗一律停在錯誤頁，所以轉向就是成功，下一頁顯示一次提示
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['csrf']) && !str_starts_with((string)($_POST['action'] ?? ''), 'den_')) {
+  header_register_callback(static function (): void {
+    if (http_response_code() === 302) setcookie('souliong_saved', '1', ['expires' => time() + 30, 'path' => '/', 'samesite' => 'Lax']);
+  });
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && (isset($_GET['den']) || isset($_GET['den_return']))) {
   $denBase = (string)($cfg['den_sso']['origin'] ?? '') !== '' ? rtrim((string)$cfg['den_sso']['origin'], '/') . Route::manager() : Route::origin() . Route::manager();
   if (isset($_GET['den'])) {
@@ -3745,6 +3752,14 @@ if (!$authed) {
     .contribution-settings summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
     .contribution-history-list { max-height: 300px; overflow: auto; }
     .contribution-period { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .savedtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; padding: 10px 18px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 0.8125rem; }
+    .savedtoast[hidden] { display: none; }
+    .spotlist { margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-4); }
+    .spotlist summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; gap: var(--sp-2); }
+    .spotlist ul { list-style: none; margin: 0; padding: 0; }
+    .spotlist li a { display: flex; gap: var(--sp-3); align-items: center; min-height: var(--tap); border-top: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+    .spotlist li a span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .spotlist .hint { margin: 0; }
     .contrib-access-form { display: grid; gap: 12px; margin-bottom: 16px; }
     .contrib-access-body { display: grid; gap: 12px; }
     .contrib-access-body[hidden] { display: none; }
@@ -4016,6 +4031,9 @@ if (!$authed) {
       <div class="projhead" id="proj-<?= $esc($p) ?>">
         <div class="projtitle"><i class="fa-solid fa-map-location-dot"></i> <?= $esc($meta['title'] ?? $p) ?>（<?= $esc($p) ?>）<?php if (!empty($meta['hidden'])): ?> <span class="badge"><?= $t('hidden_badge') ?></span><?php endif; ?></div>
         <div class="projactions">
+          <?php if (!array_filter(store_all($cfg, $p), fn($r) => ($r['kind'] ?? '') === 'spot')): ?>
+          <a class="btn" href="<?= $esc(Route::map($p)) ?>"><i class="fa-solid fa-map-pin"></i> <?= $t('first_spot_btn') ?></a>
+          <?php endif; ?>
           <?php if ($canMeta($p)): $isHidden = !empty($meta['hidden']); ?>
           <form method="post" style="margin:0"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="visibility"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="hidden" value="<?= $isHidden ? '' : '1' ?>">
             <button class="btn"><i class="fa-solid <?= $isHidden ? 'fa-eye' : 'fa-eye-slash' ?>"></i> <?= $t($isHidden ? 'publish_btn' : 'unpublish_btn') ?></button></form>
@@ -5059,6 +5077,7 @@ if (!$authed) {
     </div><!-- /pane-overview -->
 
     <div class="pane" id="pane-records">
+    <?php require __DIR__ . '/manager-spots.php'; ?>
     <h2><?= $t('records_heading') ?></h2>
     <div class="searchbar"><i class="fa-solid fa-magnifying-glass"></i><input id="recsearch" type="search" placeholder="<?= $t('records_search_placeholder') ?>" autocomplete="off"></div>
     <div class="tablewrap">
@@ -5515,6 +5534,15 @@ if (!$authed) {
         tr.style.display = !v || tr.textContent.toLowerCase().indexOf(v) !== -1 ? '' : 'none';
       });
     });
+  </script>
+  <div class="savedtoast" id="savedToast" role="status" hidden><i class="fa-solid fa-check"></i> <?= $t('saved_toast') ?></div>
+  <script>
+    if (/(?:^|; )souliong_saved=1/.test(document.cookie)) {
+      document.cookie = 'souliong_saved=; Max-Age=0; path=/';
+      const toast = document.getElementById('savedToast');
+      toast.hidden = false;
+      setTimeout(() => { toast.hidden = true; }, 2500);
+    }
   </script>
 </body>
 
