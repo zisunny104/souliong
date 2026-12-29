@@ -540,12 +540,6 @@ if (!$authed) {
         color: var(--fg)
       }
 
-      a:focus-visible,
-      button:focus-visible,
-      input:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px
-      }
       @media(prefers-color-scheme:light) { .err { color: #b42318; } }
       .panel-den { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); text-align: center }
       .panel-den .err { margin: 0; min-height: 0 }
@@ -553,6 +547,7 @@ if (!$authed) {
       .linkbtn { width: auto; min-height: var(--tap); padding: 0 var(--sp-3); background: none; color: var(--muted); font-size: 0.8125rem; font-weight: 400; text-decoration: underline }
       .linkbtn:hover { color: var(--fg) }
     </style>
+    <link rel="stylesheet" href="<?= htmlspecialchars(Route::api('appasset', ['f' => 'assets/css/a11y.css', 'v' => (string) filemtime(__DIR__ . '/../assets/css/a11y.css')])) ?>">
   </head>
 
   <body>
@@ -3468,16 +3463,6 @@ if (!$authed) {
       background: var(--line)
     }
 
-    /* 鍵盤操作看得見焦點：所有可點元素統一一個外框 */
-    a:focus-visible,
-    button:focus-visible,
-    summary:focus-visible,
-    input:focus-visible,
-    select:focus-visible,
-    textarea:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px
-    }
 
     /* ── 專案總覽（scope=全部）：一張地圖一張精簡卡，細節請點進去 ── */
     .ov-grid {
@@ -3664,6 +3649,7 @@ if (!$authed) {
     .contrib-access-dates input { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px; }
     .contrib-access-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   </style>
+  <link rel="stylesheet" href="<?= htmlspecialchars(Route::api('appasset', ['f' => 'assets/css/a11y.css', 'v' => (string) filemtime(__DIR__ . '/../assets/css/a11y.css')])) ?>">
 </head>
 
 <body>

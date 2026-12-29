@@ -427,14 +427,8 @@ $ccur = souliong_contrib_cfg(null);
       color: var(--accent)
     }
 
-    a:focus-visible,
-    button:focus-visible,
-    select:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px
-    }
   </style>
+  <link rel="stylesheet" href="<?= htmlspecialchars(Route::api('appasset', ['f' => 'assets/css/a11y.css', 'v' => (string) filemtime(__DIR__ . '/../assets/css/a11y.css')])) ?>">
 </head>
 
 <body>

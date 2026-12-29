@@ -230,14 +230,6 @@ textarea:focus {
 }
 
 
-/* 鍵盤焦點框：全站預設，用主題的強調色；個別元件自己宣告過的（例如 .p-nav-item）不受影響。
-   燈箱底是深色半透明，改用白色，不然淺色主題的強調色（深色）看不見。 */
-:where(a[href], button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-#lb :where(a[href], button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible { outline-color: #fff; }
-
 /* 圖示鈕按下回饋：裡面的圖示縮一下，放開時用減速曲線彈回。
    縮的是圖示，不動按鈕自己的 transition，也不改可點範圍；減少動態時只剩 :active 的變色 */
 @media (prefers-reduced-motion: no-preference) {

@@ -301,8 +301,7 @@
 
 .p-nav-item:hover,
 .p-nav-item:focus-visible {
-  background: var(--line);
-  outline: none
+  background: var(--line)
 }
 .p-nav-item:active {
   background: var(--line)
@@ -1198,7 +1197,6 @@
 .entry-featured-star.is-featured { background: var(--featured-color, #d6a52a); }
 button.entry-featured-star { cursor: pointer; }
 button.entry-featured-star::after { content: ''; position: absolute; inset: -3px; }
-button.entry-featured-star:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 button.entry-featured-star:disabled { cursor: progress; }
 .entry-kind-text:has(.entry-featured-star) > .meta { padding-right: 54px; }
 @media (prefers-reduced-motion: reduce) { .entry-featured-star { transition: none; } }

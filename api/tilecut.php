@@ -531,6 +531,7 @@ if (($_GET['help'] ?? '') !== '') {
       text-decoration: none
     }
   </style>
+  <link rel="stylesheet" href="<?= htmlspecialchars(Route::api('appasset', ['f' => 'assets/css/a11y.css', 'v' => (string) filemtime(__DIR__ . '/../assets/css/a11y.css')])) ?>">
 </head>
 
 <body>
@@ -1043,14 +1044,8 @@ if ($EDIT === null && $loadId !== '' && $reqProject !== '') {
       font-size: 0.75rem
     }
 
-    a:focus-visible,
-    button:focus-visible,
-    select:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px
-    }
   </style>
+  <link rel="stylesheet" href="<?= htmlspecialchars(Route::api('appasset', ['f' => 'assets/css/a11y.css', 'v' => (string) filemtime(__DIR__ . '/../assets/css/a11y.css')])) ?>">
 </head>
 
 <body>
