@@ -57,5 +57,9 @@ function contrib_gate(array $cfg, string $project, string $what = '上傳'): Con
     if (!code_check($cfg, $project, $given, true)) {
         json_out(['error' => '需要正確的投稿代碼才能' . $what . '（碼可能已到期或用完次數）'], 403);
     }
+    // 先佔用再驗內容，同時送出的請求才不會超量；之後被拒絕或寫入失敗就退回
+    register_shutdown_function(static function () use ($cfg, $project, $given): void {
+        if (http_response_code() >= 400) code_release($cfg, $project, $given);
+    });
     return $who;
 }
