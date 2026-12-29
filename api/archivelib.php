@@ -205,6 +205,7 @@ function archive_import(array $cfg, string $zip, string $newId = ''): array
     $meta = json_decode((string)($entries['souliong/meta.json'] ?? ''), true) ?: [];
     unset($meta['slug'], $meta['aliases']);
     $meta['id'] = $id;
+    $meta['hidden'] = true;
     $write('meta.json', archive_json(archive_rename($meta, $old, $id), JSON_PRETTY_PRINT));
 
     foreach (['spots', 'entries'] as $store) {

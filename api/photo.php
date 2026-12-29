@@ -4,6 +4,8 @@
 require __DIR__ . '/store.php';
 require __DIR__ . '/imaging.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 $f = $_GET['f'] ?? '';
 // 僅允許 <project>/<檔名>，禁止路徑穿越

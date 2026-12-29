@@ -4,6 +4,8 @@ require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/contribgate.php';
 require_once __DIR__ . '/embedorigins.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 $project = (string)($_POST['project'] ?? $_GET['project'] ?? '');
 if (!preg_match('/^[a-z0-9_-]{1,40}$/D', $project)) json_out(['error' => 'invalid project'], 400);
 $path = project_dir($cfg, $project) . '/meta.json';

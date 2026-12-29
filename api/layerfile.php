@@ -13,6 +13,8 @@
 require_once __DIR__ . '/layers.php';
 require_once __DIR__ . '/routes.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 // 副檔名白名單（與後台匯出／匯入共用同一份，見 layers.php）。這道關卡同時是「layer.json
 // 拿不到」的保證：註冊表內容不該從公開端點外流。

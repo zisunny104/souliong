@@ -27,7 +27,7 @@ function mr_request(string $url, string $method = 'GET', string $range = ''): ar
 }
 try {
     mkdir($dir . '/api', 0775, true); mkdir($dir . '/projects/test/media', 0775, true); mkdir($dir . '/projects/test/photos', 0775, true);
-    foreach (['media.php', 'photo.php', 'store.php', 'imaging.php'] as $file) copy($root . '/api/' . $file, $dir . '/api/' . $file);
+    foreach (['media.php', 'photo.php', 'store.php', 'imaging.php', 'visibility.php'] as $file) copy($root . '/api/' . $file, $dir . '/api/' . $file);
     $cfg = require $root . '/api/config.example.php';
     $cfg['projects_dir'] = $dir . '/projects'; $cfg['state_dir'] = $dir . '/state';
     file_put_contents($dir . '/api/config.php', '<?php return ' . var_export($cfg, true) . ';');

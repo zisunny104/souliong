@@ -19,6 +19,8 @@ require_once __DIR__ . '/features.php';
 require_once __DIR__ . '/markdown.php';
 require_once __DIR__ . '/routes.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 const PAGES_MAX_PAGES = 12;
 const PAGES_MAX_TITLE = 40;
