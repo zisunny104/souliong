@@ -1969,7 +1969,7 @@ if (!$authed) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $t('app_title') ?> · <?= $t('admin_panel_suffix') ?></title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
   <style>
     /* 間距、字級、點擊區一律用 rem：使用者把瀏覽器預設字級調大時，留白會跟著放大，
        版面不會因為字變大就擠成一團。只有不該縮放的東西留 px：1px 框線、藥丸圓角、陰影。 */

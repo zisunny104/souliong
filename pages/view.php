@@ -233,7 +233,7 @@ if ($socialCard) {
 <meta name="twitter:title" content="<?= $esc($ogTitle) ?>">
 <meta name="twitter:description" content="<?= $esc($ogDesc) ?>">
 <?php /* 大型第三方函式庫走真的 <link>/<script src>，不用 readfile() 內嵌，才吃得到瀏覽器快取 */ ?>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl.css" integrity="sha384-Q5Blg3vUVAlUKqIPJYz7wGnz40Vwrx4pVuFVicI73+8c/26Zr5hhckfuIiIUflLE" crossorigin="anonymous">
 <?php if ($mod('map3d')): /* three.js importmap 只服務 3D 切換鈕，跟主引擎是不是 MapLibre 無關——
      向量底圖本身不需要 three.js */ ?>
 <script type="importmap">
@@ -246,7 +246,7 @@ if ($socialCard) {
       // 真正的 import('three') 只在 assets/js/engine/maplibre-engine.js 確認這張地圖至少有一筆
       // 已存自訂模型時才會執行,沒有自訂模型的地圖不用付這個下載成本(見該檔 _maybeLoadThree()) ?>
 <?php endif; ?>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
 <?php
 // 依層疊順序列出 assets/css/ 各檔，新增樣式分類時在陣列加檔名即可。
 $cssFiles = ['theme', 'control-card', 'popups', 'map-markers', 'spot-panel', 'map-controls', 'lightbox', 'page-frame'];
@@ -523,11 +523,11 @@ window.maplibregl = maplibregl;
 </script>
 <?php endif; ?>
 <?php if (in_array('photo', $contribFiles, true) || $needPhotoKind): /* EXIF 讀取與 HEIC 轉檔只有載入照片型別檔時用得到（見 assets/js/contrib/kind-photo.js） */ ?>
-<script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js" integrity="sha384-KrOocIA+lZcNUz2MDavnT/FuX+CbTREJihUi0bp8QUSwhE2AkGTNpv2b7yMbBkx5" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" integrity="sha384-OTofQ0MEeiSgh62havBcemCIK0gqj809wX6UA0uPISNMRnR6NZyCdGzX3SbLrgwL" crossorigin="anonymous"></script>
 <?php endif; ?>
 <?php if (!$bare): ?>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
 <script src="<?= $assetUrl('assets/js/pin-input.js') ?>"></script>
 <?php endif; ?>
 <script src="<?= $assetUrl('assets/js/engine/map-engine.js') ?>"></script>
