@@ -64,6 +64,8 @@
 | 圖示鈕 | `icon-` | 多處 | |
 | 狀態 | `is-`、`has-` | 多處 | 第 4 節 |
 
+其他已登記的前綴：`story`、`photo`、`src`、`map`、`location`、`sr`、`kind`、`shortcuts`、`dot`、`markdown`、`stat`、`brand`、`sheet`、`toast`、`layer`、`pack`、`tab`、`card`、`btn`、`field`。
+
 ## 4. CSS 規則
 
 - 部位用名詞（`-head`、`-body`、`-close`）。單字 class 只用於頁面骨架。
@@ -86,6 +88,7 @@
 
 - 專案設定 `meta.json`：camelCase。
 - 存進磁碟或在 API 往返的紀錄欄位（`spots.jsonl`、`entries.jsonl`、POST 參數、API 回傳）：snake_case，例如 `created_at`、`edit_of`、`cat_label`、`marker_color`。
+- 例外：資料 API、postMessage、`newspot`、`contribstatus` 已對外使用 `spotId`、`updatedAt`、`styleUrl`、`tileUrl`、`serverTime`、`codeValid`、`codesAvailable`，維持原樣。
 - 只存在於前端記憶體、由紀錄算出來的欄位：JS 慣例 camelCase（`contentRev`、`contentVersions`、`addedAt`、`addedBy` 是 `effectiveSpots()` 算出的衍生值，不寫回磁碟）。
 - 舊欄位 `catLabel`、`markerColor` 已改名為 `cat_label`、`marker_color`。程式不再讀舊欄位；`tools/migrate-record-fields.php` 負責把磁碟資料改過來（先乾跑、`--apply` 才寫檔、改前備份成 `<檔名>.pre-rename-<時間>`、可重複執行），`deploy.sh` 每次部署會自動跑一次。
 - 還原舊的備份（ZIP 或 `.bak`）後，要再跑一次遷移腳本。
@@ -119,6 +122,7 @@
 - 獨立示範頁與工具頁自己的區域 id（`tools/embed-demo.html`、`tools/pack-contrast-checker.html`、`api/manager.php` 的 `toAcct*`／`toPin*`、`api/newproject.php`、`api/exiffix.php`）不套用 id 縮寫規則。
 
 - localStorage 既有鍵（`anonName`、`myName`、`theme`、`contrib_<專案>`、`uploadCode_<專案>`）維持原樣：它們存在使用者的瀏覽器裡，改名會讓使用者已儲存的投稿碼與暱稱失效。新增的鍵照第 2 節。
+- 同樣維持原樣：`prefCcBy` 系列、`filterPerson_<專案>`、`souliong:layers:<專案>`、`souliong3d_<專案>`、`souliong.contentDraft.*`、`newSpotDraft:`。
 
 ## 11. 還沒涵蓋
 
