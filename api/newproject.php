@@ -205,7 +205,7 @@ $ccur = souliong_contrib_cfg(null);
       display: inline-flex;
       align-items: center;
       min-height: var(--tap);
-      color: var(--muted);
+      color: var(--fg);
       text-decoration: none;
       padding: 0 var(--sp-3);
       border-radius: 999px;
@@ -403,6 +403,10 @@ $ccur = souliong_contrib_cfg(null);
       color: var(--accent)
     }
 
+    .maplibregl-ctrl-attrib a {
+      text-decoration: underline
+    }
+
     .backlink {
       margin-top: var(--sp-5)
     }
@@ -432,11 +436,11 @@ $ccur = souliong_contrib_cfg(null);
 </head>
 
 <body>
-  <div class="langsw">
+  <nav class="langsw" aria-label="<?= $t('language_navigation') ?>">
     <a href="<?= $esc(Route::tool('newproject', '', ['lang' => 'zh_TW'])) ?>" class="<?= $LANG === 'zh_TW' ? 'on' : '' ?>">中文</a>
     <a href="<?= $esc(Route::tool('newproject', '', ['lang' => 'en'])) ?>" class="<?= $LANG === 'en' ? 'on' : '' ?>">English</a>
-  </div>
-  <div class="wrap">
+  </nav>
+  <main class="wrap">
     <h1><i class="fa-solid fa-plus"></i> <?= $t('newproject_heading') ?></h1>
 
     <form id="npform">
@@ -478,11 +482,11 @@ $ccur = souliong_contrib_cfg(null);
         <summary>
           <div class="modhead">
             <h2><i class="fa-solid fa-3"></i> <?= $t('feature_modules_heading') ?> <i class="fa-solid fa-chevron-down chevron"></i></h2>
-            <button type="button" class="ghost" onclick="event.preventDefault();event.stopPropagation();resetModules()"><?= $t('newproject_reset_defaults_btn') ?></button>
           </div>
           <div class="hint"><?= $esc($modulesSummary) ?></div>
         </summary>
         <div id="modfields">
+          <button type="button" class="ghost" onclick="event.preventDefault();event.stopPropagation();resetModules()"><?= $t('newproject_reset_defaults_btn') ?></button>
           <?php foreach (souliong_modules() as $mk => $minfo): $mon = souliong_module_on(null, $mk); ?>
           <label class="modrow">
             <input type="checkbox" data-mod="<?= $esc($mk) ?>" name="<?= $mk === 'personExplore' ? 'personExplore' : 'features[' . $esc($mk) . ']' ?>" <?= $mon ? 'checked' : '' ?>>
@@ -496,11 +500,11 @@ $ccur = souliong_contrib_cfg(null);
         <summary>
           <div class="modhead">
             <h2><i class="fa-solid fa-4"></i> <?= $t('contrib_kinds_heading') ?> <i class="fa-solid fa-chevron-down chevron"></i></h2>
-            <button type="button" class="ghost" onclick="event.preventDefault();event.stopPropagation();resetContrib()"><?= $t('newproject_reset_defaults_btn') ?></button>
           </div>
           <div class="hint"><?= $t('newproject_contrib_summary_default') ?></div>
         </summary>
         <div id="contribfields">
+          <button type="button" class="ghost" onclick="event.preventDefault();event.stopPropagation();resetContrib()"><?= $t('newproject_reset_defaults_btn') ?></button>
           <div class="hint" style="margin-bottom:var(--sp-2)"><?= $t('contrib_kinds_hint') ?></div>
           <?php foreach (souliong_contrib_kinds() as $ck): ?>
           <label class="modrow">
@@ -517,8 +521,8 @@ $ccur = souliong_contrib_cfg(null);
           <div class="hint" style="margin:calc(var(--sp-3) * -1) 0 var(--sp-3)"><?= $t('contrib_default_tab_hint') ?></div>
           <label for="contribNewspotSel"><?= $t('contrib_newspot_label') ?></label>
           <select id="contribNewspotSel" name="contrib_newspot">
-            <?php foreach (['off', 'admin', 'contributor'] as $np): ?>
-            <option value="<?= $np ?>" <?= $ccur['newSpot'] === $np ? 'selected' : '' ?>><?= $t('contrib_newspot_' . $np) ?></option>
+            <?php foreach (['admin', 'contributor'] as $np): ?>
+            <option value="<?= $np ?>" <?= ($ccur['newSpot'] === 'contributor') === ($np === 'contributor') ? 'selected' : '' ?>><?= $t('contrib_newspot_' . $np) ?></option>
             <?php endforeach; ?>
           </select>
           <div class="hint"><?= $t('contrib_newspot_hint') ?></div>
@@ -532,7 +536,7 @@ $ccur = souliong_contrib_cfg(null);
     </form>
 
     <div class="backlink"><a href="<?= $adminUrl ?>"><i class="fa-solid fa-arrow-left"></i> <?= $t('back_to_admin') ?></a></div>
-  </div>
+  </main>
 
   <script>
     const csrf = <?= json_encode($csrf) ?>;
@@ -592,7 +596,8 @@ $ccur = souliong_contrib_cfg(null);
         latInput.value = ll.lat.toFixed(6);
         lonInput.value = ll.lng.toFixed(6);
       }
-      marker.on('drag', syncFromMarker).on('dragend', syncFromMarker);
+      marker.on('drag', syncFromMarker);
+      marker.on('dragend', syncFromMarker);
       map.on('click', e => { marker.setLngLat(e.lngLat); syncFromMarker(); });
       const syncZoom = () => { zoomInput.value = map.getZoom().toFixed(2); };
       map.on('zoomend', syncZoom);

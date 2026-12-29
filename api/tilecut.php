@@ -1413,8 +1413,10 @@ if ($EDIT === null && $loadId !== '' && $reqProject !== '') {
         commit(p, nb, { skip: live ? m : null });
       };
       // 拖西南角時以西北角為支點（南緣由長寬比算出來），拖東北角時以西南角為支點
-      swM.on('drag', corner(swM, 'nw', true)).on('dragend', corner(swM, 'nw', false));
-      neM.on('drag', corner(neM, 'sw', true)).on('dragend', corner(neM, 'sw', false));
+      swM.on('drag', corner(swM, 'nw', true));
+      swM.on('dragend', corner(swM, 'nw', false));
+      neM.on('drag', corner(neM, 'sw', true));
+      neM.on('dragend', corner(neM, 'sw', false));
 
       // 平移：位移算在投影空間，整張的形狀才不會隨著往南北走而變形
       const move = live => () => {
@@ -1431,7 +1433,8 @@ if ($EDIT === null && $loadId !== '' && $reqProject !== '') {
           n: latOf(cy - dy / 2), s: latOf(cy + dy / 2)
         }, { skip: live ? mvM : null });
       };
-      mvM.on('drag', move(true)).on('dragend', move(false));
+      mvM.on('drag', move(true));
+      mvM.on('dragend', move(false));
     }
 
     /** 把手歸位。skip 是正在被拖的那一顆——重設它的位置會跟滑鼠搶。 */

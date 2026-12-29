@@ -26,9 +26,9 @@ $isProject = fn(string $id): bool =>
 
 $appName = $_APP['name'] ?? basename(__DIR__);
 $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$m = strpos($reqPath, '/' . $appName);
-if ($m !== false) {
-    $after = ltrim(substr($reqPath, $m + strlen($appName) + 1), '/');
+$end = Route::mountEnd((string)$reqPath, $appName);
+if ($end !== null) {
+    $after = ltrim(substr($reqPath, $end), '/');
 } else {
     $after = ltrim($reqPath, '/');   // 獨立部署
 }

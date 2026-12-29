@@ -245,7 +245,7 @@ ac_write("$sb/state/accounts.json", ['accounts' => $data['accounts'], 'pending' 
 foreach (['alpha', 'beta'] as $p) { ac_write("$sb/projects/$p/perms.json", ['members' => $data['members'][$p]]); }
 $codeRow = fn(string $c, ?int $max) => ['code' => $c, 'label' => '', 'created' => gmdate('c'), 'expires_at' => null, 'max_uses' => $max, 'used_count' => 0];
 ac_write("$sb/projects/alpha/meta.json", ['contrib' => ['newSpot' => 'admin']]);
-ac_write("$sb/projects/alpha/codes.json", [$codeRow('111111', null), $codeRow('222222', 1)]);
+ac_write("$sb/projects/alpha/codes.json", [$codeRow('111111', null), $codeRow('222222', 1), ['used_count' => 1] + $codeRow('333333', 1)]);
 ac_write("$sb/projects/alpha/blocked.json", ['owners' => [hash('sha256', 'blockedowner')], 'contribs' => []]);
 ac_write("$sb/projects/beta/meta.json", []);
 ac_write("$sb/projects/gamma/meta.json", ['contrib' => ['newSpot' => 'contributor']]);
@@ -475,7 +475,8 @@ $gate = [
     ['upload', 'alpha', 'anon',              $bogus + ['code' => '999999'],                       'nocode',  '匿名錯碼'],
     ['upload', 'alpha', 'anon',              $bogus + ['code' => '111111'],                       'passed',  '匿名有效碼'],
     ['upload', 'alpha', 'anon',              $bogus + ['code' => '222222'],                       'passed',  '匿名限次碼第一次'],
-    ['upload', 'alpha', 'anon',              $bogus + ['code' => '222222'],                       'nocode',  '匿名限次碼用罄後失效'],
+    ['upload', 'alpha', 'anon',              $bogus + ['code' => '222222'],                       'passed',  '內容被拒絕時退回次數'],
+    ['upload', 'alpha', 'anon',              $bogus + ['code' => '333333'],                       'nocode',  '匿名限次碼用罄後失效'],
     ['upload', 'alpha', 'anon',              $bogus + ['code' => '111111', 'owner' => 'blockedowner'], 'blocked', '停權名單先於投稿代碼'],
     ['upload', 'alpha', 'pin',               $bogus,                                              'passed',  '有 bypass_code 的 PIN 免碼'],
     ['upload', 'alpha', 'pin_none',          $bogus,                                              'nocode',  '沒有 bypass_code 的 PIN 仍要碼'],
@@ -490,7 +491,8 @@ $gate = [
     ['newspot', 'gamma', 'anon',             [],                                                  'nocode',  '訪客建點無碼'],
     ['newspot', 'gamma', 'anon',             ['code' => '333333'],                                'passed',  '訪客建點有效碼'],
     ['newspot', 'gamma', 'primary_cookie',   [],                                                  'passed',  'contributor 模式 primary 免碼'],
-    ['newspot', 'delta', 'anon',             [],                                                  'noflag',  'newSpot 預設 off'],
+    ['newspot', 'delta', 'anon',             [],                                                  'noperm',  '未開放訪客建點'],
+    ['newspot', 'delta', 'primary_cookie',   [],                                                  'passed',  '未開放訪客建點時管理者仍可建'],
 ];
 foreach ($gate as $i => [$file, $proj, $scn, $post, $want, $label]) {
     $res = ac_jobs_run(['g' => $ep("$file.php", $scn, $proj, $post, 'right')]);
@@ -521,7 +523,7 @@ foreach (['upload', 'newspot'] as $file) {
 }
 $codesAfter = json_decode((string)file_get_contents("$sb/projects/alpha/codes.json"), true);
 $used = array_column($codesAfter, 'used_count', 'code');
-ck('gate', ($used['222222'] ?? -1) === 1, '限次碼只被計一次（第二次是被擋、不是再計）');
+ck('gate', ($used['222222'] ?? -1) === 0, '失敗的請求不佔次數');
 $blockedAlpha = json_decode((string)file_get_contents("$sb/projects/alpha/codes.json"), true);
 
 // 7. view.php：APP.actor／perms／csrf 與 Actor 一致，且 APP.csrf 會被 Auth::require 接受

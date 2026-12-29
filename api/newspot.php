@@ -33,16 +33,14 @@ $meta    = json_decode((string)@file_get_contents($projDir . '/meta.json'), true
 $contrib = souliong_contrib_cfg($meta);
 $who     = $contrib['newSpot'];
 
-if ($who === 'off') {
-    json_out(['error' => '這張地圖沒有開放建立點位'], 403);
-}
 if (!souliong_module_on($meta, 'upload')) {
     // 整張地圖唯讀時，建點也一併關掉（比照 upload.php 由 view.php 不渲染投稿介面來擋，
     // 但端點自己還是要擋一次——前端沒渲染不等於別人不能直接打這支）
     json_out(['error' => '這張地圖目前唯讀'], 403);
 }
 
-if ($who === 'admin') {
+// newSpot 只決定訪客能不能建點；有 edit_spots 權限的管理者一律可以
+if ($who !== 'contributor') {
     // 管理者建點是點位軸：edit_spots＋CSRF 同一道關卡（api/auth.php），身分為 Auth 解析出的 Actor。
     Auth::require($cfg, $project, 'edit_spots', true, auth_msg('deny_create_spot'));
     $contributor = Contributor::fromRequest();
@@ -97,11 +95,11 @@ if ($color === null) $color = '#7a7f87';
 try {
     // 配號要在鎖裡做：num 是從「現有 spot 起點」取 max+1，用 store_all() 讀完再
     // store_append() 是兩段各自的鎖，兩個人同時建點會撞號。
-    $record = store_append_locked($cfg, $project, function (array $records) use ($project, $title, $cat, $cat_label, $color, $description, $lat, $lon, $by, $ownerHash, $contribId) {
+    $record = store_append_locked($cfg, $project, function (array $records) use ($cfg, $project, $title, $cat, $cat_label, $color, $description, $lat, $lon, $by, $ownerHash, $contribId) {
+        // 刪掉的點位可能還留著投稿（靠 item_num 掛接），編號要避開，舊投稿才不會掛到新點上
         $max = 0;
-        foreach ($records as $r) {
-            // 只算起點（無 edit_of、有 num），搬移／內容那幾筆沒有自己的 num 可算
-            if (empty($r['edit_of']) && isset($r['num'])) $max = max($max, (int)$r['num']);
+        foreach (array_merge($records, _store_read_lines(store_file($cfg, $project, null))) as $r) {
+            $max = max($max, (int)($r['num'] ?? 0), (int)($r['item_num'] ?? 0));
         }
         $now = gmdate('c');
         $rec = [

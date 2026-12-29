@@ -94,7 +94,7 @@ function souliong_contrib_kinds(): array
  * 沒有 "contrib" 區塊的舊專案一律解析成「只有照片、不能建點」——既有地圖不改設定檔就零變化。
  *
  * 回傳：kinds（依註冊表順序的啟用型別）、tabs（由 kinds 推導、去重後的分頁）、
- *       default（初始分頁，保證在 tabs 內）、newSpot（off｜admin｜contributor）。
+ *       default（初始分頁，保證在 tabs 內）、newSpot（off｜admin｜contributor，只決定訪客能不能建點，管理者一律可以）。
  */
 function souliong_contrib_cfg(?array $meta): array
 {

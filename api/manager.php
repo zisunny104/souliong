@@ -1447,6 +1447,10 @@ if (!$authed) {
           };
           if ($bp) {
             $addDir(project_dir($cfg, $bp), 'projects/' . $bp);
+            foreach (['manage_contrib' => ['codes.json', 'code.txt', 'contrib.json', 'blocked.json'], 'grant_access' => ['perms.json']] as $need => $secret) {
+              if (Auth::can($cfg, $bp, $need)) continue;
+              foreach ($secret as $f) unset($files['projects/' . $bp . '/' . $f]);
+            }
             $name = 'souliong-' . $bp . '-' . date('Ymd-His') . '.zip';
           } else {
             $addDir($cfg['projects_dir'], 'projects');
@@ -1478,6 +1482,22 @@ if (!$authed) {
             $accept = fn($nm) => strpos(str_replace('\\', '/', (string)$nm), '..') === false
               && preg_match('#^(projects/[A-Za-z0-9_./-]+|data/pins\.json)$#', str_replace('\\', '/', (string)$nm));
             $entries = zip_unpack($_FILES['backup']['tmp_name'], $accept);
+            foreach (array_keys($entries) as $nm) {
+              if (preg_match('#^projects/([a-z0-9_-]+)/#', str_replace('\\', '/', $nm), $mm)) {
+                $dir = project_dir($cfg, $mm[1]);
+                if (!is_dir($dir)) @mkdir($dir, 0775, true);
+              }
+            }
+            // 地圖設定與封面：合併只補缺的，覆蓋才蓋
+            foreach ($entries as $nm => $content) {
+              if (!preg_match('#^projects/([a-z0-9_-]+)/(meta\.json|perms\.json|blocked\.json|cover\.webp)$#', str_replace('\\', '/', $nm), $mm)) continue;
+              $dest = project_dir($cfg, $mm[1]) . '/' . $mm[2];
+              if ($mode !== 'replace' && is_file($dest)) continue;
+              $valid = $mm[2] === 'cover.webp'
+                ? (@getimagesizefromstring($content)['mime'] ?? '') === 'image/webp'
+                : is_array(json_decode($content, true));
+              if ($valid) @file_put_contents($dest, $content, LOCK_EX);
+            }
             // 1) 資料（jsonl）：spots.jsonl／entries.jsonl 各自獨立比對、各自寫回對應路徑
             // （見 store.php 的 store_file()——備份的匯出本來就是整資料夾打包，兩個檔名都會在 zip 裡）。
             foreach ($entries as $nm => $content) {
@@ -4169,7 +4189,7 @@ if (!$authed) {
                   if (!in_array($tb, $ctabs, true)) $ctabs[] = $tb;
                 }
                 $contribKindsLabel = implode('、', array_map(fn($k) => $ckinds[$k]['label'], $ccur['kinds']));
-                $contribNewSpotLabel = i18n_t($DICT, 'contrib_newspot_' . $ccur['newSpot']);
+                $contribNewSpotLabel = i18n_t($DICT, 'contrib_newspot_' . ($ccur['newSpot'] === 'contributor' ? 'contributor' : 'admin'));
               ?>
               <input type="hidden" name="contrib_submitted" value="1">
               <details class="metasec">
@@ -4205,8 +4225,8 @@ if (!$authed) {
                   <div class="hint"><?= $t('contrib_default_tab_hint') ?></div>
                   <label><?= $t('contrib_newspot_label') ?>
                     <select name="contrib_newspot">
-                      <?php foreach (['off', 'admin', 'contributor'] as $np): ?>
-                      <option value="<?= $np ?>" <?= $ccur['newSpot'] === $np ? 'selected' : '' ?>><?= $t('contrib_newspot_' . $np) ?></option>
+                      <?php foreach (['admin', 'contributor'] as $np): ?>
+                      <option value="<?= $np ?>" <?= ($ccur['newSpot'] === 'contributor') === ($np === 'contributor') ? 'selected' : '' ?>><?= $t('contrib_newspot_' . $np) ?></option>
                       <?php endforeach; ?>
                     </select>
                   </label>

@@ -429,6 +429,28 @@ function code_check(array $cfg, string $project, string $given, bool $bump): boo
     }
 }
 
+/** 請求最後失敗時，退回 code_check() 佔用的那一次。 */
+function code_release(array $cfg, string $project, string $given): void {
+    $fp = @fopen(codes_file($cfg, $project), 'c+');
+    if (!$fp) return;
+    try {
+        if (!flock($fp, LOCK_EX)) return;
+        $d = json_decode((string)stream_get_contents($fp), true);
+        if (!is_array($d)) return;
+        foreach ($d as $i => $e) {
+            if (!hash_equals((string)($e['code'] ?? ''), $given) || (int)($e['used_count'] ?? 0) < 1) continue;
+            $d[$i]['used_count']--;
+            $json = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            rewind($fp);
+            if (ftruncate($fp, 0)) fwrite($fp, $json);
+            return;
+        }
+    } finally {
+        flock($fp, LOCK_UN);
+        fclose($fp);
+    }
+}
+
 /** Active codes share the same enabled/time-window check as code-free access. */
 function codes_active(array $cfg, string $project): array {
     return array_values(array_filter(codes_load($cfg, $project), fn($e) => is_array($e) && contrib_code_active($e)));
