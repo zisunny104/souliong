@@ -36,13 +36,13 @@ function zip_pack(string $out, array $files): bool {
         $crc = (int)hexdec(hash_file('crc32b', $src));
         $nlen = strlen($name);
         [$dtime, $ddate] = zip__dostime((int)@filemtime($src) ?: time());
-        $lh = pack('V', 0x04034b50) . pack('v', 20) . pack('v', 0) . pack('v', 0)
+        $lh = pack('V', 0x04034b50) . pack('v', 20) . pack('v', 0x0800) . pack('v', 0)
             . pack('v', $dtime) . pack('v', $ddate) . pack('V', $crc)
             . pack('V', $size) . pack('V', $size) . pack('v', $nlen) . pack('v', 0) . $name;
         fwrite($fp, $lh);
         $in = @fopen($src, 'rb');
         if ($in) { stream_copy_to_stream($in, $fp); fclose($in); }
-        $central .= pack('V', 0x02014b50) . pack('v', 20) . pack('v', 20) . pack('v', 0) . pack('v', 0)
+        $central .= pack('V', 0x02014b50) . pack('v', 20) . pack('v', 20) . pack('v', 0x0800) . pack('v', 0)
             . pack('v', $dtime) . pack('v', $ddate) . pack('V', $crc)
             . pack('V', $size) . pack('V', $size) . pack('v', $nlen) . pack('v', 0) . pack('v', 0)
             . pack('v', 0) . pack('v', 0) . pack('V', 0) . pack('V', $offset) . $name;

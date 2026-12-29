@@ -1436,6 +1436,20 @@ if (!$authed) {
             error_page(403, $t('error_permission_title'), $t('error_project_permission_msg'), Route::manager((string)$bp, 'tools'), $t('back_to_admin'));
           }
           if ($bp === null) audit_log($cfg, $auditWho(), 'backup_all', null, '');
+          if ($bp !== null && isset($_GET['archive'])) {
+            require_once __DIR__ . '/archivelib.php';
+            $tmp = tempnam(sys_get_temp_dir(), 'skar');
+            if (!is_dir(project_dir($cfg, $bp)) || !archive_build($cfg, $bp, $tmp)) {
+              http_response_code(500);
+              exit($t('backup_failed_msg'));
+            }
+            header('Content-Type: application/zip');
+            header('Content-Disposition: attachment; filename="' . $bp . '-' . date('Ymd') . '.zip"');
+            header('Content-Length: ' . filesize($tmp));
+            readfile($tmp);
+            @unlink($tmp);
+            exit;
+          }
           $files = [];
           $addDir = function ($absDir, $prefix) use (&$files) {
             if (!is_dir($absDir)) return;
@@ -1467,6 +1481,23 @@ if (!$authed) {
           header('Content-Length: ' . filesize($tmp));
           readfile($tmp);
           @unlink($tmp);
+          exit;
+        }
+
+        // ── 專案歸檔匯入：一律建成新專案 ──
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'import_archive') {
+          $gate(null, 'manage_site', 'primary_only_import_msg', Route::manager($scopeProject, 'tools'));
+          need_sitewide_primary('primary_only_import_msg');
+          require_once __DIR__ . '/archivelib.php';
+          $fail = fn(string $key) => error_page(422, $t('import_failed_title'), $t($key), Route::manager('', 'tools'), $t('back_to_admin'));
+          if (($_FILES['archive']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) $fail('import_upload_failed_msg');
+          $r = archive_import($cfg, $_FILES['archive']['tmp_name'], trim((string)($_POST['new_id'] ?? '')));
+          if (!$r['ok']) $fail('archive_' . $r['error'] . '_msg');
+          audit_log($cfg, $auditWho(), 'import_archive', $r['id'], '');
+          if ($r['skipped']) {
+            error_page(200, $t('import_partial_title'), sprintf($t('import_skipped_msg'), count($r['skipped']), implode('、', array_slice($r['skipped'], 0, 5))), Route::manager($r['id']), $t('back_to_admin'));
+          }
+          header('Location: ' . Route::manager($r['id']));
           exit;
         }
 
@@ -3945,6 +3976,9 @@ if (!$authed) {
         <div class="projtitle"><i class="fa-solid fa-map-location-dot"></i> <?= $esc($meta['title'] ?? $p) ?>（<?= $esc($p) ?>）</div>
         <div class="projactions">
           <a class="btn" href="<?= $esc(Route::backupProject($p)) ?>"><i class="fa-solid fa-download"></i> <?= $t('backup_project_btn') ?></a>
+          <?php if ($canBackup($p)): ?>
+          <a class="btn" href="<?= $esc(Route::backupProject($p)) ?>?archive=1"><i class="fa-solid fa-box-archive"></i> <?= $t('archive_export_btn') ?></a>
+          <?php endif; ?>
           <?php if ($canProject($p)):
             // 本區塊內 pack／layer 清單，供下方設定對話框與專案專屬清單共用。
             $packListAll = souliong_pack_list($cfg, $p);
@@ -5134,12 +5168,20 @@ if (!$authed) {
         <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import">
         <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('import_backup_badge') ?></span>
         <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-          <input type="file" name="backup" accept=".zip" required hidden onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
-        <select name="mode">
+          <input type="file" name="backup" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+        <select name="mode" aria-label="<?= $t('restore_btn') ?>">
           <option value="merge"><?= $t('import_mode_merge') ?></option>
           <option value="replace"><?= $t('import_mode_replace') ?></option>
         </select>
         <button class="btn"><?= $t('restore_btn') ?></button>
+      </form>
+      <form class="card section-card row" method="post" enctype="multipart/form-data" style="align-items:center">
+        <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import_archive">
+        <span class="badge"><i class="fa-solid fa-box-archive"></i> <?= $t('archive_import_badge') ?></span>
+        <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
+          <input type="file" name="archive" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
+        <input type="text" name="new_id" style="width:14rem;flex:0 0 auto;margin:0" pattern="[a-z0-9_-]{1,40}" aria-label="<?= $t('archive_new_id_label') ?>" placeholder="<?= $t('archive_new_id_label') ?>">
+        <button class="btn"><?= $t('archive_import_btn') ?></button>
       </form>
       <div class="card section-card">
         <div class="badge"><i class="fa-solid fa-kit-medical"></i> <?= $t('data_repair_badge') ?></div>
