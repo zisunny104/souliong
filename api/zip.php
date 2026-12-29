@@ -66,7 +66,7 @@ function zip_pack(string $out, array $files): bool {
  * 是壓縮檔自己宣告的，攻擊者可以隨意謊報，不能拿來當上限依據；真正有效的防護是把上限
  * 直接傳給 gzinflate() 的 $length，讓 zlib 在解壓過程中途就停手，而不是先信任宣告值）。
  */
-function zip_unpack(string $path, callable $accept, int $maxEntryBytes = 32 * 1024 * 1024, int $maxTotalBytes = 200 * 1024 * 1024): array {
+function zip_unpack(string $path, callable $accept, int $maxEntryBytes = 32 * 1024 * 1024, int $maxTotalBytes = 200 * 1024 * 1024, array &$skipped = []): array {
     $data = @file_get_contents($path);
     if ($data === false || $data === '') return [];
     $eocd = strrpos($data, "PK\x05\x06");
@@ -87,22 +87,22 @@ function zip_unpack(string $path, callable $accept, int $maxEntryBytes = 32 * 10
         $name   = substr($data, $q + 46, $nlen);
         $q += 46 + $nlen + $elen + $clen;
         if (!$accept($name)) continue;
-        if ($used >= $maxTotalBytes) continue;
+        if ($used >= $maxTotalBytes) { $skipped[] = $name; continue; }
         if (substr($data, $lho, 4) !== "PK\x03\x04") continue;
         $lnlen = unpack('v', substr($data, $lho + 26, 2))[1];
         $lelen = unpack('v', substr($data, $lho + 28, 2))[1];
         $start = $lho + 30 + $lnlen + $lelen;
         $raw = substr($data, $start, $csize);
         if ($method === 0) {
-            if (strlen($raw) > $maxEntryBytes) continue;
+            if (strlen($raw) > $maxEntryBytes) { $skipped[] = $name; continue; }
             $content = $raw;
         } elseif ($method === 8 && function_exists('gzinflate')) {
             $content = @gzinflate($raw, $maxEntryBytes);
         } else {
             continue; // 其他壓縮法（無 zlib 時的 deflate）跳過
         }
-        if ($content === false) continue; // 超過 $maxEntryBytes 或內容毀損
-        if ($used + strlen($content) > $maxTotalBytes) continue;
+        if ($content === false) { $skipped[] = $name; continue; } // 超過 $maxEntryBytes 或內容毀損
+        if ($used + strlen($content) > $maxTotalBytes) { $skipped[] = $name; continue; }
         $out[$name] = $content;
         $used += strlen($content);
     }
