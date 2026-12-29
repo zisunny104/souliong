@@ -62,10 +62,19 @@ final class Route
         if (self::$base !== null) return self::$base;
         $appName = $GLOBALS['_APP']['name'] ?? basename(dirname(__DIR__));
         $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-        $pos = strpos($path, '/' . $appName);
-        return self::$base = $pos !== false
-            ? rtrim(substr($path, 0, $pos + strlen($appName) + 1), '/') . '/'
-            : '/';
+        $end = self::mountEnd($path, $appName);
+        return self::$base = $end !== null ? substr($path, 0, $end) . '/' : '/';
+    }
+
+    /**
+     * 掛載資料夾在網址裡結束的位置；網址不含它（獨立部署在根目錄）回 null。
+     * 只認完整的一段，`/souliong-x` 這種以資料夾名開頭的代號不算。
+     */
+    public static function mountEnd(string $path, string $appName): ?int
+    {
+        return preg_match('#/' . preg_quote($appName, '#') . '(?=/|$)#', $path, $hit, PREG_OFFSET_CAPTURE)
+            ? $hit[0][1] + strlen($hit[0][0])
+            : null;
     }
 
     /** 協定＋主機（例：`https://example.org`），組要給人複製貼上的絕對網址用 */
