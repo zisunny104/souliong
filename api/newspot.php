@@ -70,21 +70,8 @@ $by    = clean_str($_POST['name'] ?? null, $cfg['name_max']) ?? '匿名';
 
 // 分類：優先沿用這張地圖既有的分類（連 cat_label／color 一起繼承），圖例與篩選才對得上。
 // 送了不存在的分類就另外收下它的標籤與顏色，由前端的圖例自行補上這一類。
-$cat = preg_replace('/[^a-z0-9_-]/', '', strtolower((string)($_POST['cat'] ?? '')));
-$cat_label = null;
-$color    = null;
-foreach (_store_read_lines(store_file($cfg, $project, 'spot')) as $r) {
-    if (empty($r['edit_of']) && isset($r['num']) && ($r['cat'] ?? null) === $cat) {
-        $cat_label = $r['cat_label'] ?? null;
-        $color    = $r['color'] ?? null;
-        break;
-    }
-}
-if ($cat_label === null) {
-    $cat_label = clean_str($_POST['cat_label'] ?? null, 30);
-    $c = strtoupper(trim((string)($_POST['color'] ?? '')));
-    $color = preg_match('/^#[0-9A-F]{6}$/', $c) ? $c : null;
-}
+['cat' => $cat, 'cat_label' => $cat_label, 'color' => $color] =
+    spot_resolve_category($cfg, $project, $_POST['cat'] ?? '', $_POST['cat_label'] ?? null, $_POST['color'] ?? '');
 if ($cat === '') {
     // 沒指定分類就自成一類，這樣圖例上至少分得出「訪客新增的點位」
     $cat = 'new';

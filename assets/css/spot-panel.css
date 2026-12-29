@@ -1231,3 +1231,12 @@ button.entry-featured-star:disabled { cursor: progress; }
   .spot-link-row .btn::after,
   #lb .cap .lb-info-i::after { content: ''; position: absolute; inset: -6px; }
 }
+
+/* 點位編輯面板的名稱與分類 */
+.spot-editor > label { font-size: 0.8125rem; }
+.spot-editor-field { display: grid; gap: 4px; margin-bottom: 8px; font-size: 0.8125rem; }
+.spot-editor-field .req { color: var(--accent); }
+.spot-editor-field input, .spot-editor-field select, .spot-editor-newcat input[type="text"] { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+.spot-editor-newcat { margin-bottom: 8px; }
+.spot-editor-newcat[hidden] { display: none; }
+.spot-editor-newcat input[type="text"] { flex: 1; }

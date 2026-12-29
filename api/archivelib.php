@@ -5,6 +5,7 @@
  */
 require_once __DIR__ . '/store.php';
 require_once __DIR__ . '/spotlib.php';
+require_once __DIR__ . '/oglib.php';
 require_once __DIR__ . '/features.php';
 require_once __DIR__ . '/aliases.php';
 require_once __DIR__ . '/zip.php';
@@ -66,7 +67,7 @@ function archive_build(array $cfg, string $project, string $out): bool
 
     $spots = spot_effective_all($cfg, $project);
     $spotName = [];
-    foreach ($spots as $s) $spotName[(int)$s['num']] = (string)($s['title'] ?? '');
+    foreach ($spots as $s) $spotName[(int)$s['num']] = souliong_og_spot_name($s);
 
     $all = store_all($cfg, $project);
     $originals = [];
@@ -112,10 +113,10 @@ function archive_build(array $cfg, string $project, string $out): bool
     $geo = [];
     foreach ($spots as $s) {
         $text = archive_text($s['content'] ?? '');
-        $rows[] = [$s['num'], $s['title'] ?? '', $s['cat_label'] ?? ($s['cat'] ?? ''), $s['lat'] ?? '', $s['lon'] ?? '', $text];
+        $rows[] = [$s['num'], souliong_og_spot_name($s), $s['cat_label'] ?? ($s['cat'] ?? ''), $s['lat'] ?? '', $s['lon'] ?? '', $text];
         if (is_numeric($s['lat'] ?? null) && is_numeric($s['lon'] ?? null)) {
             $geo[] = ['type' => 'Feature', 'geometry' => ['type' => 'Point', 'coordinates' => [(float)$s['lon'], (float)$s['lat']]],
-                'properties' => ['num' => (int)$s['num'], 'title' => (string)($s['title'] ?? ''), 'category' => (string)($s['cat_label'] ?? ($s['cat'] ?? '')), 'content' => $text]];
+                'properties' => ['num' => (int)$s['num'], 'title' => souliong_og_spot_name($s), 'category' => (string)($s['cat_label'] ?? ($s['cat'] ?? '')), 'content' => $text]];
         }
     }
     $put('點位.csv', archive_csv($rows));

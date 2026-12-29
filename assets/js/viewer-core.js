@@ -812,7 +812,7 @@ window.MapApp = (() => {
       });
       eff.content = asBlocks(eff.content);
       return {
-        ...eff, cat: o.cat || 'new', color: SouliongMarkerColors.spot(META, eff), categoryColor: SouliongMarkerColors.spot(META, { ...eff, marker_color: '' }),
+        ...eff, cat: eff.cat || 'new', color: SouliongMarkerColors.spot(META, eff), categoryColor: SouliongMarkerColors.spot(META, { ...eff, marker_color: '' }),
         addedBy: o.name, addedAt: o.created_at,
         posEdited: eff.lat !== o.lat || eff.lon !== o.lon, origLat: o.lat, origLon: o.lon,
         contentVersions, contentRev,
@@ -1631,6 +1631,11 @@ window.MapApp = (() => {
     const c = current;
     const lat0 = c.lat, lon0 = c.lon;
     el.innerHTML =
+      '<label class="spot-editor-field"><span>' + esc(t('spot_name_label')) + ' <span class="req">*</span></span><input type="text" class="spot-editor-name" maxlength="80" required value="' + esc(spotName(c)) + '"></label>' +
+      '<label class="spot-editor-field">' + esc(t('newspot_cat_label')) + '<select class="spot-editor-cat">' +
+      CATS.map(x => '<option value="' + esc(x.key) + '">' + esc(x.label) + '</option>').join('') + '<option value="">' + esc(t('newspot_cat_new')) + '</option></select></label>' +
+      '<div class="row spot-editor-newcat" hidden><input type="text" class="spot-editor-catlabel" maxlength="30" aria-label="' + esc(t('newspot_cat_name_placeholder')) + '" placeholder="' + esc(t('newspot_cat_name_placeholder')) + '">' +
+      '<input type="color" class="spot-editor-catcolor" value="#7A7F87" aria-label="' + esc(t('newspot_cat_color')) + '"></div>' +
       '<label>' + esc(t('spot_marker_color')) + ' <input type="color" class="spot-editor-color" value="' + esc(c.color) + '"></label><label><input type="checkbox" class="spot-editor-inherit-color"' + (c.marker_color ? '' : ' checked') + '> ' + esc(t('spot_marker_inherit')) + '</label>' +
       '<div class="mini spot-editor-mini"></div><div class="spot-links-editor"><div class="spot-link-rows"></div><button type="button" class="btn small add-spot-link">' + esc(t('spot_link_add')) + '</button></div>' +
       '<div class="row">' +
@@ -1638,6 +1643,10 @@ window.MapApp = (() => {
       '<button class="btn small spot-editor-cancel" type="button">' + esc(t('cancel')) + '</button>' +
       '<button class="btn primary small spot-editor-save" type="button">' + esc(t('save_spot_btn')) + '</button>' +
       '<span class="status spot-editor-status"></span></div>';
+    const catSel = el.querySelector('.spot-editor-cat');
+    catSel.value = c.cat;
+    catSel.onchange = () => { el.querySelector('.spot-editor-newcat').hidden = catSel.value !== ''; };
+    catSel.onchange();
     const rows = el.querySelector('.spot-link-rows');
     const addButton = el.querySelector('.add-spot-link');
     function addLink(value = {}) {
@@ -1671,7 +1680,17 @@ window.MapApp = (() => {
     btn.disabled = true; status.textContent = t('saving');
     try {
       const links = [...panel.querySelectorAll('.spot-link-row')].map(row => ({ icon: row.querySelector('select').value, url: row.querySelector('input').value.trim() })).filter(link => link.url);
-      await submitSpotEdit(orig.num, { lat: state.lat, lon: state.lon, links, marker_color: panel.querySelector('.spot-editor-inherit-color').checked ? '' : panel.querySelector('.spot-editor-color').value });
+      // 名稱與分類有改才送，版本紀錄只記實際動到的欄位
+      const extra = {};
+      const title = panel.querySelector('.spot-editor-name').value.trim();
+      if (!title) throw new Error(t('newspot_need_title'));
+      if (title !== spotName(orig)) extra.title = title;
+      const cat = panel.querySelector('.spot-editor-cat').value;
+      if (!cat) {
+        const label = panel.querySelector('.spot-editor-catlabel').value.trim();
+        if (label) Object.assign(extra, { cat: 'c-' + Math.random().toString(36).slice(2, 8), cat_label: label, color: panel.querySelector('.spot-editor-catcolor').value });
+      } else if (cat !== orig.cat) extra.cat = cat;
+      await submitSpotEdit(orig.num, { ...extra, lat: state.lat, lon: state.lon, links, marker_color: panel.querySelector('.spot-editor-inherit-color').checked ? '' : panel.querySelector('.spot-editor-color').value });
       resetSpotEditor();
     } catch (err) {
       status.textContent = t('save_failed', { err: err.message });
@@ -1699,6 +1718,7 @@ window.MapApp = (() => {
     ['lat', 'lon'].forEach(k => { if (fields[k] !== undefined && fields[k] !== null) fd.append(k, fields[k]); });
     if (fields.marker_color !== undefined) fd.append('marker_color', fields.marker_color);
     if (fields.links !== undefined) fd.append('links', JSON.stringify(fields.links));
+    ['title', 'cat', 'cat_label', 'color'].forEach(k => { if (fields[k] !== undefined) fd.append(k, fields[k]); });
     const res = await fetch(apiUrl('editspot'), { method: 'POST', body: fd });
     const j = await res.json().catch(() => ({ error: 'HTTP ' + res.status }));
     if (!res.ok || j.error) throw new Error(j.error || ('HTTP ' + res.status));
