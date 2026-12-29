@@ -517,8 +517,8 @@ $ccur = souliong_contrib_cfg(null);
           <div class="hint" style="margin:calc(var(--sp-3) * -1) 0 var(--sp-3)"><?= $t('contrib_default_tab_hint') ?></div>
           <label for="contribNewspotSel"><?= $t('contrib_newspot_label') ?></label>
           <select id="contribNewspotSel" name="contrib_newspot">
-            <?php foreach (['off', 'admin', 'contributor'] as $np): ?>
-            <option value="<?= $np ?>" <?= $ccur['newSpot'] === $np ? 'selected' : '' ?>><?= $t('contrib_newspot_' . $np) ?></option>
+            <?php foreach (['admin', 'contributor'] as $np): ?>
+            <option value="<?= $np ?>" <?= ($ccur['newSpot'] === 'contributor') === ($np === 'contributor') ? 'selected' : '' ?>><?= $t('contrib_newspot_' . $np) ?></option>
             <?php endforeach; ?>
           </select>
           <div class="hint"><?= $t('contrib_newspot_hint') ?></div>
@@ -592,7 +592,8 @@ $ccur = souliong_contrib_cfg(null);
         latInput.value = ll.lat.toFixed(6);
         lonInput.value = ll.lng.toFixed(6);
       }
-      marker.on('drag', syncFromMarker).on('dragend', syncFromMarker);
+      marker.on('drag', syncFromMarker);
+      marker.on('dragend', syncFromMarker);
       map.on('click', e => { marker.setLngLat(e.lngLat); syncFromMarker(); });
       const syncZoom = () => { zoomInput.value = map.getZoom().toFixed(2); };
       map.on('zoomend', syncZoom);

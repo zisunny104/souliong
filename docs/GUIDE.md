@@ -4,7 +4,7 @@
 
 ## 建立一張地圖
 
-以主要 PIN 登入後開 `<base>/newproject`，填標題、拖曳標記定位即可。也可手動在 `projects/<id>/` 放 `meta.json`，不必改程式：
+以主要 PIN 登入後開 `<base>/newproject`，填代號與標題、拖曳標記定位即可；建好後在地圖右下角按「建立」放第一個點位。也可手動在 `projects/<id>/` 放 `meta.json`，不必改程式：
 
 ```json
 { "id": "mymap", "title": "我的地圖", "subtitle": "副標",

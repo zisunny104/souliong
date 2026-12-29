@@ -4169,7 +4169,7 @@ if (!$authed) {
                   if (!in_array($tb, $ctabs, true)) $ctabs[] = $tb;
                 }
                 $contribKindsLabel = implode('、', array_map(fn($k) => $ckinds[$k]['label'], $ccur['kinds']));
-                $contribNewSpotLabel = i18n_t($DICT, 'contrib_newspot_' . $ccur['newSpot']);
+                $contribNewSpotLabel = i18n_t($DICT, 'contrib_newspot_' . ($ccur['newSpot'] === 'contributor' ? 'contributor' : 'admin'));
               ?>
               <input type="hidden" name="contrib_submitted" value="1">
               <details class="metasec">
@@ -4205,8 +4205,8 @@ if (!$authed) {
                   <div class="hint"><?= $t('contrib_default_tab_hint') ?></div>
                   <label><?= $t('contrib_newspot_label') ?>
                     <select name="contrib_newspot">
-                      <?php foreach (['off', 'admin', 'contributor'] as $np): ?>
-                      <option value="<?= $np ?>" <?= $ccur['newSpot'] === $np ? 'selected' : '' ?>><?= $t('contrib_newspot_' . $np) ?></option>
+                      <?php foreach (['admin', 'contributor'] as $np): ?>
+                      <option value="<?= $np ?>" <?= ($ccur['newSpot'] === 'contributor') === ($np === 'contributor') ? 'selected' : '' ?>><?= $t('contrib_newspot_' . $np) ?></option>
                       <?php endforeach; ?>
                     </select>
                   </label>

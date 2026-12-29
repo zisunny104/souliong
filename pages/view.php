@@ -89,9 +89,9 @@ if ($submit) {
 }
 // 要載入哪些型別檔（assets/js/contrib/kind-*.js）。「檔案有沒有被輸出」就是型別的開關——
 // 前端不需要再對 contrib.kinds 過濾一次，純文字的地圖也不會載到影片抽幀那段程式碼。
-// 建立點位是權限而非型別：設成 admin 時只有已登入的管理者拿得到那支檔案。
+// 建立點位是權限而非型別：管理者一律拿得到那支檔案，訪客要專案開放才有。
 $contribFiles = $mod('upload') ? $contribCfg['kinds'] : [];
-if ($contribFiles && ($contribCfg['newSpot'] === 'contributor' || ($contribCfg['newSpot'] === 'admin' && $canEditSpots))) {
+if (!$submit && $mod('upload') && ($canEditSpots || ($contribFiles && $contribCfg['newSpot'] === 'contributor'))) {
     $contribFiles[] = 'newspot';
 }
 // 點位內容編輯器（content-editor.js）：只給具 edit_spots 的身分載入（純顯示判斷）。它借用 kind-audio.js 的

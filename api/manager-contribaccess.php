@@ -29,7 +29,6 @@ $newSpotPolicy = souliong_contrib_cfg($meta)['newSpot'];
     </div>
     <label><input type="checkbox" name="contrib_allow_newspot" <?= $newSpotPolicy === 'contributor' ? 'checked' : '' ?>> <?= $t('contrib_allow_newspot') ?></label>
     <p class="hint"><?= $t('contrib_newspot_shared_hint') ?></p>
-    <?php if ($newSpotPolicy === 'admin'): ?><p class="hint"><?= $t('contrib_admin_newspot_kept') ?></p><?php endif; ?>
   </div>
   <div class="contrib-access-actions"><button class="btn" type="submit"><?= $t('contrib_save') ?></button><a class="btn" target="_blank" rel="noopener" href="<?= $esc(Route::map($p) . '?embed=1&ui=submit') ?>"><?= $t('contrib_embed_preview') ?></a></div>
 </form>

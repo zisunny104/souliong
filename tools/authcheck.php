@@ -490,7 +490,8 @@ $gate = [
     ['newspot', 'gamma', 'anon',             [],                                                  'nocode',  '訪客建點無碼'],
     ['newspot', 'gamma', 'anon',             ['code' => '333333'],                                'passed',  '訪客建點有效碼'],
     ['newspot', 'gamma', 'primary_cookie',   [],                                                  'passed',  'contributor 模式 primary 免碼'],
-    ['newspot', 'delta', 'anon',             [],                                                  'noflag',  'newSpot 預設 off'],
+    ['newspot', 'delta', 'anon',             [],                                                  'noperm',  '未開放訪客建點'],
+    ['newspot', 'delta', 'primary_cookie',   [],                                                  'passed',  '未開放訪客建點時管理者仍可建'],
 ];
 foreach ($gate as $i => [$file, $proj, $scn, $post, $want, $label]) {
     $res = ac_jobs_run(['g' => $ep("$file.php", $scn, $proj, $post, 'right')]);
