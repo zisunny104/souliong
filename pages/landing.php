@@ -66,8 +66,8 @@ $bg = [
 <meta property="og:description" content="<?= $t('app_tagline') ?>">
 <meta property="og:url" content="<?= $esc(Route::abs(Route::base())) ?>">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl.css" integrity="sha384-Q5Blg3vUVAlUKqIPJYz7wGnz40Vwrx4pVuFVicI73+8c/26Zr5hhckfuIiIUflLE" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
 <style>
 :root{ --bg:#fafafa; --fg:#1b1b1d; --muted:#6b6b70; --line:#e7e7ea; --card:rgba(255,255,255,.86); --accent:#1b1b1d; --accent-fg:#fff; --r-lg:22px; --scrim:rgba(250,250,250,.72); }
 @media (prefers-color-scheme: dark){ :root{ --bg:#141416; --fg:#f1f1f3; --muted:#9c9ca3; --line:#2e2e31; --card:rgba(29,29,32,.86); --accent:#f1f1f3; --accent-fg:#141416; --scrim:rgba(20,20,22,.72); } }
