@@ -107,6 +107,7 @@ footer a:hover .lbl,footer a:hover:not(:has(.lbl)){text-decoration:underline;tex
   .copyright-sep{width:60%;height:1px;align-self:center;margin:.3em 0}
 }
 </style>
+<link rel="stylesheet" href="<?= $esc(Route::api('appasset', ['f' => 'assets/css/a11y.css', 'v' => (string) filemtime(__DIR__ . '/../assets/css/a11y.css')])) ?>">
 </head>
 <body>
 <div class="langsw" role="navigation" aria-label="<?= $t('language_navigation') ?>">
