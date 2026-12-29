@@ -34,6 +34,10 @@ require_once __DIR__ . '/../api/labellang.php';
 require_once __DIR__ . '/../api/regions3d.php';
 require_once __DIR__ . '/../api/osmdata.php';
 $apiCfg    = require __DIR__ . '/../api/config.php';
+// 未公開的地圖對外等同不存在
+require_once __DIR__ . '/../api/auth.php';
+require_once __DIR__ . '/../api/visibility.php';
+if ($meta !== null && !empty($meta['hidden']) && !Auth::actor($apiCfg, $proj)->isMember($proj)) $meta = null;
 require_once __DIR__ . '/../api/spotlib.php';
 require_once __DIR__ . '/../api/embedorigins.php';
 // 允許嵌入的來源（全站＋專案聯集）：?embed=1 且清單非空才放寬 frame-ancestors／移除 XFO，其餘維持原狀。

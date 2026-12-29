@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'creat
     if ($title === null || $title === '') {
         json_out(['error' => $tr('newproject_title_required_msg')], 400);
     }
-    $meta = ['title' => $title];
+    $meta = ['title' => $title, 'hidden' => true];
     foreach (['subtitle', 'desc', 'source', 'credit'] as $k) {
         $raw = trim((string)($_POST[$k] ?? ''));
         $v = preg_replace('/^(.{0,300}).*$/su', '$1', $raw);

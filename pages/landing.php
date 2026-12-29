@@ -31,7 +31,7 @@ foreach (scandir($projectsDir) ?: [] as $entry) {
     $mf = $projectsDir . '/' . $entry . '/meta.json';
     if (!is_file($mf)) continue;
     $m = json_decode(file_get_contents($mf), true);
-    if (!is_array($m)) continue;
+    if (!is_array($m) || !empty($m['hidden'])) continue;
     $maps[] = [
         'id' => $m['id'] ?? $entry,
         'title' => $m['title'] ?? '',

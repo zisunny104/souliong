@@ -15,6 +15,8 @@ require_once __DIR__ . '/navlinks.php';
 require_once __DIR__ . '/embedorigins.php';
 require_once __DIR__ . '/i18n.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method !== 'GET' && $method !== 'HEAD') {

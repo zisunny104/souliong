@@ -7,6 +7,8 @@
 // 檔名為 model.glb。
 require_once __DIR__ . '/regions3d.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 $raw = (string)($_GET['f'] ?? '');
 if (!preg_match('#^([a-z0-9_-]+)/([a-z0-9][a-z0-9_-]{0,31})/model\.glb$#', $raw, $m)) {

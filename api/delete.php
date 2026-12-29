@@ -4,6 +4,8 @@ require_once __DIR__ . '/store.php';
 require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/contribgate.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { json_out(['error' => 'POST only'], 405); }
 rate_limit($cfg, 'write');

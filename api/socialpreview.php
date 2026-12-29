@@ -2,6 +2,8 @@
 require_once __DIR__ . '/socialcardlib.php';
 require_once __DIR__ . '/security.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 function social_preview_fail(int $code): void
 {

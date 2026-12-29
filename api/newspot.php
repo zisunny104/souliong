@@ -17,6 +17,8 @@ require_once __DIR__ . '/contribgate.php';
 require_once __DIR__ . '/features.php';
 require_once __DIR__ . '/spotlib.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_out(['error' => 'POST only'], 405);

@@ -7,6 +7,8 @@
 require __DIR__ . '/store.php';
 require __DIR__ . '/coverlib.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 $project = preg_replace('/[^a-z0-9_-]/', '', $_GET['project'] ?? '');
 if ($project === '' || !is_dir($cfg['projects_dir'] . '/' . $project)) {

@@ -840,6 +840,44 @@ if (!$authed) {
           exit;
         }
         // 編輯專案描述（只改標題/副標/說明/資料來源，其餘欄位保留；免手改 meta.json）
+        // ── 公開／取消公開 ──
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'visibility') {
+          $vp = clean_id($_POST['project'] ?? '');
+          $gate($vp, 'edit_meta');
+          $mf = project_dir($cfg, $vp) . '/meta.json';
+          $m = json_decode((string)@file_get_contents($mf), true);
+          if (is_array($m)) {
+            if (($_POST['hidden'] ?? '') === '1') $m['hidden'] = true;
+            else unset($m['hidden']);
+            file_put_contents($mf, json_encode($m, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
+            audit_log($cfg, $auditWho(), 'visibility', $vp, empty($m['hidden']) ? 'public' : 'hidden');
+          }
+          header('Location: ' . Route::manager($vp));
+          exit;
+        }
+
+        // ── 刪除專案：整個資料夾移到回收區，PIN 一併移走，同名的新專案才不會沿用舊 PIN ──
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_project') {
+          $dp = clean_id($_POST['project'] ?? '');
+          $gate(null, 'manage_site');
+          if ($dp !== '' && is_dir(project_dir($cfg, $dp))) {
+            $trash = rtrim($cfg['state_dir'], '/\\') . '/trash';
+            if (!is_dir($trash)) @mkdir($trash, 0775, true);
+            $dest = $trash . '/' . $dp . '-' . date('Ymd-His');
+            if (@rename(project_dir($cfg, $dp), $dest)) {
+              $pins = pins_load($cfg);
+              if (isset($pins['projects'][$dp])) {
+                file_put_contents($dest . '/pins.removed.json', json_encode($pins['projects'][$dp], JSON_UNESCAPED_UNICODE), LOCK_EX);
+                unset($pins['projects'][$dp]);
+                pins_save($cfg, $pins);
+              }
+              audit_log($cfg, $auditWho(), 'delete_project', $dp, basename($dest));
+            }
+          }
+          header('Location: ' . Route::manager());
+          exit;
+        }
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'meta') {
           $p = clean_id($_POST['project'] ?? '');
           $gate($p, 'edit_meta', 'error_project_permission_msg', Route::manager($scopeProject, 'access'));
@@ -3976,8 +4014,12 @@ if (!$authed) {
       $invites = array_values(array_filter($ppinsAll, fn($e) => ($e['kind'] ?? 'pin') === 'invite'));
     ?>
       <div class="projhead" id="proj-<?= $esc($p) ?>">
-        <div class="projtitle"><i class="fa-solid fa-map-location-dot"></i> <?= $esc($meta['title'] ?? $p) ?>（<?= $esc($p) ?>）</div>
+        <div class="projtitle"><i class="fa-solid fa-map-location-dot"></i> <?= $esc($meta['title'] ?? $p) ?>（<?= $esc($p) ?>）<?php if (!empty($meta['hidden'])): ?> <span class="badge"><?= $t('hidden_badge') ?></span><?php endif; ?></div>
         <div class="projactions">
+          <?php if ($canMeta($p)): $isHidden = !empty($meta['hidden']); ?>
+          <form method="post" style="margin:0"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="visibility"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="hidden" value="<?= $isHidden ? '' : '1' ?>">
+            <button class="btn"><i class="fa-solid <?= $isHidden ? 'fa-eye' : 'fa-eye-slash' ?>"></i> <?= $t($isHidden ? 'publish_btn' : 'unpublish_btn') ?></button></form>
+          <?php endif; ?>
           <a class="btn" href="<?= $esc(Route::backupProject($p)) ?>"><i class="fa-solid fa-download"></i> <?= $t('backup_project_btn') ?></a>
           <?php if ($canBackup($p)): ?>
           <a class="btn" href="<?= $esc(Route::backupProject($p)) ?>?archive=1"><i class="fa-solid fa-box-archive"></i> <?= $t('archive_export_btn') ?></a>
@@ -4504,6 +4546,10 @@ if (!$authed) {
               </div>
             </div>
           </dialog>
+          <?php endif; ?>
+          <?php if ($sitewideOnly || Auth::can($cfg, null, 'manage_site')): ?>
+          <form method="post" style="margin:0" onsubmit="return confirm(<?= $esc(json_encode(i18n_t($DICT, 'delete_project_confirm', ['project' => (string)($meta['title'] ?? $p)]), JSON_UNESCAPED_UNICODE)) ?>)"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delete_project"><input type="hidden" name="project" value="<?= $esc($p) ?>">
+            <button class="btn"><i class="fa-solid fa-trash"></i> <?= $t('delete_project_btn') ?></button></form>
           <?php endif; ?>
         </div>
       </div>

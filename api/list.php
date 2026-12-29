@@ -3,6 +3,8 @@
 require __DIR__ . '/store.php';
 require __DIR__ . '/spotlib.php';
 $cfg = require __DIR__ . '/config.php';
+require_once __DIR__ . '/visibility.php';
+souliong_hidden_guard($cfg);
 
 $project = $_GET['project'] ?? '';
 if (!preg_match('/^[a-z0-9_-]{1,40}$/', $project)) {
