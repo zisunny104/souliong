@@ -1278,6 +1278,11 @@ if ($EDIT === null && $loadId !== '' && $reqProject !== '') {
     let running = false, aborted = false;
 
     // ── 地圖 ──
+    // 把手拖到地圖外放開時地圖收不到 mouseup，拖曳會一直黏著游標，這裡補送一個
+    const releaseOutside = m => window.addEventListener('mouseup', e => {
+      const box = m.getCanvasContainer();
+      if (e.isTrusted && !m.getContainer().contains(e.target)) box.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: e.clientX, clientY: e.clientY }));
+    });
     const map = new maplibregl.Map({
       container: 'map', center: [120.69, 23.95], zoom: 13, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0,
       attributionControl: { compact: true },
@@ -1292,6 +1297,7 @@ if ($EDIT === null && $loadId !== '' && $reqProject !== '') {
         layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
       }
     });
+    releaseOutside(map);
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     // 圖片疊圖與外框要等樣式載入才能加；載入完成後整個重畫一次
     let mapLoaded = false;
@@ -2031,6 +2037,7 @@ if ($EDIT === null && $loadId !== '' && $reqProject !== '') {
         container: 'exmap', style: MAPLIBRE_STYLE_URL, center: [120.69, 23.95], zoom: 13,
         attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0
       });
+      releaseOutside(exMap);
       exMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       exSW = new maplibregl.Marker({ element: exHandleEl('pchandle'), draggable: true, anchor: 'center' });
       exNE = new maplibregl.Marker({ element: exHandleEl('pchandle'), draggable: true, anchor: 'center' });
