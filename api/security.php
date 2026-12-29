@@ -294,9 +294,9 @@ function pins_redeem(array $cfg, string $project, string $token, string $pin, ?s
     if (!pin_length_ok($pin)) return ['ok' => false, 'error' => 'pin_len'];
     $invite = invite_find($cfg, $project, $token);
     if ($invite === null) return ['ok' => false, 'error' => 'invalid'];
+    if (_pin_in($cfg, pins_load($cfg)['projects'][$project] ?? [], $pin)) return ['ok' => false, 'error' => 'pin_taken'];
     if (!pins_check_and_bump($cfg, $project, (string)$invite['id'])) return ['ok' => false, 'error' => 'expired_or_used_up'];
     $d = pins_load($cfg);
-    if (_pin_in($cfg, $d['projects'][$project] ?? [], $pin)) return ['ok' => false, 'error' => 'pin_taken'];
     $label = $label !== null ? substr(trim($label), 0, 80) : '';
     $entry = [
         'kind'       => 'pin',

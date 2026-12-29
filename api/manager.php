@@ -33,7 +33,7 @@ $esc = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 // 專案／主題包／圖層 id 只收 [a-z0-9_-]，其餘字元一律砍掉；GET／POST 各處取這些 id 都走這裡
 function clean_id($raw): string
 {
-  return (string)preg_replace('/[^a-z0-9_-]/', '', (string)$raw);
+  return is_scalar($raw) ? (string)preg_replace('/[^a-z0-9_-]/', '', (string)$raw) : '';
 }
 
 // ── 登入（POST pin[, project]）→ 種 cookie ──
@@ -411,7 +411,10 @@ if (!$authed) {
         margin-bottom: var(--sp-3)
       }
 
-      .pin-toggle-wrap input {
+      /* 必填的檔案欄位收在按鈕裡，星號標在按鈕上 */
+    label.btn:has(input[type="file"][required])::after { content: "*"; color: var(--accent); }
+
+    .pin-toggle-wrap input {
         margin-bottom: 0;
         padding-right: 2.5rem
       }
@@ -3715,7 +3718,7 @@ if (!$authed) {
     .contrib-access-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
     .contrib-access-dates[hidden] { display: none; }
     .contrib-access-dates label { display: grid; gap: 6px; min-width: 0; }
-    .contrib-access-dates input { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px; }
+    .contrib-access-form input:not([type="checkbox"]), .contrib-access-form select { width: 100%; min-width: 0; box-sizing: border-box; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--fg); font: inherit; }
     .contrib-access-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   </style>
   <link rel="stylesheet" href="<?= htmlspecialchars(Route::api('appasset', ['f' => 'assets/css/a11y.css', 'v' => (string) filemtime(__DIR__ . '/../assets/css/a11y.css')])) ?>">
@@ -4358,7 +4361,7 @@ if (!$authed) {
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="region3dimport"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('region3d_import_badge') ?></span>
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-                  <input type="file" name="region3d" accept=".zip" required hidden onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="region3d" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
                 <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8125rem"><input type="checkbox" name="overwrite" value="1"> <?= $t('region3d_import_overwrite_label') ?></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
               </form>
@@ -4380,7 +4383,7 @@ if (!$authed) {
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="layerimport"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('layer_import_badge') ?></span>
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-                  <input type="file" name="layer" accept=".zip" required hidden onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="layer" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
                 <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8125rem"><input type="checkbox" name="overwrite" value="1"> <?= $t('layer_import_overwrite_label') ?></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
               </form>
@@ -4423,7 +4426,7 @@ if (!$authed) {
               <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="coverupload"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_image_btn') ?></span>
-                  <input type="file" name="cover" accept="image/*" required hidden onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_image_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="cover" accept="image/*" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_image_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('cover_upload_btn') ?></button>
               </form>
               <div class="row" style="margin:10px 0;gap:10px;flex-wrap:wrap;align-items:center">
@@ -4452,7 +4455,7 @@ if (!$authed) {
               <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="pinmarkupload"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_image_btn') ?></span>
-                  <input type="file" name="pinmark" accept="image/*" required hidden onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_image_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="pinmark" accept="image/*" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_image_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('cover_upload_btn') ?></button>
               </form>
               <?php if ($pinMarkHasImg): ?>
@@ -4493,7 +4496,7 @@ if (!$authed) {
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="packimport"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('pack_import_badge') ?></span>
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-                  <input type="file" name="pack" accept=".zip" required hidden onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="pack" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
               </form>
               <div class="dlgactions">
@@ -4584,7 +4587,7 @@ if (!$authed) {
           <form class="row expirywidget-row" method="post" style="flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
             <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="sharelink"><input type="hidden" name="kind" value="code"><input type="hidden" name="project" value="<?= $esc($p) ?>">
             <label class="fieldlabel"><?= $t('contrib_code') ?><input name="pin_new" autocomplete="off" placeholder="<?= $t('code_field_placeholder') ?>" data-pin-toggle data-pin-digits-only></label>
-            <label class="fieldlabel"><?= $t('col_nickname') ?><input name="label" autocomplete="off" placeholder="<?= $t('optional_placeholder') ?>"></label>
+            <label class="fieldlabel"><?= $t('col_nickname') ?><input name="label" autocomplete="off"></label>
             <label class="fieldlabel"><?= $t('expiry_time_label') ?>
               <div class="expirywidget">
                 <div class="expirychips">
@@ -4705,7 +4708,7 @@ if (!$authed) {
             <?php if ($primary): ?>
               <form class="row" method="post" style="flex-wrap:wrap;margin-top:8px"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="addpin"><input type="hidden" name="scope" value="project"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <label class="fieldlabel"><?= $t('add_pin_direct_label') ?><input name="pin_new" autocomplete="off" placeholder="<?= $t('add_pin_direct_placeholder') ?>"></label>
-                <label class="fieldlabel"><?= $t('col_nickname') ?><input name="label" autocomplete="off" placeholder="<?= $t('optional_placeholder') ?>"></label>
+                <label class="fieldlabel"><?= $t('col_nickname') ?><input name="label" autocomplete="off"></label>
                 <button class="btn"><i class="fa-solid fa-plus"></i> <?= $t('add_pin_direct_btn') ?></button>
               </form>
             <?php endif; ?>
@@ -5212,7 +5215,7 @@ if (!$authed) {
           <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="packimport">
           <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('pack_import_badge') ?></span>
           <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-            <input type="file" name="pack" accept=".zip" required hidden onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+            <input type="file" name="pack" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
           <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
         </form>
       </div>
@@ -5237,7 +5240,7 @@ if (!$authed) {
           <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="layerimport">
           <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('layer_import_badge') ?></span>
           <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-            <input type="file" name="layer" accept=".zip" required hidden onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+            <input type="file" name="layer" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8125rem"><input type="checkbox" name="overwrite" value="1"> <?= $t('layer_import_overwrite_label') ?></label>
           <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
         </form>

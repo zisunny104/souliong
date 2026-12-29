@@ -2721,7 +2721,7 @@ window.MapApp = (() => {
         const lb = document.getElementById('lb');
         if (lb && getComputedStyle(lb).display !== 'none') { closeLightbox(); return; }   // 燈箱在最上層，先只關它
         if (closeNavMenu(true)) return;
-        closePanel(); closeUnlock(); closePin(); closeAdminRedeem(); closeShortcuts(); emitHook('closeAll');
+        closePanel(); if (!SUBMIT) closeUnlock(); closePin(); closeAdminRedeem(); closeShortcuts(); emitHook('closeAll');
         const trG = document.getElementById('topright'), trT = document.getElementById('topRightToggle');
         if (trG) { trG.classList.remove('open'); if (trT) trT.setAttribute('aria-expanded', 'false'); }
       }
