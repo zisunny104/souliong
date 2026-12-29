@@ -28,3 +28,7 @@ canvas:focus-visible {
   outline-color: #fff;
   box-shadow: 0 0 0 8px rgba(255, 255, 255, .18);
 }
+
+/* 檔案欄位收起來但仍可用鍵盤聚焦，焦點框畫在外面的按鈕上 */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+label.btn:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
