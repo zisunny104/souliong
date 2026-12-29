@@ -611,10 +611,11 @@ if (!$authed) {
 
     <form method="post" id="panel-activate" style="display:<?= $initPanel === 'account_activate' ? '' : 'none' ?>">
       <input type="hidden" name="action" value="account_activate"><input type="hidden" name="token" id="activateToken" value="<?= $postAction === 'account_activate' ? $esc($_POST['token'] ?? '') : '' ?>">
-      <h1><?= $t('activate_title') ?></h1>
-      <div class="s"><?= $t('activate_hint') ?></div>
+      <?php $isInvite = $postAction === 'account_activate' && (account_migrate_find($cfg, (string)($_POST['token'] ?? ''))['source'] ?? '') === 'invite'; ?>
+      <h1 id="activateTitle" data-invite="<?= $t('invite_activate_title') ?>"><?= $t($isInvite ? 'invite_activate_title' : 'activate_title') ?></h1>
+      <div class="s" id="activateHint" data-invite="<?= $t('invite_activate_hint') ?>"><?= $t($isInvite ? 'invite_activate_hint' : 'activate_hint') ?></div>
       <div class="err"><?= $esc($activateErr) ?></div>
-      <input name="legacy_pin" type="password" autocomplete="off" placeholder="<?= $t('legacy_pin_placeholder') ?>" data-pin-toggle>
+      <?php if (!$isInvite): ?><input name="legacy_pin" type="password" autocomplete="off" aria-label="<?= $t('legacy_pin_placeholder') ?>" placeholder="<?= $t('legacy_pin_placeholder') ?>" data-pin-toggle><?php endif; ?>
       <input name="userid" type="text" class="textfield" autocomplete="username" placeholder="<?= $t('userid_placeholder') ?>">
       <input name="pw" type="password" class="textfield" autocomplete="new-password" placeholder="<?= $t('password_placeholder') ?>">
       <button><?= $t('activate_btn') ?></button>
@@ -689,10 +690,20 @@ if (!$authed) {
         var hp = new URLSearchParams(raw);
         var actToken = hp.get('activate');
         if (actToken) {
+          var oldHash = location.hash.slice(1);
           hp.delete('activate');
+          hp.delete('invite');
           var rest = hp.toString();
           try { history.replaceState(null, '', location.pathname + location.search + (rest ? '#' + rest : '')); } catch (e) {}
           document.getElementById('activateToken').value = actToken;
+          if (/(^#|&)invite=1/.test('#' + oldHash)) {
+            var lp = document.querySelector('#panel-activate [name=legacy_pin]');
+            if (lp) (lp.closest('.pin-toggle-wrap') || lp).remove();
+            var hint = document.getElementById('activateHint');
+            hint.textContent = hint.getAttribute('data-invite');
+            var title = document.getElementById('activateTitle');
+            title.textContent = title.getAttribute('data-invite');
+          }
           showPanel('panel-activate');
         }
       })();
@@ -1250,6 +1261,21 @@ if (!$authed) {
           audit_log($cfg, $auditWho(), 'migrate_create', $mProject, $mSource . ':' . ($mLegacyId ?? ''));
           $justCreatedMigrate = ['source' => $mSource, 'project' => $mProject, 'kind' => 'migrate', 'url' => Route::abs(Route::manager('', '', 'activate=' . rawurlencode($pending['token']))), 'note' => $t('migrate_link_hint')];
         }
+        // 邀請新成員開帳號：一次性連結，對方自己設密碼；給出的權限不超過邀請人自己的
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'invite_account') {
+          $ip = clean_id($_POST['project'] ?? '');
+          $gate($ip, 'grant_access', 'admin_pin_share_permission_msg', Route::manager($ip, 'access'));
+          $iLabel = substr(trim((string)($_POST['label'] ?? '')), 0, 80);
+          if ($iLabel !== '' && is_dir(project_dir($cfg, $ip))) {
+            $wanted = (array)($_POST['perms'] ?? []);
+            $perms = [];
+            foreach (auth_perm_keys('project') as $k) $perms[$k] = !empty($wanted[$k]) && Auth::can($cfg, $ip, $k);
+            $pending = account_migrate_create($cfg, 'invite', $ip, null, $iLabel, $iLabel, $perms);
+            audit_log($cfg, $auditWho(), 'invite_account', $ip, $iLabel);
+            $justCreatedMigrate = ['source' => 'invite', 'project' => $ip, 'kind' => 'migrate', 'url' => Route::abs(Route::manager('', '', 'activate=' . rawurlencode($pending['token']) . '&invite=1')), 'note' => $t('invite_link_hint')];
+          }
+        }
+
         // 撤銷管理PIN邀請連結（尚未兌換）：跟建立邀請同一權限門檻——主 PIN 或已被授權 grant_access 的專案 PIN 皆可
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delinvite') {
           $p = clean_id($_POST['project'] ?? '');
@@ -3769,6 +3795,9 @@ if (!$authed) {
     .metadlg .dlgactions { position: sticky; bottom: calc(var(--sp-5) * -1); background: var(--card); padding: var(--sp-2) 0 var(--sp-5); margin-bottom: calc(var(--sp-5) * -1); z-index: 2; }
     /* 窄螢幕橫向捲動時，刪除鈕固定在右側 */
     #rectable td:last-child, #rectable th:last-child { position: sticky; right: 0; background: var(--card); }
+    .invite-perms { flex-basis: 100%; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--sp-2) var(--sp-3); margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--sp-1) var(--sp-3); }
+    .invite-perms .modrow { display: flex; align-items: center; gap: var(--sp-2); margin: 0; min-height: var(--tap); }
+    .invite-perms .modrow input[type="checkbox"] { flex: 0 0 auto; width: auto; min-width: 0; margin: 0; }
     .spotlist { margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-4); }
     .spotlist summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; gap: var(--sp-2); }
     .spotlist ul { list-style: none; margin: 0; padding: 0; }
@@ -3866,7 +3895,7 @@ if (!$authed) {
       // 表單送出後回到對應分頁，避免每次都跳回總覽：多數動作走 redirect，目的地已經帶好 #pane 片段（見上方各 header('Location: …#…')）；
       // 只有 sharelink 例外——它不 redirect、直接在同一次回應內把頁面畫出來，此時網址列還沒有片段，得靠這裡補上
       // 送出分享／邀請表單後強制跳到「權限與碼」，否則就照網址（Route::parseManager 拆出的 $reqPane）
-      $forcePane = in_array(($_POST['action'] ?? ''), ['sharelink', 'migrate_create'], true) ? 'access' : $reqPane;
+      $forcePane = in_array(($_POST['action'] ?? ''), ['sharelink', 'migrate_create', 'invite_account'], true) ? 'access' : $reqPane;
     ?>
     <div class="subnav">
       <button type="button" class="subtab on" data-pane="overview"><i class="fa-solid fa-chart-simple"></i> <?= $t('overview_tab') ?></button>
@@ -4811,6 +4840,19 @@ if (!$authed) {
             <?php endif; ?>
             <?php if ($canGrantAccess): ?>
               <details class="metaedit">
+                <summary class="btn"><i class="fa-solid fa-user-plus"></i> <?= $t('invite_account_btn') ?></summary>
+                <form class="row invite-account" method="post" style="flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+                  <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="invite_account"><input type="hidden" name="project" value="<?= $esc($p) ?>">
+                  <label class="fieldlabel"><span><?= $t('col_nickname') ?> <span class="req">*</span></span><input name="label" maxlength="80" autocomplete="off" required></label>
+                  <fieldset class="invite-perms"><legend><?= $t('invite_perms_label') ?></legend>
+                    <?php foreach ($permLabels as $pk => $pl): if (!Auth::can($cfg, $p, $pk)) continue; ?>
+                      <label class="modrow"><input type="checkbox" name="perms[<?= $esc($pk) ?>]" value="1"<?= in_array($pk, ['edit_spots', 'edit_meta'], true) ? ' checked' : '' ?>> <span><?= $esc($pl) ?></span></label>
+                    <?php endforeach; ?>
+                  </fieldset>
+                  <button class="btn"><?= $t('invite_create_btn') ?></button>
+                </form>
+              </details>
+              <details class="metaedit">
                 <summary class="btn"><i class="fa-solid fa-share-nodes"></i> <?= $t('create_invite_link_btn') ?></summary>
                 <form class="row expirywidget-row" method="post" style="flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
                   <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="sharelink"><input type="hidden" name="kind" value="grant"><input type="hidden" name="project" value="<?= $esc($p) ?>">
@@ -4831,7 +4873,7 @@ if (!$authed) {
               </details>
             <?php endif; ?>
             <?php if ($justHere('grant')) $shareNew($justCreatedShare, $t('admin_pin_invite_share_label')); ?>
-            <?php if ($justCreatedMigrate && $justCreatedMigrate['project'] === $p) $shareNew($justCreatedMigrate, $t('migrate_to_account_title')); ?>
+            <?php if ($justCreatedMigrate && $justCreatedMigrate['project'] === $p) $shareNew($justCreatedMigrate, $t($justCreatedMigrate['source'] === 'invite' ? 'invite_account_btn' : 'migrate_to_account_title')); ?>
           </div>
           <?php endif; ?>
 
