@@ -104,19 +104,63 @@
           : '') +
         '<textarea class="sc-ta sc-cap" placeholder="' + esc(t('sound_caption_placeholder')) + '">' + esc(block.comment) + '</textarea>';
       ctx.mapApp.wireAudioPlayer(el);
+      el.insertBefore(this.coverRow(block, ctx), el.querySelector('.sc-cap'));
       el.querySelector('.sc-cap').oninput = (ev) => { block.comment = ev.target.value; };
       if (isNew) wireSourceFields(el, block);
       return el;
     }
 
+    // block.cover：undefined 沿用、null 清除、Blob 換新
+    coverRow(block, ctx) {
+      const row = document.createElement('div');
+      row.className = 'sc-cover';
+      const draw = () => {
+        const saved = block.item && block.item.thumb ? ctx.mapApp.mediaFullUrl({ media: block.item.thumb }) : '';
+        const src = block.cover === undefined ? saved : (block.cover ? block.coverUrl : '');
+        row.innerHTML = (src ? '<img class="sc-cover-img" alt="' + esc(t('content_cover_alt')) + '" src="' + esc(src) + '">' : '') +
+          '<button type="button" class="btn small sc-cover-pick"><i class="fa-solid fa-image" aria-hidden="true"></i> ' + esc(t(src ? 'content_cover_change' : 'content_cover_add')) + '</button>' +
+          (src ? '<button type="button" class="btn small sc-cover-clear"><i class="fa-solid fa-xmark" aria-hidden="true"></i> ' + esc(t('content_cover_clear')) + '</button>' : '') +
+          '<input type="file" accept="image/jpeg,image/png,image/webp" hidden>';
+        const input = row.querySelector('input');
+        row.querySelector('.sc-cover-pick').onclick = () => input.click();
+        input.onchange = async () => {
+          const file = input.files[0];
+          if (!file) return;
+          const tools = window.SLPhotoTools;
+          let blob = file;
+          if (tools) { try { blob = await tools.toWebp(file, 640, 0.82); } catch (e) { blob = file; } }
+          if (blob.size > 1024 * 1024) { ctx.mapApp.notifyError(t('content_cover_too_large')); return; }
+          block.cover = blob;
+          block.coverUrl = URL.createObjectURL(blob);
+          (block.urls || (block.urls = [])).push(block.coverUrl);
+          draw(); ctx.changed();
+          row.querySelector('.sc-cover-pick').focus();
+        };
+        const clear = row.querySelector('.sc-cover-clear');
+        if (clear) clear.onclick = () => { block.cover = null; draw(); ctx.changed(); row.querySelector('.sc-cover-pick').focus(); };
+      };
+      draw();
+      return row;
+    }
+
+    changed(block) { return super.changed(block) || (block.cover !== undefined && !(block.cover === null && !(block.item && block.item.thumb))); }
+
     serialize(block, files) {
-      if (block.id) return super.serialize(block, files);
+      const addCover = out => {
+        if (block.cover === null) out.thumb = '';
+        else if (block.cover) {
+          out.thumb = 'media_' + Object.keys(files).length;
+          files[out.thumb] = [block.cover, 'cover.webp'];
+        }
+        return out;
+      };
+      if (block.id) return addCover(super.serialize(block, files));
       const file = 'media_' + Object.keys(files).length;
       files[file] = [block.blob, block.fileName];
       const out = { kind: 'audio', file, comment: block.comment.trim() };
       if (block.duration) out.duration = block.duration;
       applySource(block, out);
-      return out;
+      return addCover(out);
     }
 
     dispose(block) { (block.urls || []).forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} }); }
@@ -314,8 +358,8 @@
         if (draft.done || !this.isDirty(draft)) { this.clearStored(draft.num); return; }
         const keep = draft.blocks.filter(b => b.id || b.kind === 'text');
         localStorage.setItem(this.storeKey(draft.num), JSON.stringify({
-          baseRev: draft.baseRev, baseIds: draft.baseIds, lostAudio: draft.blocks.length - keep.length,
-          blocks: keep.map(b => ({ id: b.id || null, kind: b.kind, comment: b.comment })),
+          baseRev: draft.baseRev, baseIds: draft.baseIds, lostAudio: draft.blocks.length - keep.length + keep.filter(b => b.cover).length,
+          blocks: keep.map(b => ({ id: b.id || null, kind: b.kind, comment: b.comment, noCover: b.cover === null })),
         }));
       } catch (e) {}
     }
@@ -331,7 +375,7 @@
       let lost = stored.lostAudio || 0;
       for (const s of stored.blocks) {
         const item = s.id && cur.get(s.id);
-        if (item) { const b = blockFromItem(item); if (!b.opaque) b.comment = s.comment || ''; blocks.push(b); }
+        if (item) { const b = blockFromItem(item); if (!b.opaque) b.comment = s.comment || ''; if (s.noCover) b.cover = null; blocks.push(b); }
         else if (s.kind === 'text') blocks.push({ key: ++uid, kind: 'text', comment: s.comment || '' });
         else lost++;
       }
@@ -366,6 +410,12 @@
               key: ++uid, kind: 'audio', comment: v.comment || '', blob, fileName: String(v.media).split('/').pop() || 'audio',
               duration: v.duration || null, playUrl: url, urls: [url], source_url: v.source_url || '', source_license: v.source_license || 'cc0',
             });
+            if (v.thumb) {
+              try {
+                const c = await fetch(this.mapApp.mediaFullUrl({ media: v.thumb }));
+                if (c.ok) { const b = blocks[blocks.length - 1]; b.cover = await c.blob(); b.coverUrl = URL.createObjectURL(b.cover); b.urls.push(b.coverUrl); }
+              } catch (e) {}
+            }
           } catch (e) { failed++; }
         } else if (v.kind === 'photo' && v.photo) {
           try {
@@ -469,6 +519,7 @@
 
       const ctx = {
         mapApp,
+        changed: () => changed(),
         add: (block) => { draft.blocks.push(block); render(); changed(); if (block.focus) { block.focus = false; const ta = items.querySelector('.sc-item:last-child textarea'); if (ta) ta.focus(); } },
       };
       const move = (i, dir) => { const b = draft.blocks; [b[i], b[i + dir]] = [b[i + dir], b[i]]; render(); changed(); };

@@ -1241,4 +1241,9 @@ return [
     'card_now_mini' => '卡片：迷你',
     'card_now_standard' => '卡片：標準',
     'card_now_large' => '卡片：大版',
+    'content_cover_alt' => '聲音封面',
+    'content_cover_add' => '加封面',
+    'content_cover_change' => '換封面',
+    'content_cover_clear' => '清除封面',
+    'content_cover_too_large' => '封面圖片超過 1 MB',
 ];
