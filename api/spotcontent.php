@@ -6,7 +6,8 @@
 // 前端要不要顯示編輯入口，不是後端的把關條件。item_num 對不到起點回 404，不產生孤兒紀錄。
 // POST project, item_num（必填，起點的 num 或 spotId）, csrf, op=save, name（選填，編輯者顯示名稱）,
 //   base_rev（前端載入內容時的 content_rev）, blocks（JSON 陣列，依顯示順序）,
-//   media_0、media_1…（新增音訊／照片區塊的檔案，由區塊的 file 欄位指名；照片區塊可再用 thumb 欄位
+//   media_0、media_1…（新增音訊／照片區塊的檔案，由區塊的 file 欄位指名；聲音區塊的 thumb 是封面，
+//   傳空字串清除；照片區塊可再用 thumb 欄位
 //   指名一張前端縮好的縮圖，沒給就由 photo.php 首次請求時產生）。
 // blocks 元素：{id?, kind, comment?, file?, thumb?, source_url?, source_license?, license?, duration?}
 //   有 id 且存在於現有內容：保留原區塊，只採用送來的 comment，其餘欄位一律沿用原值；
@@ -44,6 +45,19 @@ if (!is_array($submitted) || ($submitted && array_keys($submitted) !== range(0, 
     json_out(['error' => 'bad request'], 400);
 }
 
+// 聲音區塊的封面：回傳存好的相對路徑。舊檔保留給歷史版本，所以每次都用新檔名
+$save_cover = function (string $field, string $media) use ($cfg, $project): string {
+    if (!preg_match('/^media_\d+$/', $field) || !isset($_FILES[$field]) || $_FILES[$field]['error'] !== UPLOAD_ERR_OK) {
+        json_out(['error' => 'need cover file'], 400);
+    }
+    $tf = $_FILES[$field];
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][detect_mime($tf['tmp_name'])] ?? null;
+    if ($ext === null || $tf['size'] > 1024 * 1024) json_out(['error' => '封面需為 1 MB 以內的 JPEG、PNG 或 WebP'], 400);
+    $name = preg_replace('/\.[A-Za-z0-9]+$/', '', basename($media)) . '_' . bin2hex(random_bytes(3)) . '_t.' . $ext;
+    if (!@move_uploaded_file($tf['tmp_name'], project_dir($cfg, $project) . '/media/' . $name)) json_out(['error' => 'server'], 500);
+    return $project . '/' . $name;
+};
+
 try {
     $eff = spot_effective($cfg, $project, $item_num);
     if ($eff === null) {
@@ -74,6 +88,9 @@ try {
                 $block['comment'] = $comment;
             } elseif (array_key_exists('comment', $in)) {
                 $block['comment'] = $comment;
+            }
+            if (($block['kind'] ?? '') === 'audio' && array_key_exists('thumb', $in)) {
+                $block['thumb'] = $in['thumb'] === '' ? null : $save_cover((string)$in['thumb'], (string)$block['media']);
             }
             $content[] = $block;
             continue;
@@ -131,6 +148,7 @@ try {
                 }
             } else {
                 $block += ['media' => $saved['rel'], 'media_mime' => $saved['mime'], 'duration' => $duration] + $extra;
+                if (($in['thumb'] ?? '') !== '') $block['thumb'] = $save_cover((string)$in['thumb'], $saved['rel']);
             }
         } else {
             json_out(['error' => 'bad kind'], 400);

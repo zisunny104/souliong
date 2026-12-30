@@ -1239,4 +1239,9 @@ return [
     'card_now_mini' => 'Card: mini',
     'card_now_standard' => 'Card: standard',
     'card_now_large' => 'Card: large',
+    'content_cover_alt' => 'Audio cover',
+    'content_cover_add' => 'Add cover',
+    'content_cover_change' => 'Change cover',
+    'content_cover_clear' => 'Remove cover',
+    'content_cover_too_large' => 'The cover image is over 1 MB',
 ];
