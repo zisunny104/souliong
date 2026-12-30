@@ -1,6 +1,6 @@
 /* 三種大小與共用的切換動畫；協調邏輯在 card-layout.js */
 #panel {
-  transition: transform .3s var(--ease-out), opacity .3s var(--ease-out), width .3s var(--ease-out), max-height .3s var(--ease-out);
+  transition: transform .3s var(--ease-out), opacity .3s var(--ease-out), width .3s var(--ease-out);
 }
 
 #panel.p-mini .p-body {
