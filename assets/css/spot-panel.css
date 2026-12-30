@@ -76,7 +76,7 @@
 /* 排除 .p-close/.p-expand：它們自己宣告 position:absolute + z-index:2 才能貼齊面板角落，
    這條規則若直接套用到它們，#panel 的 ID 優先權會蓋掉 .p-close/.p-expand 的 class 規則，
    position 被迫變成 relative，兩顆按鈕就掉回排版流、跑位到面板左上角 */
-#panel > *:not(.p-close):not(.p-expand) {
+#panel > *:not(.p-close):not(.p-expand):not(.p-mini-btn):not(.p-grab) {
   position: relative;
   z-index: 1;
 }

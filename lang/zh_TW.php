@@ -1234,4 +1234,11 @@ return [
     'code_disabled_tag' => '已停用',
     'code_disable_btn' => '停用投稿碼',
     'code_enable_btn' => '啟用投稿碼',
+    'view_large_photo' => '放大照片',
+    'card_mini' => '收成迷你',
+    'card_restore' => '還原大小',
+    'card_resize' => '調整卡片大小',
+    'card_now_mini' => '卡片：迷你',
+    'card_now_standard' => '卡片：標準',
+    'card_now_large' => '卡片：大版',
 ];
