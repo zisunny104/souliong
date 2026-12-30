@@ -1340,8 +1340,10 @@ window.MapApp = (() => {
     const panel = document.getElementById('panel');
     // 卡片內容（照片、投稿）載入後高度會變，原本沒蓋到的地標可能變成被蓋住
     if (panel && window.ResizeObserver) new ResizeObserver(() => {
-      if (panelRevealFrame || panelUserMoved || !current || !panel.classList.contains('open')) return;
-      panelRevealFrame = requestAnimationFrame(() => { panelRevealFrame = 0; if (!panelUserMoved && current) revealSpot(current, true, true, deepZoom || undefined); });
+      if (panelUserMoved || !current || !panel.classList.contains('open')) return;
+      // 尺寸動畫途中每一格都會通知，等尺寸停下來才讓地圖移一次
+      clearTimeout(panelRevealFrame);
+      panelRevealFrame = setTimeout(() => { if (!panelUserMoved && current) revealSpot(current, true, true, deepZoom || undefined); }, 100);
     }).observe(panel);
   }
   // 手機底部卡片（點位卡、迷你列）升起時，左上卡的高度只到它的上緣：把上緣位置寫進 --sheet-top，
@@ -2562,7 +2564,7 @@ window.MapApp = (() => {
       if (Math.abs(w1 - w0) < 1 && Math.abs(h1 - h0) < 1) return;
       if (collapsing && body) body.style.display = 'flex';
       const anim = controls.animate(
-        [{ width: w0 + 'px', height: h0 + 'px' }, { width: w1 + 'px', height: h1 + 'px' }],
+        [{ width: w0 + 'px', height: h0 + 'px', maxWidth: 'none', maxHeight: 'none' }, { width: w1 + 'px', height: h1 + 'px', maxWidth: 'none', maxHeight: 'none' }],
         { duration: 300, easing: 'cubic-bezier(.2, .75, .3, 1)' }
       );
       morphing = anim;

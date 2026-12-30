@@ -59,11 +59,26 @@
       if (!isLargeDir() && !has(controls, 'collapsed') && expandBtn) expandBtn.click();
     }
   }
+  // 高度變化用補間；收成迷你時內容留到動畫結束才隱藏
+  let morph = null;
+  function morphHeight(change, shrinking) {
+    if (morph) { morph.cancel(); morph = null; }
+    if (!isOpen() || !panel.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
+    const body = panel.querySelector('.p-body');
+    const h0 = panel.offsetHeight, shown = body ? getComputedStyle(body).display : '';
+    change();
+    const h1 = panel.offsetHeight;
+    if (Math.abs(h1 - h0) < 1) return;
+    if (shrinking && body) body.style.display = shown;
+    const anim = panel.animate([{ height: h0 + 'px', maxHeight: 'none' }, { height: h1 + 'px', maxHeight: 'none' }],
+      { duration: 300, easing: 'cubic-bezier(.2, .75, .3, 1)' });
+    morph = anim;
+    anim.onfinish = anim.oncancel = () => { if (morph === anim) morph = null; if (body) body.style.display = ''; };
+  }
   function setMini(v) {
     if (has(panel, 'p-mini') === v) return;
     if (v && isWide() && desk.matches && wideBtn) wideBtn.click();
-    panel.classList.remove('p-tall');
-    panel.classList.toggle('p-mini', v);
+    morphHeight(() => { panel.classList.remove('p-tall'); panel.classList.toggle('p-mini', v); }, v);
     if (miniBtn) {
       miniBtn.title = text[v ? 'restore' : 'mini'];
       miniBtn.setAttribute('aria-label', miniBtn.title);
@@ -133,8 +148,8 @@
       dragged = true;
       if (dy < 0) {
         if (has(panel, 'p-mini')) setMini(false);
-        else { panel.classList.add('p-tall'); say('now_large'); }
-      } else if (has(panel, 'p-tall')) { panel.classList.remove('p-tall'); say('now_standard'); }
+        else { morphHeight(() => panel.classList.add('p-tall')); say('now_large'); }
+      } else if (has(panel, 'p-tall')) { morphHeight(() => panel.classList.remove('p-tall')); say('now_standard'); }
       else if (!has(panel, 'p-mini')) setMini(true);
       else window.MapApp.closePanel();
     });
