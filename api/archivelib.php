@@ -181,9 +181,8 @@ function archive_rename($v, string $old, string $new)
  */
 function archive_import(array $cfg, string $zip, string $newId = ''): array
 {
-    $skipped = [];
-    $entries = zip_unpack($zip, fn($n) => !str_contains((string)$n, '..') && preg_match('#^(souliong|照片|影音)/#u', (string)$n) === 1,
-        64 * 1024 * 1024, 200 * 1024 * 1024, $skipped);
+    $entries = new ZipEntries($zip, fn($n) => !str_contains((string)$n, '..') && preg_match('#^(souliong|照片|影音)/#u', (string)$n) === 1,
+        64 * 1024 * 1024);
     $man = json_decode((string)($entries['souliong/manifest.json'] ?? ''), true);
     if (!is_array($man) || ($man['format'] ?? '') !== ARCHIVE_FORMAT || (int)($man['version'] ?? 0) > ARCHIVE_VERSION) {
         return ['ok' => false, 'error' => 'format'];
@@ -220,11 +219,11 @@ function archive_import(array $cfg, string $zip, string $newId = ''): array
         $write($store . '.jsonl', $lines);
     }
 
-    foreach ($entries as $name => $content) {
+    foreach ($entries->keys() as $name) {
         if (!str_starts_with($name, 'souliong/')) continue;
         $rel = substr($name, 9);
         if (str_contains($rel, '/.') || !preg_match(ARCHIVE_ASSET_RE, $rel)) continue;
-        $write($rel, $content);
+        if (($content = $entries[$name]) !== null) $write($rel, $content);
     }
 
     // 影音照片：副檔名要和實際內容相符才收
@@ -233,10 +232,11 @@ function archive_import(array $cfg, string $zip, string $newId = ''): array
     $finfo = class_exists('finfo') ? new finfo(FILEINFO_MIME_TYPE) : null;
     foreach ((array)($man['media'] ?? []) as $arc => $rel) {
         if (!isset($entries[$arc]) || !is_string($rel) || !preg_match('#^(photos|media)/[A-Za-z0-9_-][A-Za-z0-9_.-]*$#', $rel)) continue;
-        $mime = $finfo ? (string)$finfo->buffer($entries[$arc]) : (string)(@getimagesizefromstring($entries[$arc])['mime'] ?? '');
+        if (($content = $entries[$arc]) === null) continue;
+        $mime = $finfo ? (string)$finfo->buffer($content) : (string)(@getimagesizefromstring($content)['mime'] ?? '');
         $ext = strtolower(pathinfo($rel, PATHINFO_EXTENSION));
         if (!isset($types[$mime]) || str_replace('jpeg', 'jpg', $ext) !== $types[$mime]) { $skipped[] = (string)$arc; continue; }
-        $write($rel, $entries[$arc]);
+        $write($rel, $content);
     }
-    return ['ok' => true, 'id' => $id, 'skipped' => $skipped];
+    return ['ok' => true, 'id' => $id, 'skipped' => $entries->skipped];
 }

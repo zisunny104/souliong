@@ -327,7 +327,7 @@ if ($done === 'freeze_ok') {
 
     <div class="card">
       <?php if ($pendingCount > 0): ?>
-      <form method="post" onsubmit="return confirm(<?= json_encode($tr('layermigrate_freeze_all_confirm', ['n' => (string)$pendingCount]), JSON_UNESCAPED_UNICODE) ?>)">
+      <form method="post" onsubmit="return confirm(<?= htmlspecialchars((string)json_encode($tr('layermigrate_freeze_all_confirm', ['n' => (string)$pendingCount]), JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>)">
         <input type="hidden" name="csrf" value="<?= $esc($csrf) ?>">
         <input type="hidden" name="action" value="freeze_all">
         <button type="submit"><i class="fa-solid fa-snowflake"></i> <?= $t('layermigrate_freeze_all_btn') ?> (<?= $pendingCount ?>)</button>
