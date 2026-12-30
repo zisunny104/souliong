@@ -1428,7 +1428,8 @@ if (!$authed) {
               if (is_file($pdir . '/' . $fn)) $files[$pid . '/' . $fn] = $pdir . '/' . $fn;
             }
             $name = 'souliong-pack-' . $pid . '-' . date('Ymd-His') . '.zip';
-            $tmp = tempnam(sys_get_temp_dir(), 'skpk');
+            require_once __DIR__ . '/chunkupload.php';
+            $tmp = souliong_tmp_file($cfg);
             if (!zip_pack($tmp, $files)) {
               http_response_code(500);
               exit($t('backup_failed_msg'));
@@ -1468,7 +1469,8 @@ if (!$authed) {
               $files += souliong_layersrc_files(souliong_layersrc_dir($cfg, $lp, $lid), $lid);
             }
             $name = 'souliong-layer-' . $lid . ($withSrc ? '-src' : '') . '-' . date('Ymd-His') . '.zip';
-            $tmp = tempnam(sys_get_temp_dir(), 'sklyr');
+            require_once __DIR__ . '/chunkupload.php';
+            $tmp = souliong_tmp_file($cfg);
             if (!zip_pack($tmp, $files)) {
               http_response_code(500);
               exit($t('backup_failed_msg'));
@@ -1497,7 +1499,8 @@ if (!$authed) {
               $files[$rid . '/model.glb'] = $rdir . '/model.glb';
             }
             $name = 'souliong-region3d-' . $rid . '-' . date('Ymd-His') . '.zip';
-            $tmp = tempnam(sys_get_temp_dir(), 'skr3d');
+            require_once __DIR__ . '/chunkupload.php';
+            $tmp = souliong_tmp_file($cfg);
             if (!zip_pack($tmp, $files)) {
               http_response_code(500);
               exit($t('backup_failed_msg'));
@@ -1519,7 +1522,8 @@ if (!$authed) {
           if ($bp === null) audit_log($cfg, $auditWho(), 'backup_all', null, '');
           if ($bp !== null && isset($_GET['archive'])) {
             require_once __DIR__ . '/archivelib.php';
-            $tmp = tempnam(sys_get_temp_dir(), 'skar');
+            require_once __DIR__ . '/chunkupload.php';
+            $tmp = souliong_tmp_file($cfg);
             if (!is_dir(project_dir($cfg, $bp)) || !archive_build($cfg, $bp, $tmp)) {
               http_response_code(500);
               exit($t('backup_failed_msg'));
@@ -1532,10 +1536,11 @@ if (!$authed) {
             exit;
           }
           $files = [];
-          $addDir = function ($absDir, $prefix) use (&$files) {
+          $addDir = function ($absDir, $prefix) use (&$files, $cfg) {
             if (!is_dir($absDir)) return;
             foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($absDir, FilesystemIterator::SKIP_DOTS)) as $f) {
               if (!$f->isFile() || strpos($f->getPathname(), DIRECTORY_SEPARATOR . '.rate' . DIRECTORY_SEPARATOR) !== false) continue;
+              if (str_starts_with($f->getPathname(), rtrim($cfg['state_dir'], '/\\') . DIRECTORY_SEPARATOR . 'tmp' . DIRECTORY_SEPARATOR)) continue;
               $rel = ltrim(str_replace('\\', '/', substr($f->getPathname(), strlen($absDir))), '/');
               $files[$prefix . '/' . $rel] = $f->getPathname();
             }
@@ -1552,7 +1557,8 @@ if (!$authed) {
             $addDir($cfg['state_dir'], 'data');
             $name = 'souliong-all-' . date('Ymd-His') . '.zip';
           }
-          $tmp = tempnam(sys_get_temp_dir(), 'skbk');
+          require_once __DIR__ . '/chunkupload.php';
+            $tmp = souliong_tmp_file($cfg);
           if (!zip_pack($tmp, $files)) {
             http_response_code(500);
             exit($t('backup_failed_msg'));
@@ -1565,14 +1571,29 @@ if (!$authed) {
           exit;
         }
 
+        // ── 大檔分段上傳：匯入前先把檔案一段段接起來 ──
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'upload_chunk') {
+          $gate(null, 'manage_site', 'primary_only_import_msg', Route::manager($scopeProject, 'tools'));
+          need_sitewide_primary('primary_only_import_msg');
+          require_once __DIR__ . '/chunkupload.php';
+          $size = ($_FILES['chunk']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK
+            ? souliong_chunk_append($cfg, (string)($_POST['upload_id'] ?? ''), (int)($_POST['offset'] ?? -1), $_FILES['chunk']['tmp_name'])
+            : null;
+          if ($size === null) json_out(['error' => i18n_t($DICT, 'import_upload_failed_msg')], 422);
+          json_out(['size' => $size]);
+        }
+
         // ── 專案歸檔匯入：一律建成新專案 ──
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'import_archive') {
           $gate(null, 'manage_site', 'primary_only_import_msg', Route::manager($scopeProject, 'tools'));
           need_sitewide_primary('primary_only_import_msg');
           require_once __DIR__ . '/archivelib.php';
           $fail = fn(string $key) => error_page(422, $t('import_failed_title'), $t($key), Route::manager('', 'tools'), $t('back_to_admin'));
-          if (($_FILES['archive']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) $fail('import_upload_failed_msg');
-          $r = archive_import($cfg, $_FILES['archive']['tmp_name'], trim((string)($_POST['new_id'] ?? '')));
+          require_once __DIR__ . '/chunkupload.php';
+          $source = souliong_upload_source($cfg, 'archive');
+          if ($source === null) $fail('import_upload_failed_msg');
+          set_time_limit(600);
+          $r = archive_import($cfg, $source, trim((string)($_POST['new_id'] ?? '')));
           if (!$r['ok']) $fail('archive_' . $r['error'] . '_msg');
           audit_log($cfg, $auditWho(), 'import_archive', $r['id'], '');
           if ($r['skipped']) {
@@ -1590,24 +1611,28 @@ if (!$authed) {
           $imported = 0;
           $skipped = [];
           // 超過 post_max_size 時 PHP 會整包丟掉，$_POST 與 $_FILES 都是空的，走不到這裡；這裡接的是單檔超限與傳輸中斷
-          if (($_FILES['backup']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+          require_once __DIR__ . '/chunkupload.php';
+          $source = souliong_upload_source($cfg, 'backup');
+          if ($source === null) {
             error_page(422, $t('import_failed_title'), $t('import_upload_failed_msg'), Route::manager('', 'tools'), $t('back_to_admin'));
           }
-          if (isset($_FILES['backup']) && $_FILES['backup']['error'] === UPLOAD_ERR_OK) {
+          if ($source !== null) {
+            set_time_limit(600);
             $mode = ($_POST['mode'] ?? 'merge') === 'replace' ? 'replace' : 'merge';
             // 只接受 projects/、data/pins.json 底下、無 .. 的安全路徑
             $accept = fn($nm) => strpos(str_replace('\\', '/', (string)$nm), '..') === false
               && preg_match('#^(projects/[A-Za-z0-9_./-]+|data/pins\.json)$#', str_replace('\\', '/', (string)$nm));
-            $entries = zip_unpack($_FILES['backup']['tmp_name'], $accept, 64 * 1024 * 1024, 200 * 1024 * 1024, $skipped);
-            foreach (array_keys($entries) as $nm) {
+            $entries = new ZipEntries($source, $accept, 64 * 1024 * 1024);
+            foreach ($entries->keys() as $nm) {
               if (preg_match('#^projects/([a-z0-9_-]+)/#', str_replace('\\', '/', $nm), $mm)) {
                 $dir = project_dir($cfg, $mm[1]);
                 if (!is_dir($dir)) @mkdir($dir, 0775, true);
               }
             }
             // 地圖設定與封面：合併只補缺的，覆蓋才蓋
-            foreach ($entries as $nm => $content) {
+            foreach ($entries->keys() as $nm) {
               if (!preg_match('#^projects/([a-z0-9_-]+)/(meta\.json|perms\.json|blocked\.json|cover\.webp)$#', str_replace('\\', '/', $nm), $mm)) continue;
+              if (($content = $entries[$nm]) === null) continue;
               $dest = project_dir($cfg, $mm[1]) . '/' . $mm[2];
               if ($mode !== 'replace' && is_file($dest)) continue;
               $valid = $mm[2] === 'cover.webp'
@@ -1616,10 +1641,11 @@ if (!$authed) {
               if ($valid) @file_put_contents($dest, $content, LOCK_EX);
             }
             // 說明頁、標記圖、專案自己的圖層、主題包、3D 模型：只收靜態資源副檔名；合併只補缺的
-            foreach ($entries as $nm => $content) {
+            foreach ($entries->keys() as $nm) {
               $nm = str_replace('\\', '/', $nm);
               if (!preg_match('#^projects/([a-z0-9_-]+)/(pages\.json|pinmark\.(?:webp|jpg)|(?:layers|packs|regions3d)/[A-Za-z0-9_./-]+\.(?:json|png|jpg|jpeg|webp|css|woff2?|ttf|otf|glb|pbf))$#', $nm, $mm)) continue;
               if (strpos($mm[2], '/.') !== false) continue;
+              if (($content = $entries[$nm]) === null) continue;
               $dest = project_dir($cfg, $mm[1]) . '/' . $mm[2];
               if ($mode !== 'replace' && is_file($dest)) continue;
               if (!is_dir(dirname($dest))) @mkdir(dirname($dest), 0775, true);
@@ -1627,8 +1653,9 @@ if (!$authed) {
             }
             // 1) 資料（jsonl）：spots.jsonl／entries.jsonl 各自獨立比對、各自寫回對應路徑
             // （見 store.php 的 store_file()——備份的匯出本來就是整資料夾打包，兩個檔名都會在 zip 裡）。
-            foreach ($entries as $nm => $content) {
+            foreach ($entries->keys() as $nm) {
               if (!preg_match('#^projects/([a-z0-9_-]+)/(spots|entries)\.jsonl$#', str_replace('\\', '/', $nm), $mm)) continue;
+              if (($content = $entries[$nm]) === null) continue;
               $proj = $mm[1];
               if ($mode === 'replace') {
                 $dest = project_dir($cfg, $proj) . '/' . $mm[2] . '.jsonl';
@@ -1652,7 +1679,9 @@ if (!$authed) {
             }
             // 2) 統計 / 投稿代碼（僅覆蓋模式才蓋掉）
             if ($mode === 'replace') {
-              foreach ($entries as $nm => $content) {
+              foreach ($entries->keys() as $nm) {
+                if (!preg_match('#^(projects/[a-z0-9_-]+/(stats\.json|code\.txt|codes\.json|contrib\.json)|data/pins\.json)$#', str_replace('\\', '/', $nm))) continue;
+                if (($content = $entries[$nm]) === null) continue;
                 if (preg_match('#^projects/([a-z0-9_-]+)/(stats\.json|code\.txt|codes\.json|contrib\.json)$#', str_replace('\\', '/', $nm), $mm)) @file_put_contents(project_dir($cfg, $mm[1]) . '/' . $mm[2], $content, LOCK_EX);
                 elseif ($nm === 'data/pins.json') {
                   @file_put_contents(pins_file($cfg), $content, LOCK_EX);
@@ -1664,8 +1693,9 @@ if (!$authed) {
             // 不採信 zip 內原始檔名的副檔名（比照 upload.php 的做法，避免備份 zip 夾帶偽裝成
             // 照片的可執行檔——單靠內容驗證不夠，因為攻擊者可以做出「內容是合法圖片、檔名卻是
             // .php」的多型檔案，實際執行與否看的是檔名副檔名，所以副檔名也必須是伺服器端推算）。
-            foreach ($entries as $nm => $content) {
+            foreach ($entries->keys() as $nm) {
               if (!preg_match('#^projects/([a-z0-9_-]+)/photos/([A-Za-z0-9_.-]+)$#', str_replace('\\', '/', $nm), $mm)) continue;
+              if (($content = $entries[$nm]) === null) continue;
               $info = @getimagesizefromstring($content);
               $mime = is_array($info) ? ($info['mime'] ?? '') : '';
               if (!isset($cfg['allowed_mime'][$mime])) continue;
@@ -1686,8 +1716,9 @@ if (!$authed) {
                 if (($kInfo['file'] ?? null) === 'media') $mediaExt += ($kInfo['mimes'] ?? []);
               }
               $fi = new finfo(FILEINFO_MIME_TYPE);
-              foreach ($entries as $nm => $content) {
+              foreach ($entries->keys() as $nm) {
                 if (!preg_match('#^projects/([a-z0-9_-]+)/media/([A-Za-z0-9_.-]+)$#', str_replace('\\', '/', $nm), $mm)) continue;
+                if (($content = $entries[$nm]) === null) continue;
                 $mime = (string)$fi->buffer($content);
                 $ext = $mediaExt[$mime] ?? ($cfg['allowed_mime'][$mime] ?? null);
                 if ($ext === null) continue;
@@ -1700,6 +1731,7 @@ if (!$authed) {
               }
             }
             audit_log($cfg, $auditWho(), 'import', null, $mode . ', +' . $imported . ' 筆');
+            $skipped = $entries->skipped;
             if ($skipped) {
               error_page(200, $t('import_partial_title'), sprintf($t('import_skipped_msg'), count($skipped), implode('、', array_slice($skipped, 0, 5))), Route::manager('', 'tools'), $t('back_to_admin'));
             }
@@ -4474,7 +4506,7 @@ if (!$authed) {
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="region3dimport"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('region3d_import_badge') ?></span>
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-                  <input type="file" name="region3d" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="region3d" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
                 <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8125rem"><input type="checkbox" name="overwrite" value="1"> <?= $t('region3d_import_overwrite_label') ?></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
               </form>
@@ -4496,7 +4528,7 @@ if (!$authed) {
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="layerimport"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('layer_import_badge') ?></span>
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-                  <input type="file" name="layer" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="layer" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
                 <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8125rem"><input type="checkbox" name="overwrite" value="1"> <?= $t('layer_import_overwrite_label') ?></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
               </form>
@@ -4539,7 +4571,7 @@ if (!$authed) {
               <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="coverupload"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_image_btn') ?></span>
-                  <input type="file" name="cover" accept="image/*" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_image_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="cover" accept="image/*" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_image_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('cover_upload_btn') ?></button>
               </form>
               <div class="row" style="margin:10px 0;gap:10px;flex-wrap:wrap;align-items:center">
@@ -4568,7 +4600,7 @@ if (!$authed) {
               <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="pinmarkupload"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_image_btn') ?></span>
-                  <input type="file" name="pinmark" accept="image/*" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_image_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="pinmark" accept="image/*" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_image_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('cover_upload_btn') ?></button>
               </form>
               <?php if ($pinMarkHasImg): ?>
@@ -4609,7 +4641,7 @@ if (!$authed) {
                 <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="packimport"><input type="hidden" name="project" value="<?= $esc($p) ?>">
                 <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('pack_import_badge') ?></span>
                 <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-                  <input type="file" name="pack" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+                  <input type="file" name="pack" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
                 <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
               </form>
               <div class="dlgactions">
@@ -5299,10 +5331,10 @@ if (!$authed) {
         <?php endif; ?>
       </div>
       <form class="card section-card danger-zone" method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import">
+        <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import"><input type="hidden" name="staged">
         <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('import_backup_badge') ?></span>
         <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-          <input type="file" name="backup" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+          <input type="file" name="backup" data-chunked accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
         <select name="mode" aria-label="<?= $t('restore_btn') ?>">
           <option value="merge"><?= $t('import_mode_merge') ?></option>
           <option value="replace"><?= $t('import_mode_replace') ?></option>
@@ -5310,10 +5342,10 @@ if (!$authed) {
         <button class="btn"><?= $t('restore_btn') ?></button>
       </form>
       <form class="card section-card row" method="post" enctype="multipart/form-data" style="align-items:center">
-        <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import_archive">
+        <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import_archive"><input type="hidden" name="staged">
         <span class="badge"><i class="fa-solid fa-box-archive"></i> <?= $t('archive_import_badge') ?></span>
         <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-          <input type="file" name="archive" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
+          <input type="file" name="archive" data-chunked accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
         <input type="text" name="new_id" style="width:14rem;flex:0 0 auto;margin:0" pattern="[a-z0-9_-]{1,40}" aria-label="<?= $t('archive_new_id_label') ?>" placeholder="<?= $t('archive_new_id_label') ?>">
         <button class="btn"><?= $t('archive_import_btn') ?></button>
       </form>
@@ -5346,7 +5378,7 @@ if (!$authed) {
           <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="packimport">
           <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('pack_import_badge') ?></span>
           <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-            <input type="file" name="pack" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+            <input type="file" name="pack" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
           <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
         </form>
       </div>
@@ -5371,7 +5403,7 @@ if (!$authed) {
           <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="layerimport">
           <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('layer_import_badge') ?></span>
           <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-            <input type="file" name="layer" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE) ?>"></label>
+            <input type="file" name="layer" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8125rem"><input type="checkbox" name="overwrite" value="1"> <?= $t('layer_import_overwrite_label') ?></label>
           <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
         </form>
@@ -5612,6 +5644,31 @@ if (!$authed) {
       const res = await fetch(location.href, { method: 'POST', body: fd });
       box.innerHTML = res.ok ? (await res.json()).html : '';
       box.hidden = false;
+    });
+  </script>
+  <script>
+    // 大檔分段上傳：單次請求不受上傳上限限制，傳完才送出表單
+    document.addEventListener('submit', async e => {
+      const form = e.target, input = form.querySelector('input[type=file][data-chunked]');
+      if (!input || e.defaultPrevented || !input.files[0]) return;
+      e.preventDefault();
+      const file = input.files[0], size = <?php require_once __DIR__ . '/chunkupload.php'; echo souliong_chunk_size(); ?>, label = input.parentNode.querySelector('[data-file]'), button = form.querySelector('button:not([type=button])');
+      const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      button.disabled = true;
+      for (let at = 0; at < file.size; ) {
+        const fd = new FormData();
+        fd.append('csrf', form.elements.csrf.value); fd.append('action', 'upload_chunk'); fd.append('upload_id', id); fd.append('offset', at);
+        fd.append('chunk', file.slice(at, at + size), 'chunk');
+        const res = await fetch(location.href, { method: 'POST', body: fd }).catch(() => null);
+        if (res && res.status === 429) { await new Promise(r => setTimeout(r, 1000 * (+res.headers.get('Retry-After') || 30))); continue; }
+        const got = res && res.ok ? await res.json().catch(() => null) : null;
+        if (!got) { label.textContent = <?= json_encode(i18n_t($DICT, 'import_upload_failed_msg'), JSON_UNESCAPED_UNICODE) ?>; button.disabled = false; return; }
+        at = got.size;
+        label.textContent = file.name + ' ' + Math.floor(at / file.size * 100) + '%';
+      }
+      form.elements.staged.value = id;
+      input.disabled = true;
+      HTMLFormElement.prototype.submit.call(form);
     });
   </script>
   <div class="savedtoast" id="savedToast" role="status" hidden><i class="fa-solid fa-check"></i> <?= $t('saved_toast') ?></div>

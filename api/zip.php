@@ -108,3 +108,70 @@ function zip_unpack(string $path, callable $accept, int $maxEntryBytes = 32 * 10
     }
     return $out;
 }
+
+/**
+ * 大檔用：內容要讀到才解壓，記憶體只放目前這一個檔。
+ * $zip->keys() 列檔名，$zip[名稱] 取內容；超過單檔上限或毀損的回 null 並記進 $zip->skipped。
+ */
+final class ZipEntries implements ArrayAccess
+{
+    /** @var list<string> */
+    public array $skipped = [];
+    private array $index = [];
+    private $fp = null;
+
+    public function __construct(string $path, callable $accept, private int $maxEntryBytes)
+    {
+        $this->fp = @fopen($path, 'rb') ?: null;
+        if ($this->fp === null) return;
+        $size = (int)fstat($this->fp)['size'];
+        $tail = $this->read(max(0, $size - 65557), min($size, 65557));
+        $eocd = strrpos($tail, "PK\x05\x06");
+        if ($eocd === false) return;
+        $end = unpack('vcount/Vlength/Voffset', substr($tail, $eocd + 10, 10));
+        $cd = $this->read($end['offset'], $end['length']);
+        for ($i = 0, $q = 0; $i < $end['count']; $i++) {
+            if (substr($cd, $q, 4) !== "PK\x01\x02") break;
+            $h = unpack('vmethod', substr($cd, $q + 10, 2)) + unpack('Vcsize/Vsize/vnlen/velen/vclen', substr($cd, $q + 20, 14));
+            $name = substr($cd, $q + 46, $h['nlen']);
+            $lho = unpack('V', substr($cd, $q + 42, 4))[1];
+            $q += 46 + $h['nlen'] + $h['elen'] + $h['clen'];
+            if (!$accept($name)) continue;
+            if ($h['size'] > $maxEntryBytes || $h['csize'] > $maxEntryBytes) { $this->skipped[] = $name; continue; }
+            $this->index[$name] = [$lho, $h['csize'], $h['method']];
+        }
+    }
+
+    private function read(int $at, int $length): string
+    {
+        if ($length <= 0 || fseek($this->fp, $at) !== 0) return '';
+        return (string)stream_get_contents($this->fp, $length);
+    }
+
+    /** @return list<string> */
+    public function keys(): array { return array_map('strval', array_keys($this->index)); }
+
+    public function offsetExists(mixed $name): bool { return isset($this->index[$name]); }
+
+    public function offsetGet(mixed $name): ?string
+    {
+        if (!isset($this->index[$name])) return null;
+        [$lho, $csize, $method] = $this->index[$name];
+        $local = $this->read($lho, 30);
+        $content = false;
+        if (str_starts_with($local, "PK\x03\x04")) {
+            $len = unpack('vnlen/velen', substr($local, 26, 4));
+            $raw = $this->read($lho + 30 + $len['nlen'] + $len['elen'], $csize);
+            if ($method === 0) $content = $raw;
+            elseif ($method === 8 && function_exists('gzinflate')) $content = @gzinflate($raw, $this->maxEntryBytes);
+        }
+        if ($content === false) {
+            if (!in_array((string)$name, $this->skipped, true)) $this->skipped[] = (string)$name;
+            return null;
+        }
+        return $content;
+    }
+
+    public function offsetSet(mixed $name, mixed $value): void { throw new LogicException('read only'); }
+    public function offsetUnset(mixed $name): void { throw new LogicException('read only'); }
+}
