@@ -21,6 +21,7 @@ require_once __DIR__ . '/routes.php';    // 網址表：後台網址只有這一
 require_once __DIR__ . '/metawrite.php';
 require_once __DIR__ . '/exhibithtml.php';
 require_once __DIR__ . '/settings.php';   // packs.php 內部也會載它，兩邊都用 require_once 才不會重複宣告
+require_once __DIR__ . '/trashlib.php';
 require __DIR__ . '/../pages/error.php';
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/aliases.php';
@@ -896,6 +897,16 @@ if (!$authed) {
           exit;
         }
 
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'restore_project') {
+          $gate(null, 'manage_site', 'primary_only_settings_msg', Route::manager('', 'tools'));
+          need_sitewide_primary('primary_only_settings_msg');
+          $restored = souliong_trash_restore($cfg, (string)($_POST['entry'] ?? ''));
+          if ($restored === null) error_page(409, $t('restore_failed_title'), $t('restore_failed_msg'), Route::manager('', 'tools'), $t('back_to_admin'));
+          audit_log($cfg, $auditWho(), 'restore_project', $restored);
+          header('Location: ' . Route::manager('', 'tools'));
+          exit;
+        }
+
         // 展區目錄的預覽：回傳過濾後實際會顯示的內容，不寫入
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'preview_exhibit') {
           $gate(clean_id($_POST['project'] ?? ''), 'edit_meta');
@@ -1126,7 +1137,7 @@ if (!$authed) {
           need_sitewide_primary('primary_only_settings_msg');
           $s = souliong_settings_load($cfg);
           $s['random_explore'] = isset($_POST['random_explore']);
-          $s['registration_open'] = isset($_POST['registration_open']);
+          $s['registration_open'] = souliong_registration_available() && isset($_POST['registration_open']);
           // 全站預設主題包：同樣只收實際存在的包 id，其餘（含「無」）一律存成空字串
           $sp = (string)($_POST['site_pack'] ?? '');
           $s['pack'] = isset(souliong_pack_list($cfg)[$sp]) ? $sp : '';
@@ -3596,6 +3607,30 @@ if (!$authed) {
       flex-wrap: wrap
     }
 
+    .actgroup {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      flex-wrap: wrap
+    }
+
+    .actgroup+.actgroup {
+      margin-left: var(--sp-3)
+    }
+
+    .exportopt {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      flex-wrap: wrap;
+      margin-bottom: var(--sp-3)
+    }
+
+    .toolhead {
+      font-size: 0.9375rem;
+      margin: var(--sp-6) 0 var(--sp-3)
+    }
+
     .projhead .projtitle {
       font-size: 0.9375rem;
       font-weight: 700
@@ -4117,15 +4152,12 @@ if (!$authed) {
           <form method="post" style="margin:0"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="visibility"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="hidden" value="<?= $isHidden ? '' : '1' ?>">
             <button class="btn"><i class="fa-solid <?= $isHidden ? 'fa-eye' : 'fa-eye-slash' ?>"></i> <?= $t($isHidden ? 'publish_btn' : 'unpublish_btn') ?></button></form>
           <?php endif; ?>
-          <a class="btn" href="<?= $esc(Route::backupProject($p)) ?>"><i class="fa-solid fa-download"></i> <?= $t('backup_project_btn') ?></a>
-          <?php if ($canBackup($p)): ?>
-          <a class="btn" href="<?= $esc(Route::backupProject($p)) ?>?archive=1"><i class="fa-solid fa-box-archive"></i> <?= $t('archive_export_btn') ?></a>
-          <?php endif; ?>
           <?php if ($canProject($p)):
             // 本區塊內 pack／layer 清單，供下方設定對話框與專案專屬清單共用。
             $packListAll = souliong_pack_list($cfg, $p);
             $layAllForP = souliong_layer_list($cfg, $p);
           ?>
+          <div class="actgroup" role="group" aria-label="<?= $t('actgroup_settings') ?>">
           <button type="button" class="btn" onclick="document.getElementById('metadlg-<?= $esc($p) ?>').showModal()"><i class="fa-solid fa-gear"></i> <?= $t('project_settings_btn') ?></button>
           <dialog aria-label="<?= $t('project_settings_btn') ?>" id="metadlg-<?= $esc($p) ?>" class="metadlg" onclick="if(event.target===this)this.close()">
             <form method="post" class="metaform">
@@ -4554,6 +4586,8 @@ if (!$authed) {
             </form>
           </dialog>
           <?php endif; ?>
+          </div>
+          <div class="actgroup" role="group" aria-label="<?= $t('actgroup_look') ?>">
           <button type="button" class="btn" onclick="document.getElementById('covdlg-<?= $esc($p) ?>').showModal()"><i class="fa-solid fa-image"></i> <?= $t('cover_heading') ?></button>
           <dialog aria-label="<?= $t('cover_heading') ?>" id="covdlg-<?= $esc($p) ?>" class="metadlg" onclick="if(event.target===this)this.close()">
             <div class="metaform">
@@ -4644,7 +4678,21 @@ if (!$authed) {
               </div>
             </div>
           </dialog>
+          </div>
           <?php endif; ?>
+          <div class="actgroup">
+          <button type="button" class="btn" onclick="document.getElementById('expdlg-<?= $esc($p) ?>').showModal()"><i class="fa-solid fa-download"></i> <?= $t('export_btn') ?></button>
+          <dialog aria-label="<?= $t('export_btn') ?>" id="expdlg-<?= $esc($p) ?>" class="metadlg" onclick="if(event.target===this)this.close()">
+            <div class="metaform">
+              <h3><i class="fa-solid fa-download"></i> <?= $t('export_btn') ?></h3>
+              <?php if ($canBackup($p)): ?>
+              <div class="exportopt"><a class="btn solid" href="<?= $esc(Route::backupProject($p)) ?>?archive=1"><i class="fa-solid fa-box-archive"></i> <?= $t('archive_export_btn') ?></a><span class="hint"><?= $t('export_archive_hint') ?></span></div>
+              <?php endif; ?>
+              <div class="exportopt"><a class="btn" href="<?= $esc(Route::backupProject($p)) ?>"><i class="fa-solid fa-download"></i> <?= $t('backup_project_btn') ?></a><span class="hint"><?= $t('export_backup_hint') ?></span></div>
+              <div class="dlgactions"><button type="button" class="btn" onclick="this.closest('dialog').close()"><?= $t('close') ?></button></div>
+            </div>
+          </dialog>
+          </div>
           <?php if ($sitewideOnly || Auth::can($cfg, null, 'manage_site')): ?>
           <form method="post" style="margin:0" onsubmit="return confirm(<?= $esc(json_encode(i18n_t($DICT, 'delete_project_confirm', ['project' => (string)($meta['title'] ?? $p)]), JSON_UNESCAPED_UNICODE)) ?>)"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delete_project"><input type="hidden" name="project" value="<?= $esc($p) ?>">
             <button class="btn"><i class="fa-solid fa-trash"></i> <?= $t('delete_project_btn') ?></button></form>
@@ -4773,10 +4821,12 @@ if (!$authed) {
               </details>
             <?php endif; ?>
           </div>
+          <?php if (!$primary && !$canGrantAccess): ?>
           <div class="idgroup identity-source">
             <div class="sechead"><i class="fa-solid fa-user-gear"></i> <?= $t('identity_project_source') ?></div>
             <p class="hint"><?= $t(souliong_module_on($meta, 'delegation') ? 'identity_project_source_hint' : 'identity_project_source_disabled') ?></p>
           </div>
+          <?php endif; ?>
           <div class="idgroup">
             <div class="sechead"><i class="fa-solid fa-id-badge"></i> <?= $t('contributors_heading') ?></div>
             <?php if ($cList || $ownerGroups): ?>
@@ -4817,9 +4867,33 @@ if (!$authed) {
             <?php endif; ?>
           </div>
 
-          <?php if ($primary || $canGrantAccess): ?>
+          <?php if ($primary || $canGrantAccess): $acctAdmins = $primary ? project_perms_load($cfg, $p)['members'] : []; ?>
           <div class="idgroup">
-            <div class="sechead"><i class="fa-solid fa-user-gear"></i> <?= $t('admin_pins_heading') ?></div>
+            <div class="sechead"><i class="fa-solid fa-user-gear"></i> <?= $t('managers_heading') ?></div>
+            <?php if (!souliong_module_on($meta, 'delegation')): ?><p class="hint"><?= $t('identity_project_source_disabled') ?></p><?php endif; ?>
+            <?php if ($acctAdmins): ?>
+              <div class="pinlist">
+                <?php foreach ($acctAdmins as $m):
+                  $accountId = (string)($m['account_id'] ?? '');
+                  $acc = account_find_by_id($cfg, $accountId);
+                  $perms = $m['perms'] ?? _account_default_perms();
+                  $accLabel = $acc !== null ? (($acc['label'] ?? '') !== '' ? $acc['label'] : $acc['userid']) : $t('account_admin_unknown_label');
+                ?>
+                  <div class="pinchip pinchip-block">
+                    <div class="idline"><span><?= $esc($accLabel) ?><?php if ($acc !== null): ?> · <span class="mono"><?= $esc($acc['userid']) ?></span><?php endif; ?></span><span class="idacts">
+                      <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delacctperm"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="account_id" value="<?= $esc($accountId) ?>"><button class="x" title="<?= $t('remove_title') ?>">×</button></form>
+                    </span></div>
+                    <div class="permrow">
+                      <?php foreach ($permLabels as $pk => $ptext): $on = !empty($perms[$pk]); ?>
+                        <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="setacctperm"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="account_id" value="<?= $esc($accountId) ?>"><input type="hidden" name="perm" value="<?= $esc($pk) ?>"><input type="hidden" name="on" value="<?= $on ? '0' : '1' ?>">
+                          <button class="permtoggle<?= $on ? ' on' : '' ?>" title="<?= $t('grant_perm_title') ?>"><?= $on ? '✓ ' : '' ?><?= $esc($ptext) ?></button>
+                        </form>
+                      <?php endforeach; ?>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
             <?php if ($realPins): ?>
               <div class="pinlist">
                 <?php if ($primary):
@@ -4849,13 +4923,6 @@ if (!$authed) {
                 <?php endif; ?>
               </div>
             <?php endif; ?>
-            <?php if ($primary): ?>
-              <form class="row" method="post" style="flex-wrap:wrap;margin-top:8px"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="addpin"><input type="hidden" name="scope" value="project"><input type="hidden" name="project" value="<?= $esc($p) ?>">
-                <label class="fieldlabel"><?= $t('add_pin_direct_label') ?><input name="pin_new" autocomplete="off" placeholder="<?= $t('add_pin_direct_placeholder') ?>"></label>
-                <label class="fieldlabel"><?= $t('col_nickname') ?><input name="label" autocomplete="off"></label>
-                <button class="btn"><i class="fa-solid fa-plus"></i> <?= $t('add_pin_direct_btn') ?></button>
-              </form>
-            <?php endif; ?>
             <?php if ($primary && $invites): ?>
               <div class="sechead"><i class="fa-solid fa-envelope-open-text"></i> <?= $t('pending_invites_heading') ?></div>
               <div class="pinlist">
@@ -4872,6 +4939,7 @@ if (!$authed) {
                 <?php endforeach; ?>
               </div>
             <?php endif; ?>
+            <?php if (!$acctAdmins && !$realPins): ?><div class="emptystate"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><?= $t('empty_managers_msg') ?></div><?php endif; ?>
             <?php if ($canGrantAccess): ?>
               <details class="metaedit">
                 <summary class="btn"><i class="fa-solid fa-user-plus"></i> <?= $t('invite_account_btn') ?></summary>
@@ -4886,6 +4954,26 @@ if (!$authed) {
                   <button class="btn"><?= $t('invite_create_btn') ?></button>
                 </form>
               </details>
+            <?php endif; ?>
+            <?php if ($primary): ?>
+              <details class="metaedit">
+                <summary class="btn"><i class="fa-solid fa-user-check"></i> <?= $t('assign_account_btn') ?></summary>
+            <form class="row" method="post" style="flex-wrap:wrap;margin-top:8px"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="addacctperm"><input type="hidden" name="project" value="<?= $esc($p) ?>">
+              <label class="fieldlabel"><?= $t('add_account_admin_label') ?><input name="userid" autocomplete="off" placeholder="<?= $t('add_account_admin_placeholder') ?>"></label>
+              <button class="btn"><i class="fa-solid fa-plus"></i> <?= $t('add_account_admin_btn') ?></button>
+            </form>
+              </details>
+            <?php endif; ?>
+              <details class="metaedit">
+                <summary class="btn"><i class="fa-solid fa-key"></i> <?= $t('pin_login_summary') ?></summary>
+            <?php if ($primary): ?>
+              <form class="row" method="post" style="flex-wrap:wrap;margin-top:8px"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="addpin"><input type="hidden" name="scope" value="project"><input type="hidden" name="project" value="<?= $esc($p) ?>">
+                <label class="fieldlabel"><?= $t('add_pin_direct_label') ?><input name="pin_new" autocomplete="off" placeholder="<?= $t('add_pin_direct_placeholder') ?>"></label>
+                <label class="fieldlabel"><?= $t('col_nickname') ?><input name="label" autocomplete="off"></label>
+                <button class="btn"><i class="fa-solid fa-plus"></i> <?= $t('add_pin_direct_btn') ?></button>
+              </form>
+            <?php endif; ?>
+                <?php if ($canGrantAccess): ?>
               <details class="metaedit">
                 <summary class="btn"><i class="fa-solid fa-share-nodes"></i> <?= $t('create_invite_link_btn') ?></summary>
                 <form class="row expirywidget-row" method="post" style="flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
@@ -4905,44 +4993,10 @@ if (!$authed) {
                   <button class="btn solid"><i class="fa-solid fa-check"></i> <?= $t('confirm_create_btn') ?></button>
                 </form>
               </details>
-            <?php endif; ?>
+                <?php endif; ?>
+              </details>
             <?php if ($justHere('grant')) $shareNew($justCreatedShare, $t('admin_pin_invite_share_label')); ?>
             <?php if ($justCreatedMigrate && $justCreatedMigrate['project'] === $p) $shareNew($justCreatedMigrate, $t($justCreatedMigrate['source'] === 'invite' ? 'invite_account_btn' : 'migrate_to_account_title')); ?>
-          </div>
-          <?php endif; ?>
-
-          <?php if ($primary): $acctAdmins = project_perms_load($cfg, $p)['members']; ?>
-          <div class="idgroup">
-            <div class="sechead"><i class="fa-solid fa-user-shield"></i> <?= $t('account_admins_heading') ?></div>
-            <?php if ($acctAdmins): ?>
-              <div class="pinlist">
-                <?php foreach ($acctAdmins as $m):
-                  $accountId = (string)($m['account_id'] ?? '');
-                  $acc = account_find_by_id($cfg, $accountId);
-                  $perms = $m['perms'] ?? _account_default_perms();
-                  $accLabel = $acc !== null ? (($acc['label'] ?? '') !== '' ? $acc['label'] : $acc['userid']) : $t('account_admin_unknown_label');
-                ?>
-                  <div class="pinchip pinchip-block">
-                    <div class="idline"><span><?= $esc($accLabel) ?><?php if ($acc !== null): ?> · <span class="mono"><?= $esc($acc['userid']) ?></span><?php endif; ?></span><span class="idacts">
-                      <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delacctperm"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="account_id" value="<?= $esc($accountId) ?>"><button class="x" title="<?= $t('remove_title') ?>">×</button></form>
-                    </span></div>
-                    <div class="permrow">
-                      <?php foreach ($permLabels as $pk => $ptext): $on = !empty($perms[$pk]); ?>
-                        <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="setacctperm"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="account_id" value="<?= $esc($accountId) ?>"><input type="hidden" name="perm" value="<?= $esc($pk) ?>"><input type="hidden" name="on" value="<?= $on ? '0' : '1' ?>">
-                          <button class="permtoggle<?= $on ? ' on' : '' ?>" title="<?= $t('grant_perm_title') ?>"><?= $on ? '✓ ' : '' ?><?= $esc($ptext) ?></button>
-                        </form>
-                      <?php endforeach; ?>
-                    </div>
-                  </div>
-                <?php endforeach; ?>
-              </div>
-            <?php else: ?>
-              <div class="emptystate"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><?= $t('empty_account_admins_msg') ?></div>
-            <?php endif; ?>
-            <form class="row" method="post" style="flex-wrap:wrap;margin-top:8px"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="addacctperm"><input type="hidden" name="project" value="<?= $esc($p) ?>">
-              <label class="fieldlabel"><?= $t('add_account_admin_label') ?><input name="userid" autocomplete="off" placeholder="<?= $t('add_account_admin_placeholder') ?>"></label>
-              <button class="btn"><i class="fa-solid fa-plus"></i> <?= $t('add_account_admin_btn') ?></button>
-            </form>
           </div>
           <?php endif; ?>
         </div>
@@ -5235,43 +5289,86 @@ if (!$authed) {
     <?php if ($sitewideOnly): ?>
     <div class="pane" id="pane-tools">
       <h2><?= $t('tools_heading') ?></h2>
+      <h3 class="toolhead"><?= $t('tools_group_data') ?></h3>
       <div class="card section-card">
-        <div class="badge"><i class="fa-solid fa-hard-drive"></i> <?= $t('storage_heading') ?></div>
-        <?php if ($storageCache !== null):
-          $lySite = array_sum($storageCache['layers'][''] ?? []);
-          $pkSite = array_sum($storageCache['packs'][''] ?? []);
-          $upAll = $lyProj = $pkProj = 0;
-          foreach (store_projects($cfg) as $sp2) {
-            $u2 = $storageCache['uploads'][$sp2] ?? ['photos' => 0, 'media' => 0];
-            $upAll += (int)($u2['photos'] ?? 0) + (int)($u2['media'] ?? 0);
-            $lyProj += array_sum($storageCache['layers'][$sp2] ?? []);
-            $pkProj += array_sum($storageCache['packs'][$sp2] ?? []);
-          }
-          $grandTotal = $lySite + $pkSite + $upAll + $lyProj + $pkProj;
-        ?>
-        <div class="hint" style="margin-top:6px"><?= i18n_t($DICT, 'storage_summary_hint', ['total' => $fmtBytes($grandTotal), 'when' => date('Y-m-d H:i', (int)($storageCache['computed_at'] ?? 0))]) ?></div>
-        <div class="stats-grid" style="margin-top:8px">
-          <div class="tile">
-            <div class="n"><?= $esc($fmtBytes($upAll)) ?></div>
-            <div class="l"><?= $t('storage_uploads_label') ?></div>
+        <div class="badge"><i class="fa-solid fa-download"></i> <?= $t('backup_all_badge') ?></div>
+        <div class="row" style="margin-top:8px"><a class="btn" href="<?= $esc(Route::backupAll()) ?>"><i class="fa-solid fa-download"></i> <?= $t('backup_all_btn') ?></a></div>
+      </div>
+      <form class="card section-card danger-zone" method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import"><input type="hidden" name="staged">
+        <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('import_backup_badge') ?></span>
+        <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
+          <input type="file" name="backup" data-chunked accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
+        <select name="mode" aria-label="<?= $t('restore_btn') ?>">
+          <option value="merge"><?= $t('import_mode_merge') ?></option>
+          <option value="replace"><?= $t('import_mode_replace') ?></option>
+        </select>
+        <button class="btn"><?= $t('restore_btn') ?></button>
+      </form>
+      <form class="card section-card row" method="post" enctype="multipart/form-data" style="align-items:center">
+        <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import_archive"><input type="hidden" name="staged">
+        <span class="badge"><i class="fa-solid fa-box-archive"></i> <?= $t('archive_import_badge') ?></span>
+        <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
+          <input type="file" name="archive" data-chunked accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
+        <input type="text" name="new_id" style="width:14rem;flex:0 0 auto;margin:0" pattern="[a-z0-9_-]{1,40}" aria-label="<?= $t('archive_new_id_label') ?>" placeholder="<?= $t('archive_new_id_label') ?>">
+        <button class="btn"><?= $t('archive_import_btn') ?></button>
+      </form>
+      <h3 class="toolhead"><?= $t('tools_group_assets') ?></h3>
+      <div class="card section-card">
+        <div class="badge"><i class="fa-solid fa-swatchbook"></i> <?= $t('packs_heading') ?></div>
+        <div class="hint" style="margin-top:6px"><?= $t('packs_hint') ?></div>
+        <?php if ($installedPacks): ?>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
+          <?php foreach ($installedPacks as $pid => $pinfo): ?>
+          <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+            <span><b><?= $esc($pinfo['label'] ?? $pid) ?></b> <span class="hint mono"><?= $esc($pid) ?></span></span>
+            <?php $packAdminRow($pid, ""); ?>
           </div>
-          <div class="tile">
-            <div class="n"><?= $esc($fmtBytes($lyProj + $lySite)) ?></div>
-            <div class="l"><?= $t('storage_layers_label') ?></div>
-          </div>
-          <div class="tile">
-            <div class="n"><?= $esc($fmtBytes($pkProj + $pkSite)) ?></div>
-            <div class="l"><?= $t('storage_packs_label') ?></div>
-          </div>
+          <?php endforeach; ?>
         </div>
         <?php else: ?>
-        <div class="hint" style="margin-top:6px"><?= $t('storage_never_computed_msg') ?></div>
+        <div class="hint" style="margin-top:8px"><?= $t('empty_packs_msg') ?></div>
         <?php endif; ?>
-        <form method="post" style="margin-top:8px">
-          <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="storagerecalc">
-          <button class="btn"><i class="fa-solid fa-rotate"></i> <?= $t('storage_recalc_btn') ?></button>
+        <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+          <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="packimport">
+          <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('pack_import_badge') ?></span>
+          <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
+            <input type="file" name="pack" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
+          <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('archive_import_btn') ?></button>
         </form>
       </div>
+      <div class="card section-card">
+        <div class="badge"><i class="fa-solid fa-layer-group"></i> <?= $t('layers_heading') ?></div>
+        <div class="hint" style="margin-top:6px"><?= $t('site_layers_hint') ?></div>
+        <?php $siteLayers = souliong_layer_list($cfg);
+          uksort($siteLayers, fn($a, $b) => souliong_layer_deprecated($siteLayers[$a]) <=> souliong_layer_deprecated($siteLayers[$b])); ?>
+        <?php if ($siteLayers): ?>
+        <div class="lylist" style="margin-top:10px">
+          <?php foreach ($siteLayers as $lid => $linfo): ?>
+          <div class="lyrow">
+            <span style="flex:1 1 auto;min-width:0;font-size:0.8125rem"><b><?= $esc($linfo['label'] ?? $lid) ?></b><?= souliong_layer_deprecated($linfo) ? ' <span class="tag">' . $t('layer_deprecated_tag') . '</span>' : '' ?> <span class="hint mono"><?= $esc($lid) ?> · <?= $esc($linfo['type'] ?? 'raster') ?></span></span>
+            <?php $layerAdminRow($lid, $linfo, ""); ?>
+          </div>
+          <?php endforeach; ?>
+        </div>
+        <?php else: ?>
+        <div class="hint" style="margin-top:8px"><?= $t('empty_layers_msg') ?></div>
+        <?php endif; ?>
+        <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+          <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="layerimport">
+          <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('layer_import_badge') ?></span>
+          <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
+            <input type="file" name="layer" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8125rem"><input type="checkbox" name="overwrite" value="1"> <?= $t('layer_import_overwrite_label') ?></label>
+          <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('archive_import_btn') ?></button>
+        </form>
+        <div class="row" style="margin:10px 0 2px">
+          <a class="btn" href="<?= $esc(Route::tool('tilecut', $scopeProject)) ?>"><i class="fa-solid fa-scissors"></i> <?= $t('open_tilecut_btn') ?></a>
+          <a class="btn" href="<?= $esc(Route::tool('layermigrate', $scopeProject)) ?>"><i class="fa-solid fa-snowflake"></i> <?= $t('open_layermigrate_btn') ?></a>
+          <span class="hint"><?= $t('layermigrate_entry_hint') ?></span>
+        </div>
+      </div>
+      <h3 class="toolhead"><?= $t('tools_group_platform') ?></h3>
       <div class="card section-card">
         <div class="badge"><i class="fa-solid fa-toggle-on"></i> <?= $t('global_features_badge') ?></div>
         <div class="hint" style="margin-top:6px"><?= $t('global_features_hint') ?></div>
@@ -5282,8 +5379,8 @@ if (!$authed) {
             <span><b><?= $t('random_explore_toggle_label') ?></b><br><span class="hint"><?= $t('random_explore_toggle_hint') ?></span></span>
           </label>
           <label class="modrow" style="margin-top:var(--sp-3)">
-            <input type="checkbox" name="registration_open" <?= souliong_registration_open($cfg) ? 'checked' : '' ?>>
-            <span><b><?= $t('registration_open_toggle_label') ?></b><br><span class="hint"><?= $t('registration_open_toggle_hint') ?></span></span>
+            <input type="checkbox" name="registration_open" <?= souliong_registration_open($cfg) ? 'checked' : '' ?><?= souliong_registration_available() ? '' : ' disabled' ?>>
+            <span><b><?= $t('registration_open_toggle_label') ?></b><br><span class="hint"><?= $t(souliong_registration_available() ? 'registration_open_toggle_hint' : 'registration_unavailable_hint') ?></span></span>
           </label>
           <?php $sitePackCur = souliong_site_pack($cfg); $installedPacks = souliong_pack_list($cfg); ?>
           <label class="setrow"><b><?= $t('site_pack_label') ?></b>
@@ -5325,88 +5422,65 @@ if (!$authed) {
         <div class="emptystate"><i class="fa-solid fa-users" aria-hidden="true"></i><?= $t('empty_accounts_msg') ?></div>
         <?php endif; ?>
       </div>
-      <form class="card section-card danger-zone" method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import"><input type="hidden" name="staged">
-        <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('import_backup_badge') ?></span>
-        <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-          <input type="file" name="backup" data-chunked accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
-        <select name="mode" aria-label="<?= $t('restore_btn') ?>">
-          <option value="merge"><?= $t('import_mode_merge') ?></option>
-          <option value="replace"><?= $t('import_mode_replace') ?></option>
-        </select>
-        <button class="btn"><?= $t('restore_btn') ?></button>
-      </form>
-      <form class="card section-card row" method="post" enctype="multipart/form-data" style="align-items:center">
-        <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="import_archive"><input type="hidden" name="staged">
-        <span class="badge"><i class="fa-solid fa-box-archive"></i> <?= $t('archive_import_badge') ?></span>
-        <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-          <input type="file" name="archive" data-chunked accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
-        <input type="text" name="new_id" style="width:14rem;flex:0 0 auto;margin:0" pattern="[a-z0-9_-]{1,40}" aria-label="<?= $t('archive_new_id_label') ?>" placeholder="<?= $t('archive_new_id_label') ?>">
-        <button class="btn"><?= $t('archive_import_btn') ?></button>
-      </form>
+      <div class="card section-card">
+        <div class="badge"><i class="fa-solid fa-hard-drive"></i> <?= $t('storage_heading') ?></div>
+        <?php if ($storageCache !== null):
+          $lySite = array_sum($storageCache['layers'][''] ?? []);
+          $pkSite = array_sum($storageCache['packs'][''] ?? []);
+          $upAll = $lyProj = $pkProj = 0;
+          foreach (store_projects($cfg) as $sp2) {
+            $u2 = $storageCache['uploads'][$sp2] ?? ['photos' => 0, 'media' => 0];
+            $upAll += (int)($u2['photos'] ?? 0) + (int)($u2['media'] ?? 0);
+            $lyProj += array_sum($storageCache['layers'][$sp2] ?? []);
+            $pkProj += array_sum($storageCache['packs'][$sp2] ?? []);
+          }
+          $grandTotal = $lySite + $pkSite + $upAll + $lyProj + $pkProj;
+        ?>
+        <div class="hint" style="margin-top:6px"><?= i18n_t($DICT, 'storage_summary_hint', ['total' => $fmtBytes($grandTotal), 'when' => date('Y-m-d H:i', (int)($storageCache['computed_at'] ?? 0))]) ?></div>
+        <div class="stats-grid" style="margin-top:8px">
+          <div class="tile">
+            <div class="n"><?= $esc($fmtBytes($upAll)) ?></div>
+            <div class="l"><?= $t('storage_uploads_label') ?></div>
+          </div>
+          <div class="tile">
+            <div class="n"><?= $esc($fmtBytes($lyProj + $lySite)) ?></div>
+            <div class="l"><?= $t('storage_layers_label') ?></div>
+          </div>
+          <div class="tile">
+            <div class="n"><?= $esc($fmtBytes($pkProj + $pkSite)) ?></div>
+            <div class="l"><?= $t('storage_packs_label') ?></div>
+          </div>
+        </div>
+        <?php else: ?>
+        <div class="hint" style="margin-top:6px"><?= $t('storage_never_computed_msg') ?></div>
+        <?php endif; ?>
+        <form method="post" style="margin-top:8px">
+          <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="storagerecalc">
+          <button class="btn"><i class="fa-solid fa-rotate"></i> <?= $t('storage_recalc_btn') ?></button>
+        </form>
+      </div>
+      <h3 class="toolhead"><?= $t('tools_group_repair') ?></h3>
       <div class="card section-card">
         <div class="badge"><i class="fa-solid fa-kit-medical"></i> <?= $t('data_repair_badge') ?></div>
         <div class="hint" style="margin-top:6px"><?= $t('data_repair_hint') ?></div>
         <?php // 目前在看哪個專案就帶著走；「全部」時不硬塞一個專案給工具頁 ?>
         <div class="row" style="margin-top:8px"><a class="btn" href="<?= $esc(Route::tool('exiffix', $scopeProject)) ?>"><i class="fa-solid fa-kit-medical"></i> <?= $t('open_exiffix_btn') ?></a>
-          <a class="btn" href="<?= $esc(Route::tool('thumbfix', $scopeProject)) ?>"><i class="fa-solid fa-images"></i> <?= $t('open_thumbfix_btn') ?></a>
-          <a class="btn" href="<?= $esc(Route::tool('tilecut', $scopeProject)) ?>"><i class="fa-solid fa-scissors"></i> <?= $t('open_tilecut_btn') ?></a>
-          <a class="btn" href="<?= $esc(Route::backupAll()) ?>"><i class="fa-solid fa-download"></i> <?= $t('backup_all_btn') ?></a>
-          <a class="btn" href="<?= $esc(Route::tool('newproject')) ?>"><i class="fa-solid fa-plus"></i> <?= $t('open_newproject_btn') ?></a></div>
+          <a class="btn" href="<?= $esc(Route::tool('thumbfix', $scopeProject)) ?>"><i class="fa-solid fa-images"></i> <?= $t('open_thumbfix_btn') ?></a></div>
       </div>
+      <?php $trashed = souliong_trash_list($cfg); if ($trashed): ?>
       <div class="card section-card">
-        <div class="badge"><i class="fa-solid fa-swatchbook"></i> <?= $t('packs_heading') ?></div>
-        <div class="hint" style="margin-top:6px"><?= $t('packs_hint') ?></div>
-        <?php if ($installedPacks): ?>
+        <div class="badge"><i class="fa-solid fa-trash-arrow-up"></i> <?= $t('trash_badge') ?></div>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
-          <?php foreach ($installedPacks as $pid => $pinfo): ?>
-          <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
-            <span><b><?= $esc($pinfo['label'] ?? $pid) ?></b> <span class="hint mono"><?= $esc($pid) ?></span></span>
-            <?php $packAdminRow($pid, ""); ?>
+          <?php foreach ($trashed as $tr): ?>
+          <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap">
+            <span><b><?= $esc($tr['title']) ?></b> <span class="hint mono"><?= $esc($tr['id']) ?> · <?= $esc($tr['when']) ?></span></span>
+            <form method="post" style="margin:0"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="restore_project"><input type="hidden" name="entry" value="<?= $esc($tr['entry']) ?>">
+              <button class="btn"<?= $tr['taken'] ? ' disabled' : '' ?>><i class="fa-solid fa-rotate-left"></i> <?= $t('restore_btn') ?></button></form>
           </div>
           <?php endforeach; ?>
         </div>
-        <?php else: ?>
-        <div class="hint" style="margin-top:8px"><?= $t('empty_packs_msg') ?></div>
-        <?php endif; ?>
-        <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
-          <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="packimport">
-          <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('pack_import_badge') ?></span>
-          <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-            <input type="file" name="pack" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
-          <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
-        </form>
       </div>
-      <div class="card section-card">
-        <div class="badge"><i class="fa-solid fa-layer-group"></i> <?= $t('layers_heading') ?></div>
-        <div class="hint" style="margin-top:6px"><?= $t('site_layers_hint') ?></div>
-        <?php $siteLayers = souliong_layer_list($cfg);
-          uksort($siteLayers, fn($a, $b) => souliong_layer_deprecated($siteLayers[$a]) <=> souliong_layer_deprecated($siteLayers[$b])); ?>
-        <?php if ($siteLayers): ?>
-        <div class="lylist" style="margin-top:10px">
-          <?php foreach ($siteLayers as $lid => $linfo): ?>
-          <div class="lyrow">
-            <span style="flex:1 1 auto;min-width:0;font-size:0.8125rem"><b><?= $esc($linfo['label'] ?? $lid) ?></b><?= souliong_layer_deprecated($linfo) ? ' <span class="tag">' . $t('layer_deprecated_tag') . '</span>' : '' ?> <span class="hint mono"><?= $esc($lid) ?> · <?= $esc($linfo['type'] ?? 'raster') ?></span></span>
-            <?php $layerAdminRow($lid, $linfo, ""); ?>
-          </div>
-          <?php endforeach; ?>
-        </div>
-        <?php else: ?>
-        <div class="hint" style="margin-top:8px"><?= $t('empty_layers_msg') ?></div>
-        <?php endif; ?>
-        <form method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
-          <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="layerimport">
-          <span class="badge"><i class="fa-solid fa-upload"></i> <?= $t('layer_import_badge') ?></span>
-          <label class="btn" style="cursor:pointer"><i class="fa-solid fa-folder-open"></i> <span data-file><?= $t('choose_zip_btn') ?></span>
-            <input type="file" name="layer" accept=".zip" required class="sr-only" onchange="this.parentNode.querySelector('[data-file]').textContent=this.files[0]?this.files[0].name:<?= $esc(json_encode(i18n_t($DICT, 'choose_zip_btn'), JSON_UNESCAPED_UNICODE)) ?>"></label>
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8125rem"><input type="checkbox" name="overwrite" value="1"> <?= $t('layer_import_overwrite_label') ?></label>
-          <button class="btn"><i class="fa-solid fa-upload"></i> <?= $t('restore_btn') ?></button>
-        </form>
-        <div class="row" style="margin:10px 0 2px">
-          <a class="btn" href="<?= $esc(Route::tool('layermigrate', $scopeProject)) ?>"><i class="fa-solid fa-snowflake"></i> <?= $t('open_layermigrate_btn') ?></a>
-          <span class="hint"><?= $t('layermigrate_entry_hint') ?></span>
-        </div>
-      </div>
+      <?php endif; ?>
     </div><!-- /pane-tools -->
     <?php endif; ?>
   </div>

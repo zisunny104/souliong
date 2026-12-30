@@ -37,8 +37,14 @@ function souliong_site_pack(array $cfg): string
 
 // 帳號自助註冊開關：預設關閉（只能靠 primary 產生的一次性轉換/邀請連結建帳號），
 // 避免公開註冊表單被拿去暴力灌帳號；primary 需要時才手動開，用完建議關回去。
+function souliong_registration_available(): bool
+{
+    return false;   // 自助註冊尚待完善（信箱驗證等），完成前固定關閉
+}
+
 function souliong_registration_open(array $cfg): bool
 {
+    if (!souliong_registration_available()) return false;
     $s = souliong_settings_load($cfg);
     return (bool)($s['registration_open'] ?? false);
 }
