@@ -3821,10 +3821,6 @@ if (!$authed) {
     .contribution-period { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
     .savedtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; padding: 10px 18px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 0.8125rem; }
     .savedtoast[hidden] { display: none; }
-    .exhibit-preview { border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--sp-2) var(--sp-3); max-height: 40vh; overflow: auto; font-size: 0.8125rem; }
-    .exhibit-preview:empty::after { content: "—"; color: var(--muted); }
-    .exhibit-preview img { max-width: 100%; height: auto; }
-    .exhibit-preview[hidden] { display: none; }
     /* 長表單的儲存列固定在視窗底部，不必捲到最後才按得到 */
     .metadlg .dlgactions { position: sticky; bottom: calc(var(--sp-5) * -1); background: var(--card); padding: var(--sp-2) 0 var(--sp-5); margin-bottom: calc(var(--sp-5) * -1); z-index: 2; }
     /* 窄螢幕橫向捲動時，刪除鈕固定在右側 */
@@ -4153,10 +4149,9 @@ if (!$authed) {
                 <div class="metasec-body">
                   <input type="hidden" name="category_directory_submitted" value="1">
                   <label class="modrow"><input type="checkbox" name="categoryDirectoryExpanded" value="1" <?= !empty($meta['categoryDirectoryExpanded']) ? 'checked' : '' ?>> <span><?= $t('exhibit_default_expanded') ?></span></label>
-                  <label><?= $t('exhibit_html_label') ?><textarea name="categoryDirectoryHtml" rows="10" maxlength="24000" class="mono" spellcheck="false"><?= $esc($meta['categoryDirectoryHtml'] ?? '') ?></textarea></label>
+                  <label for="exhibitHtml"><?= $t('exhibit_html_label') ?></label>
+                  <textarea id="exhibitHtml" data-preview="html" name="categoryDirectoryHtml" rows="10" maxlength="24000" class="mono" spellcheck="false"><?= $esc($meta['categoryDirectoryHtml'] ?? '') ?></textarea>
                   <div class="hint"><?= $t('exhibit_html_hint') ?></div>
-                  <div><button type="button" class="btn" data-exhibit-preview><i class="fa-solid fa-eye"></i> <?= $t('preview_btn') ?></button></div>
-                  <div class="exhibit-preview" role="region" aria-label="<?= $t('preview_btn') ?>" hidden></div>
                 </div>
               </details>
 
@@ -5634,19 +5629,6 @@ if (!$authed) {
     });
   </script>
   <script>
-    document.addEventListener('click', async e => {
-      const btn = e.target.closest('[data-exhibit-preview]');
-      if (!btn) return;
-      const form = btn.closest('form'), box = btn.closest('.metasec-body').querySelector('.exhibit-preview');
-      const fd = new FormData();
-      ['csrf', 'project', 'categoryDirectoryHtml'].forEach(k => fd.append(k, form.elements[k].value));
-      fd.append('action', 'preview_exhibit');
-      const res = await fetch(location.href, { method: 'POST', body: fd });
-      box.innerHTML = res.ok ? (await res.json()).html : '';
-      box.hidden = false;
-    });
-  </script>
-  <script>
     // 大檔分段上傳：單次請求不受上傳上限限制，傳完才送出表單
     document.addEventListener('submit', async e => {
       const form = e.target, input = form.querySelector('input[type=file][data-chunked]');
@@ -5671,6 +5653,7 @@ if (!$authed) {
       HTMLFormElement.prototype.submit.call(form);
     });
   </script>
+  <script src="<?= htmlspecialchars(Route::api('appasset', ['f' => 'assets/js/source-preview.js', 'v' => (string)filemtime(__DIR__ . '/../assets/js/source-preview.js')])) ?>" data-endpoint="<?= $esc(Route::api('preview')) ?>" data-labels="<?= $esc(json_encode(['edit' => $tr('pages_edit'), 'compare' => $tr('pages_compare'), 'preview' => $tr('pages_view'), 'failed' => $tr('preview_failed')], JSON_UNESCAPED_UNICODE)) ?>"></script>
   <div class="savedtoast" id="savedToast" role="status" hidden><i class="fa-solid fa-check"></i> <?= $t('saved_toast') ?></div>
   <script>
     if (/(?:^|; )souliong_saved=1/.test(document.cookie)) {

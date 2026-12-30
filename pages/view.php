@@ -564,6 +564,7 @@ window.maplibregl = maplibregl;
 <?php endif; ?>
 <?php endif; ?>
 <?php if ($contribFiles): ?>
+<script src="<?= $assetUrl('assets/js/source-preview.js') ?>" data-endpoint="<?= $esc(Route::api('preview')) ?>" data-labels="<?= $esc(json_encode(['edit' => i18n_t($DICT, 'pages_edit'), 'compare' => i18n_t($DICT, 'pages_compare'), 'preview' => i18n_t($DICT, 'pages_view'), 'failed' => i18n_t($DICT, 'preview_failed')], JSON_UNESCAPED_UNICODE)) ?>"></script>
 <script src="<?= $assetUrl('assets/js/plugins/contribution.js') ?>"></script>
 <?php endif; ?>
 <?php if ($mod('embed')): ?>

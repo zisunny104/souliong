@@ -43,6 +43,9 @@ $action = $seg[0] ?? null;
 if ($action === null || $action === '') { $action = $_GET['api'] ?? ($_APP['action'] ?? 'index'); }
 
 switch ($action) {
+    case 'preview':
+        require __DIR__ . '/api/preview.php';
+        return;
     case 'list':
         $_GET['project'] = $seg[1] ?? ($_GET['project'] ?? '');
         require __DIR__ . '/api/list.php';
