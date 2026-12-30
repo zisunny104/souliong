@@ -1,0 +1,121 @@
+/* 三種大小與共用的切換動畫；協調邏輯在 card-layout.js */
+#panel {
+  transition: transform .3s var(--ease-out), opacity .3s var(--ease-out), width .3s var(--ease-out), max-height .3s var(--ease-out);
+}
+
+#panel.p-mini .p-body {
+  display: none;
+}
+
+#panel.p-mini .p-head {
+  border-bottom: 0;
+}
+
+#panel .p-head .cat,
+#panel .p-head h2 {
+  padding-right: 80px;
+}
+
+.p-mini-btn {
+  position: absolute;
+  top: 12px;
+  right: 52px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  background: var(--hover);
+  border: none;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+#panel.p-multi .p-mini-btn {
+  right: 92px;
+}
+
+#panel .p-expand[hidden],
+.p-grab {
+  display: none;
+}
+
+@media (min-width: 641px) {
+  #panel.wide {
+    width: min(var(--panel-wide, 720px), calc(100vw - 28px));
+  }
+
+  body:has(#panel.open) #controls.ctl-directory-expanded {
+    width: min(540px, max(280px, calc(60vw - 414px)));
+  }
+}
+
+@media (max-width: 640px) {
+  #panel.p-multi .p-mini-btn {
+    right: 52px;
+  }
+
+  /* 聲音點位在手機由播放器自己管大小 */
+  #panel.has-sound .p-mini-btn {
+    display: none;
+  }
+
+  #panel.p-tall {
+    max-height: calc(100dvh - 28px);
+  }
+
+  #panel:not(.has-sound) .p-grab {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 3;
+    width: 96px;
+    height: 24px;
+    margin-left: -48px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #panel:not(.has-sound) .p-grab::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 30px;
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--muted);
+    opacity: .5;
+  }
+}
+
+@media (pointer: coarse) {
+  #panel .p-mini-btn,
+  #panel .p-close {
+    width: 44px;
+    height: 44px;
+    top: 8px;
+  }
+
+  #panel .p-mini-btn {
+    right: 60px !important;
+  }
+
+  #panel .p-head .cat,
+  #panel .p-head h2 {
+    padding-right: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #panel {
+    transition: none;
+  }
+}

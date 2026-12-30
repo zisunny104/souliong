@@ -1396,7 +1396,10 @@ window.MapApp = (() => {
     const cover = panelCoverage();
     if (!cover) return false;
     const r = cover.rect, m = cover.map, pad = 36;
-    const free = r.x0 > 0 ? { x0: 0, y0: 0, x1: r.x0, y1: m.height } : { x0: 0, y0: 0, x1: m.width, y1: Math.max(0, r.y0) };
+    // 電腦版左上卡佔掉半個畫面高以上時，置中也要避開它
+    const lc = document.getElementById('controls'), lr = lc && !lc.classList.contains('collapsed') && lc.getBoundingClientRect();
+    const leftEdge = lr && r.x0 > 0 && lr.height > m.height / 2 ? Math.max(0, lr.right - m.left) : 0;
+    const free = r.x0 > 0 ? { x0: leftEdge, y0: 0, x1: r.x0, y1: m.height } : { x0: 0, y0: 0, x1: m.width, y1: Math.max(0, r.y0) };
     if (free.x1 - free.x0 < 80 || free.y1 - free.y0 < 80) return false;
     if (onlyIfCovered && !zoom) {
       const pt = engine.projectPoint(c.lat, c.lon);
@@ -1611,7 +1614,7 @@ window.MapApp = (() => {
     const finish = () => { p.classList.remove('is-resizing'); p.style.removeProperty('--panel-inner-w'); window.dispatchEvent(new Event('resize')); };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !p.animate || Math.abs(w1 - w0) < 1) { finish(); return; }
     p.style.setProperty('--panel-inner-w', p.clientWidth + 'px');
-    const anim = p.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: 280, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    const anim = p.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: 300, easing: 'cubic-bezier(.2, .75, .3, 1)' });
     panelMorph = anim;
     anim.onfinish = anim.oncancel = () => { if (panelMorph === anim) panelMorph = null; finish(); };
   }
@@ -1804,7 +1807,7 @@ window.MapApp = (() => {
   // 照片：縮圖用伺服器附的 thumb_url，點擊用 photo_url 走現有燈箱（燈箱吃投稿形狀的資料，這裡補上署名與時間）
   registerSpotContent('photo', {
     valid: (c) => !!c.photo,
-    bodyHtml: (c) => '<div class="story-body"><button type="button" class="sc-photo-open"><img class="sc-photo-img" loading="lazy" src="' +
+    bodyHtml: (c) => '<div class="story-body"><button type="button" class="sc-photo-open" aria-label="' + esc(t('view_large_photo')) + '"><img class="sc-photo-img" loading="lazy" src="' +
       esc(c.thumb_url || photoThumbUrl(c)) + '" alt="' + esc(c.comment || '') + '"></button>' +
       (c.comment ? '<div class="story-caption">' + esc(c.comment) + '</div>' : '') + '</div>',
     footHtml: (c) => sourceLineHtml(c),
@@ -2560,7 +2563,7 @@ window.MapApp = (() => {
       if (collapsing && body) body.style.display = 'flex';
       const anim = controls.animate(
         [{ width: w0 + 'px', height: h0 + 'px' }, { width: w1 + 'px', height: h1 + 'px' }],
-        { duration: 240, easing: 'cubic-bezier(.2, .75, .3, 1)' }
+        { duration: 300, easing: 'cubic-bezier(.2, .75, .3, 1)' }
       );
       morphing = anim;
       const done = () => { if (morphing === anim) morphing = null; if (body) body.style.display = ''; };

@@ -268,6 +268,7 @@ if ($hasAudioKind || $mod('contentEdit')) {
 }
 if ($submit) $cssFiles[] = 'embed-submit';
 if ($bare) $cssFiles[] = 'embed-bare';   // 排在最後：蓋掉前面各檔的浮層與版權樣式
+if (!$embed) $cssFiles[] = 'card-layout';
 $cssFiles[] = 'a11y';
 foreach ($cssFiles as $f) {
 ?>
@@ -375,6 +376,8 @@ if ($pack) {
 
 <div id="panel" role="region" aria-labelledby="panelTitle" aria-hidden="true" inert>
   <button class="p-expand" onclick="MapApp.togglePanelSize()" aria-label="<?= $t('expand_panel') ?>" title="<?= $t('expand_panel') ?>"><i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i></button>
+  <button type="button" class="p-grab" aria-label="<?= $t('card_resize') ?>"></button>
+  <button type="button" class="p-mini-btn" title="<?= $t('card_mini') ?>" aria-label="<?= $t('card_mini') ?>"><i class="fa-solid fa-window-minimize" aria-hidden="true"></i></button>
   <button class="p-close" onclick="MapApp.closePanel()" aria-label="<?= $t('close') ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
   <div class="p-head">
     <div class="cat" id="panelCat"></div>
@@ -542,6 +545,9 @@ window.maplibregl = maplibregl;
 <?php if (($meta['pinMark'] ?? '') === 'icon'): ?><script src="<?= $assetUrl('assets/js/pin-icons.js') ?>"></script><?php endif; ?>
 <script src="<?= $assetUrl('assets/js/contribution-client.js') ?>"></script>
 <script src="<?= $assetUrl('assets/js/viewer-core.js') ?>"></script>
+<?php if (!$embed): ?>
+<script src="<?= $assetUrl('assets/js/card-layout.js') ?>" data-labels="<?= htmlspecialchars(json_encode(['mini' => i18n_t($DICT, 'card_mini'), 'restore' => i18n_t($DICT, 'card_restore'), 'now_mini' => i18n_t($DICT, 'card_now_mini'), 'now_standard' => i18n_t($DICT, 'card_now_standard'), 'now_large' => i18n_t($DICT, 'card_now_large')], JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>"></script>
+<?php endif; ?>
 <?php if (!$bare && count($layers) + count($layerExtra) >= 2): ?>
 <script src="<?= $assetUrl('assets/js/layer-switch.js') ?>"></script>
 <?php endif; ?>

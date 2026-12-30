@@ -1232,4 +1232,11 @@ return [
     'code_disabled_tag' => 'Disabled',
     'code_disable_btn' => 'Disable code',
     'code_enable_btn' => 'Enable code',
+    'view_large_photo' => 'View larger photo',
+    'card_mini' => 'Minimize',
+    'card_restore' => 'Restore size',
+    'card_resize' => 'Resize card',
+    'card_now_mini' => 'Card: mini',
+    'card_now_standard' => 'Card: standard',
+    'card_now_large' => 'Card: large',
 ];
