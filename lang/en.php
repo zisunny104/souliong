@@ -1228,4 +1228,8 @@ return [
     'trash_badge' => 'Deleted projects',
     'restore_failed_title' => 'Cannot restore',
     'restore_failed_msg' => 'A project with this id exists, or the entry is gone',
+    'code_enabled_tag' => 'Enabled',
+    'code_disabled_tag' => 'Disabled',
+    'code_disable_btn' => 'Disable code',
+    'code_enable_btn' => 'Enable code',
 ];

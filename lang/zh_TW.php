@@ -1230,4 +1230,8 @@ return [
     'trash_badge' => '已刪除的專案',
     'restore_failed_title' => '無法還原',
     'restore_failed_msg' => '同名專案已存在，或這筆資料已不在',
+    'code_enabled_tag' => '已啟用',
+    'code_disabled_tag' => '已停用',
+    'code_disable_btn' => '停用投稿碼',
+    'code_enable_btn' => '啟用投稿碼',
 ];
