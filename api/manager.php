@@ -2300,7 +2300,7 @@ if (!$authed) {
        auto-fit 會把它撐滿整列，QR 縮在左邊、右邊一大片空白。 */
     .code-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
       gap: var(--sp-3);
       margin-top: var(--sp-2)
     }
@@ -3851,13 +3851,32 @@ if (!$authed) {
 
     .contribution-settings { padding: 20px; margin-bottom: 20px; min-width: 0; }
     .contribution-settings > h3 { margin: 0 0 16px; }
-    .contribution-settings summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+    .contribution-settings summary:not(.btn) { cursor: pointer; font-weight: 600; padding: 10px 0; }
     .contribution-history-list { max-height: 300px; overflow: auto; }
     .contribution-period { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
     .savedtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; padding: 10px 18px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 0.8125rem; }
     .savedtoast[hidden] { display: none; }
     /* 長表單的儲存列固定在視窗底部，不必捲到最後才按得到 */
     .metadlg .dlgactions { position: sticky; bottom: calc(var(--sp-5) * -1); background: var(--card); padding: var(--sp-2) 0 var(--sp-5); margin-bottom: calc(var(--sp-5) * -1); z-index: 2; }
+
+    /* 版面對齊：標題一列、操作按鈕另起一列靠左；窄螢幕改兩欄等寬 */
+    .projhead .projtitle { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+    .projactions { flex: 1 1 100%; justify-content: flex-start; }
+    .idgroup.managers { grid-column: 1 / -1; }
+    .managers .row label.fieldlabel { flex-basis: 12rem; }
+    .managers .pinlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: var(--sp-3); align-items: start; }
+    .invite-perms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: var(--sp-2) var(--sp-3); flex: 1 1 100%; }
+    .metaform label.btn { flex-direction: row; font-size: 0.8125rem; color: var(--fg); }
+    #pane-tools form > .badge { flex: 1 1 100%; }
+    .codecard-acts { flex-wrap: wrap; }
+    a.tab { display: inline-flex; align-items: center; gap: var(--sp-2); }
+    @media (max-width: 40rem) {
+      .top h1 { display: block; flex: 1 1 100%; overflow-wrap: anywhere; }
+      .btn { white-space: normal; text-align: center; }
+      .projactions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .projactions .actgroup, .projactions form { display: contents; }
+      .projactions .btn { width: 100%; margin: 0; white-space: normal; }
+    }
     /* 窄螢幕橫向捲動時，刪除鈕固定在右側 */
     #rectable td:last-child, #rectable th:last-child { position: sticky; right: 0; background: var(--card); }
     .invite-perms { flex-basis: 100%; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--sp-2) var(--sp-3); margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--sp-1) var(--sp-3); }
@@ -4757,12 +4776,12 @@ if (!$authed) {
                 </div>
                 <div class="codecard-info">
                   <div class="badge">
-                    <?= ($ce2['enabled'] ?? true) ? '已啟用' : '已停用' ?> ・<?= !empty($ce2['expires_at']) ? $t('expires_at_label', ['date' => substr((string)$ce2['expires_at'], 0, 16)]) : $t('empty_expiry_label') ?>
+                    <?= $t(($ce2['enabled'] ?? true) ? 'code_enabled_tag' : 'code_disabled_tag') ?> ・<?= !empty($ce2['expires_at']) ? $t('expires_at_label', ['date' => str_replace('T', ' ', substr((string)$ce2['expires_at'], 0, 16))]) : $t('empty_expiry_label') ?>
                     ・<?= isset($ce2['max_uses']) && $ce2['max_uses'] !== null ? $t('used_of_max_label', ['used' => (int)($ce2['used_count'] ?? 0), 'max' => (int)$ce2['max_uses']]) : $t('unlimited_used_label', ['used' => (int)($ce2['used_count'] ?? 0)]) ?>
                   </div>
                 </div>
                 <div class="codecard-acts">
-                  <form method="post"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="togglecode"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="code" value="<?= $esc($cc) ?>"><input type="hidden" name="enabled" value="<?= ($ce2['enabled'] ?? true) ? '0' : '1' ?>"><button class="btn"><?= ($ce2['enabled'] ?? true) ? '停用投稿碼' : '啟用投稿碼' ?></button></form>
+                  <form method="post"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="togglecode"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="code" value="<?= $esc($cc) ?>"><input type="hidden" name="enabled" value="<?= ($ce2['enabled'] ?? true) ? '0' : '1' ?>"><button class="btn"><?= $t(($ce2['enabled'] ?? true) ? 'code_disable_btn' : 'code_enable_btn') ?></button></form>
 
                   <button type="button" class="btn qr-trigger" data-url="<?= $esc($inviteC) ?>" data-title="<?= $esc($meta['title'] ?? $p) ?>" data-code="<?= $esc($cc) ?>" title="<?= $t('show_qr_title') ?>"><i class="fa-solid fa-share-nodes"></i> <?= $t('share_code_btn') ?></button>
                   <button type="button" class="chipbtn" data-copy="<?= $esc($inviteC) ?>" title="<?= $t('copy_code_invite_link_title') ?>"><i class="fa-solid fa-link"></i></button>
@@ -4868,7 +4887,7 @@ if (!$authed) {
           </div>
 
           <?php if ($primary || $canGrantAccess): $acctAdmins = $primary ? project_perms_load($cfg, $p)['members'] : []; ?>
-          <div class="idgroup">
+          <div class="idgroup managers">
             <div class="sechead"><i class="fa-solid fa-user-gear"></i> <?= $t('managers_heading') ?></div>
             <?php if (!souliong_module_on($meta, 'delegation')): ?><p class="hint"><?= $t('identity_project_source_disabled') ?></p><?php endif; ?>
             <?php if ($acctAdmins): ?>
@@ -4886,7 +4905,7 @@ if (!$authed) {
                     <div class="permrow">
                       <?php foreach ($permLabels as $pk => $ptext): $on = !empty($perms[$pk]); ?>
                         <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="setacctperm"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="account_id" value="<?= $esc($accountId) ?>"><input type="hidden" name="perm" value="<?= $esc($pk) ?>"><input type="hidden" name="on" value="<?= $on ? '0' : '1' ?>">
-                          <button class="permtoggle<?= $on ? ' on' : '' ?>" title="<?= $t('grant_perm_title') ?>"><?= $on ? '✓ ' : '' ?><?= $esc($ptext) ?></button>
+                          <button class="permtoggle<?= $on ? ' on' : '' ?>" title="<?= $t('grant_perm_title') ?>"><?= $on ? '✓ ' : '' ?><?= $ptext ?></button>
                         </form>
                       <?php endforeach; ?>
                     </div>
@@ -4910,7 +4929,7 @@ if (!$authed) {
                     <div class="permrow">
                       <?php foreach ($permLabels as $pk => $ptext): $on = !empty($perms[$pk]); ?>
                         <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="setperm"><input type="hidden" name="scope" value="project"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="pin_id" value="<?= $esc($pid) ?>"><input type="hidden" name="perm" value="<?= $esc($pk) ?>"><input type="hidden" name="on" value="<?= $on ? '0' : '1' ?>">
-                          <button class="permtoggle<?= $on ? ' on' : '' ?>" title="<?= $t('grant_perm_title') ?>"><?= $on ? '✓ ' : '' ?><?= $esc($ptext) ?></button>
+                          <button class="permtoggle<?= $on ? ' on' : '' ?>" title="<?= $t('grant_perm_title') ?>"><?= $on ? '✓ ' : '' ?><?= $ptext ?></button>
                         </form>
                       <?php endforeach; ?>
                     </div>
@@ -4948,7 +4967,7 @@ if (!$authed) {
                   <label class="fieldlabel"><span><?= $t('col_nickname') ?> <span class="req">*</span></span><input name="label" maxlength="80" autocomplete="off" required></label>
                   <fieldset class="invite-perms"><legend><?= $t('invite_perms_label') ?></legend>
                     <?php foreach ($permLabels as $pk => $pl): if (!Auth::can($cfg, $p, $pk)) continue; ?>
-                      <label class="modrow"><input type="checkbox" name="perms[<?= $esc($pk) ?>]" value="1"<?= in_array($pk, ['edit_spots', 'edit_meta'], true) ? ' checked' : '' ?>> <span><?= $esc($pl) ?></span></label>
+                      <label class="modrow"><input type="checkbox" name="perms[<?= $esc($pk) ?>]" value="1"<?= in_array($pk, ['edit_spots', 'edit_meta'], true) ? ' checked' : '' ?>> <span><?= $pl ?></span></label>
                     <?php endforeach; ?>
                   </fieldset>
                   <button class="btn"><?= $t('invite_create_btn') ?></button>
