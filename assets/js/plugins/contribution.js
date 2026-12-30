@@ -567,7 +567,7 @@
         '<div class="fields">' +
           (kind.needsFile() ? '<div class="time">' + esc(t('loading')) + '</div>' : '') +
           kind.extraTopHtml() +
-          (this.captionAllowed(kind) ? '<div class="markdown-field"><textarea class="contrib-card-comment" placeholder="' + esc(t(kind.key === 'newspot' ? 'newspot_story_placeholder' : 'write_something_placeholder')) + '"></textarea><button class="markdown-help-trigger" type="button" data-markdown-help aria-haspopup="dialog" aria-label="' + esc(t('markdown_guide_title')) + '" title="' + esc(t('markdown_guide_title')) + '"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></button></div>' : '') +
+          (this.captionAllowed(kind) ? '<div class="markdown-field"><textarea class="contrib-card-comment"' + (['text', 'photo', 'newspot'].includes(kind.key) ? ' data-preview="md"' : '') + ' placeholder="' + esc(t(kind.key === 'newspot' ? 'newspot_story_placeholder' : 'write_something_placeholder')) + '"></textarea><button class="markdown-help-trigger" type="button" data-markdown-help aria-haspopup="dialog" aria-label="' + esc(t('markdown_guide_title')) + '" title="' + esc(t('markdown_guide_title')) + '"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></button></div>' : '') +
           kind.extraBottomHtml() +
           (kind.needsSpot()
             ? '<label class="contrib-card-label">' + esc(t('related_spot_label_multi')) + '</label>' +

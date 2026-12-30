@@ -41,7 +41,7 @@
     teardown() {}    // 編輯介面被關掉或重繪時放掉還在進行的東西（例如錄音）
   }
 
-  // 文字區塊：textarea 直接編輯 Markdown 原文，不做前端預覽，儲存後畫面用伺服器算好的 html。
+  // 文字區塊：textarea 直接編輯 Markdown 原文；對照與預覽由 source-preview.js 提供。
   class TextBlockType extends BlockType {
     get kind() { return 'text'; }
     get icon() { return 'fa-align-left'; }
@@ -51,7 +51,7 @@
 
     buildBody(block) {
       const el = document.createElement('div');
-      el.innerHTML = '<div class="markdown-field"><textarea class="sc-ta" placeholder="' + esc(t('story_textarea_placeholder')) + '">' + esc(block.comment) + '</textarea>' +
+      el.innerHTML = '<div class="markdown-field"><textarea class="sc-ta" data-preview="md" placeholder="' + esc(t('story_textarea_placeholder')) + '">' + esc(block.comment) + '</textarea>' +
         '<button class="markdown-help-trigger" type="button" data-markdown-help aria-haspopup="dialog" aria-label="' + esc(t('markdown_guide_title')) + '" title="' + esc(t('markdown_guide_title')) + '"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></button></div>';
       el.querySelector('textarea').oninput = (ev) => { block.comment = ev.target.value; };
       return el;

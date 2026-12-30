@@ -2040,7 +2040,7 @@ window.MapApp = (() => {
   function buildPhotoEditorPanel(e, panel, opts) {
     opts = opts || {};
     panel.innerHTML =
-      '<textarea class="photo-editor-comment" placeholder="' + esc(t('write_something_placeholder')) + '">' + esc(e.comment || '') + '</textarea>' +
+      '<textarea class="photo-editor-comment"' + (['text', 'photo'].includes(kindOf(e)) ? ' data-preview="md"' : '') + ' placeholder="' + esc(t('write_something_placeholder')) + '">' + esc(e.comment || '') + '</textarea>' +
       '<label class="contrib-card-label">' + esc(t('related_spot_label')) + '</label>' +
       '<select class="photo-editor-spot"></select>' +
       '<div class="mini photo-editor-mini"></div>' +
