@@ -546,6 +546,7 @@ window.maplibregl = maplibregl;
 <script src="<?= $assetUrl('assets/js/contribution-client.js') ?>"></script>
 <script src="<?= $assetUrl('assets/js/viewer-core.js') ?>"></script>
 <?php if (!$embed): ?>
+<?php if ($exhibitHtml !== ''): ?><script src="<?= $assetUrl('assets/js/exhibit-wave.js') ?>"></script><?php endif; ?>
 <script src="<?= $assetUrl('assets/js/card-layout.js') ?>" data-labels="<?= htmlspecialchars(json_encode(['mini' => i18n_t($DICT, 'card_mini'), 'restore' => i18n_t($DICT, 'card_restore'), 'now_mini' => i18n_t($DICT, 'card_now_mini'), 'now_standard' => i18n_t($DICT, 'card_now_standard'), 'now_large' => i18n_t($DICT, 'card_now_large')], JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>"></script>
 <?php endif; ?>
 <?php if (!$bare && count($layers) + count($layerExtra) >= 2): ?>

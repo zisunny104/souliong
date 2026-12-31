@@ -23,6 +23,43 @@ if ($path === null || !is_file($path)) {
     http_response_code(404);
     exit;
 }
+// lv=1：聲音的音量起伏，每秒 10 個 0 到 9 的數字，第一次要求時用 ffmpeg 算好快取在 state/levels
+if (!empty($_GET['lv'])) {
+    require_once __DIR__ . '/uploadlib.php';
+    $isAudio = preg_match('/\.(mp3|m4a|aac|ogg|wav|weba)$/i', $path);
+    $dir = dirname(__DIR__) . '/state/levels';
+    $cache = $dir . '/' . sha1($f . '|' . filemtime($path));
+    $levels = is_file($cache) ? (string)file_get_contents($cache) : '';
+    if ($levels === '' && $isAudio && ($bin = uploadlib_ffmpeg_bin($cfg)) !== null) {
+        $p = proc_open([$bin, '-v', 'quiet', '-t', '1800', '-i', $path, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', 'pipe:1'], [1 => ['pipe', 'w']], $pipes);
+        if (is_resource($p)) {
+            $rms = [];
+            while (($chunk = stream_get_contents($pipes[1], 1600)) !== false && strlen($chunk) >= 2) {
+                $sum = 0;
+                $samples = unpack('v*', substr($chunk, 0, strlen($chunk) & ~1));
+                foreach ($samples as $v) { $v = $v > 32767 ? $v - 65536 : $v; $sum += $v * $v; }
+                $rms[] = sqrt($sum / count($samples));
+            }
+            fclose($pipes[1]);
+            if (proc_close($p) === 0 && $rms) {
+                $sorted = $rms;
+                sort($sorted);
+                $lo = $sorted[(int)(count($sorted) * .1)];
+                $span = max(1, $sorted[(int)(count($sorted) * .96)] - $lo);
+                foreach ($rms as $v) $levels .= (string)(int)round(max(0, min(1, ($v - $lo) / $span)) * 9);
+                if ((is_dir($dir) || @mkdir($dir, 0775, true)) && @file_put_contents($cache . '.tmp', $levels) !== false) @rename($cache . '.tmp', $cache);
+            }
+        }
+    }
+    if ($levels === '') {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: public, max-age=86400');
+    echo $levels;
+    exit;
+}
 if (!empty($_GET['th'])) {
     $base = preg_replace('/\.[A-Za-z0-9]+$/', '', $path);
     $thumb = null;

@@ -50,6 +50,7 @@
 | 聲音卡 | `sound-` | sound-player | 原 `sl-mp-*`；狀態 `is-sound-*`、`has-sound*` |
 | 音訊播放器（卡片內） | `audio-player-`、`audio-play-` | spot-panel、sound-player | 原 `sl-aplay-*`、`sl-play-*` |
 | 控制卡（左上） | `ctl-` | control-card | 原 `sl-directory-*`、`sl-filter-*`、`sl-spot-list*` |
+| 展區內容（左上卡內） | `exhibit-` | control-card、exhibit-wave.js | |
 | 地圖標記 | `marker-` | map-markers | 原 `sl-featured-*`、`sl-mk-*` 等 |
 | 身分選單 | `identity-menu-` | page-frame | 原 `sl-idmenu-*` |
 | 底部導航面板 | `nsheet-` | navsheet | |

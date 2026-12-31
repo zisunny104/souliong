@@ -626,3 +626,34 @@ button i {
     margin-block: -12px;
   }
 }
+
+/* 展區聲波（exhibit-wave.js）：固定條寬與高度，卡片多寬就露出多少 */
+#categoryDirectory .exhibit-spot > a.exhibit-name.has-bars::before {
+  display: none !important;
+}
+
+#categoryDirectory .exhibit-spot > a.exhibit-name > .exhibit-bars {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  min-width: 0;
+  height: 29px;
+  overflow: hidden;
+  opacity: .22;
+  color: var(--ex-accent);
+  font-size: 0;
+}
+
+#categoryDirectory .exhibit-spot > a.exhibit-name.is-sounding > .exhibit-bars {
+  opacity: .6;
+}
+
+.exhibit-bars svg {
+  display: block;
+}
+
+.exhibit-bars line {
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}

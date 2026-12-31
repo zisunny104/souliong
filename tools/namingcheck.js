@@ -12,7 +12,7 @@ const REGISTERED = new Set([
   'contrib', 'src',                                         // 投稿
   'sound',                                                  // 聲音卡
   'nsheet', 'lb', 'audio', 'sound', 'marker', 'identity', 'sr', 'kind', 'shortcuts', 'map', 'location', 'photo-editor', 'embed', 'pin', 'lang', 'icon', 'dialog', 'dot', 'is', 'topright', 'copyright', 'skeleton',
-  'markdown', 'stat', 'has', 'ctl', 'brand', 'sheet', 'toast', 'layer', 'pack', 'tab', 'card', 'btn', 'field',
+  'exhibit', 'markdown', 'stat', 'has', 'ctl', 'brand', 'sheet', 'toast', 'layer', 'pack', 'tab', 'card', 'btn', 'field',
 ]);
 // 舊名稱：目前還在使用，等對應批次遷移後刪除（見 docs/NAMING.md 遷移批次）
 const LEGACY_PREFIXES = new Set([]);
