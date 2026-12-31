@@ -2035,6 +2035,11 @@ window.MapApp = (() => {
     bar.addEventListener('pointerup', () => { dragging = false; });
     bar.addEventListener('pointercancel', () => { dragging = false; });
     if (itemNum != null) bindAudioPlayState(audio, itemNum);
+    // 只通知狀態，展區聲波等顯示端自己接；操作仍在這個播放器
+    const tell = playing => { const blk = audio.closest('.sc-block'); document.dispatchEvent(new CustomEvent('souliong:audio', { detail: { audio, playing, block: blk && blk.dataset.blockId } })); };
+    audio.addEventListener('play', () => tell(true));
+    audio.addEventListener('pause', () => tell(false));
+    audio.addEventListener('ended', () => tell(false));
     return audio;
   }
   const tv = (e) => new Date(e.photo_time || e.created_at).getTime() || 0;
