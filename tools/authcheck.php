@@ -157,6 +157,7 @@ if (($argv[1] ?? '') === '--child') {
         $csrf = $p['csrf'] === 'right' ? Auth::actor($cfg, $p['project'])->csrf($p['project']) : ac_csrf_value($sc, $p['csrf'], $p['project']);
         if ($csrf !== null) $_POST['csrf'] = $csrf;
         $_SERVER['REMOTE_ADDR'] = '10.9.' . intdiv($p['n'], 250) . '.' . ($p['n'] % 250 + 1);
+        if ($p['file'] === 'manager.php') $_GET = ['project' => $p['project']];   // 後台的專案範圍來自網址
         include $p['sb'] . '/api/' . $p['file'];
         echo json_encode(['error' => 'endpoint returned without a response']), "\n";
     } elseif ($argv[2] === 'view') {
@@ -541,6 +542,95 @@ foreach ($S as $name => $sc) {
     $want = fx_can($sc['A'], 'edit_spots') ? 'pass' : 'deny_perm';
     ck('view', $got === $want, "$name 把 APP.csrf 餵給 Auth::require(edit_spots)：期望 {$want}，實際 {$got}");
 }
+
+// 8. 刪除投稿與展區精選：用資料檔的前後內容判定有沒有越權
+$none = array_fill_keys($projKeys, false);
+$pinsOver = $data['pins'];
+$seedPins = function (array $onNone, array $onBeta) use (&$pinsOver, $data, $none, $sb) {
+    $pinsOver = $data['pins'];
+    foreach ($pinsOver['alpha'] as &$e) if ($e['id'] === 'p_none') $e['perms'] = array_merge($none, array_fill_keys($onNone, true));
+    unset($e);
+    foreach ($pinsOver['beta'] as &$e) if ($e['id'] === 'p_beta') $e['perms'] = array_merge($none, array_fill_keys($onBeta, true));
+    unset($e);
+    ac_write("$sb/state/pins.json", ['primary' => [], 'projects' => $pinsOver]);
+};
+$row = fn(string $id, string $kind, string $owner) => json_encode(['id' => $id, 'kind' => $kind, 'owner_hash' => hash('sha256', $owner)]) . "\n";
+$seedRows = function () use ($sb, $row) {
+    ac_write("$sb/projects/alpha/entries.jsonl", $row('e1', 'photo', 'alice') . $row('e2', 'photo', 'bob'));
+    ac_write("$sb/projects/alpha/spots.jsonl", $row('s1', 'spot', 'alice'));
+    ac_write("$sb/projects/beta/entries.jsonl", $row('b1', 'photo', 'carol'));
+};
+$dump = fn() => (string)@file_get_contents("$sb/projects/alpha/entries.jsonl") . @file_get_contents("$sb/projects/alpha/spots.jsonl") . @file_get_contents("$sb/projects/beta/entries.jsonl");
+$has = fn(string $id) => str_contains($dump(), '"id":"' . $id . '"');
+$call = fn(string $file, string $scn, string $proj, array $post, string $csrf) => ac_jobs_run(['x' => $ep($file, $scn, $proj, $post, $csrf)])['x'] ?? '';
+
+// 自刪：只認 owner／ctoken，管理身分不加分
+foreach ([
+    ['anon', 'alpha', 'e1', 'alice', false, '本人可刪自己的'],
+    ['anon', 'alpha', 'e2', 'alice', true,  '不能刪別人的'],
+    ['anon', 'alpha', 'e1', '',      true,  '沒帶身分不能刪'],
+    ['primary_cookie', 'alpha', 'e2', 'alice', true, 'primary 走公開端點也不能刪別人的'],
+    ['anon', 'alpha', 's1', 'alice', true,  '點位本身不能自刪'],
+    ['anon', 'alpha', 'b1', 'carol', true,  '不能跨專案刪除'],
+    ['anon', 'beta',  'e1', 'alice', true,  '不能用別的專案代號刪除'],
+] as [$scn, $proj, $id, $owner, $kept, $label]) {
+    $seedRows();
+    $out = $call('delete.php', $scn, $proj, ['id' => $id, 'owner' => $owner], 'right');
+    ck('delete', $has($id) === $kept, "delete.php {$label}：$out");
+}
+
+// 跨裝置身分：ctoken 相符才能刪
+$cRow = json_encode(['id' => 'c1', 'kind' => 'photo', 'contrib_hash' => contrib_hash_of('tok-a')]) . "\n";
+foreach (['tok-b' => true, 'tok-a' => false] as $tok => $kept) {
+    ac_write("$sb/projects/alpha/entries.jsonl", $cRow);
+    $out = $call('delete.php', 'anon', 'alpha', ['id' => 'c1', 'ctoken' => $tok], 'none');
+    ck('delete', $has('c1') === $kept, "delete.php ctoken {$tok}：$out");
+}
+
+// 精選：要 manage_contrib 加正確 CSRF，且只限投稿
+$seedPins(['manage_contrib'], ['manage_contrib']);
+foreach ([
+    ['anon', 'alpha', 'e1', 'none', false, '匿名'],
+    ['pin', 'alpha', 'e1', 'right', false, '沒有 manage_contrib 的 PIN'],
+    ['pin_cross_project', 'alpha', 'e1', 'none', false, '別的專案的 PIN'],
+    ['acct_outsider', 'alpha', 'e1', 'right', false, '別的專案的帳號'],
+    ['pin_none', 'alpha', 'e1', 'none', false, '有權限但缺 CSRF'],
+    ['pin_none', 'alpha', 'e1', 'wrong', false, '有權限但 CSRF 錯'],
+    ['pin_none', 'alpha', 's1', 'right', false, '點位不能設精選'],
+    ['pin_none', 'alpha', 'b1', 'right', false, '不能動別的專案的投稿'],
+    ['pin_none', 'alpha', 'e1', 'right', true, '有 manage_contrib 的 PIN'],
+    ['primary_cookie', 'alpha', 'e1', 'right', true, 'primary'],
+] as [$scn, $proj, $id, $csrf, $changed, $label]) {
+    $seedRows();
+    $out = $call('featureentry.php', $scn, $proj, ['id' => $id, 'featured' => '1'], $csrf);
+    ck('feature', str_contains($dump(), '"featured":true') === $changed, "featureentry.php {$label}：$out");
+}
+
+$seedRows();
+$call('featureentry.php', 'primary_cookie', 'alpha', ['id' => 'e1', 'featured' => '1'], 'right');
+$out = $call('featureentry.php', 'primary_cookie', 'alpha', ['id' => 'e1', 'featured' => '0'], 'right');
+ck('feature', str_contains($dump(), '"featured":false') && !str_contains($dump(), '"featured":true'), "featureentry.php 取消精選：$out");
+
+// 後台刪除：delete_others，刪點位另需 edit_spots
+foreach ([
+    [['manage_contrib'], 'pin_none', 'e2', 'right', true,  '只有 manage_contrib 不能刪'],
+    [['delete_others'], 'pin', 'e2', 'right', true,  '沒有 delete_others 的 PIN'],
+    [['delete_others'], 'anon', 'e2', 'none', true,  '匿名'],
+    [['delete_others'], 'pin_cross_project', 'e2', 'none', true, '別的專案的 PIN'],
+    [['delete_others'], 'pin_none', 'e2', 'none', true,  '缺 CSRF'],
+    [['delete_others'], 'pin_none', 'e2', 'wrong', true, 'CSRF 錯'],
+    [['delete_others'], 'pin_none', 's1', 'right', true, '沒有 edit_spots 不能刪點位'],
+    [['delete_others'], 'pin_none', 'e2', 'right', false, '有 delete_others 可刪投稿'],
+    [['delete_others', 'edit_spots'], 'pin_none', 's1', 'right', false, '再加 edit_spots 可刪點位'],
+    [[], 'primary_cookie', 'e2', 'right', false, 'primary'],
+] as [$perms, $scn, $id, $csrf, $kept, $label]) {
+    $seedPins($perms, ['delete_others']);
+    $seedRows();
+    $out = $call('manager.php', $scn, 'alpha', ['action' => 'delete', 'id' => $id], $csrf);
+    ck('manager_del', $has($id) === $kept, "manager delete {$label}：" . mb_substr(strip_tags($out), 0, 200));
+    if (!in_array($scn, ['anon', 'pin_cross_project'], true)) ck('manager_del', !str_contains($out, '後台登入'), "manager delete {$label} 停在登入頁，沒有測到權限關卡");
+}
+ac_write("$sb/state/pins.json", ['primary' => [], 'projects' => $data['pins']]);
 
 // ── 報表 ────────────────────────────────────────────────────────
 

@@ -1,9 +1,9 @@
 <?php
 // 管理頁：<base>/manager（httpOnly cookie 認證；PIN 走 POST。主 PIN 全域、各專案 PIN 僅該專案）
 // 網址一律用 api/routes.php 的 Route:: 組出來，本檔不自己黏字串——形狀改一次就好，也不會有漏改的角落。
-require __DIR__ . '/store.php';
-require __DIR__ . '/security.php';
-require __DIR__ . '/stats.php';
+require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/stats.php';
 require_once __DIR__ . '/features.php';
 require_once __DIR__ . '/packs.php';
 require_once __DIR__ . '/layers.php';     // 地圖圖層註冊表（底圖／疊圖），形狀同 packs.php
@@ -5336,6 +5336,7 @@ if (!$authed) {
       <div class="card section-card">
         <div class="badge"><i class="fa-solid fa-swatchbook"></i> <?= $t('packs_heading') ?></div>
         <div class="hint" style="margin-top:6px"><?= $t('packs_hint') ?></div>
+        <?php $installedPacks = souliong_pack_list($cfg); ?>
         <?php if ($installedPacks): ?>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
           <?php foreach ($installedPacks as $pid => $pinfo): ?>
@@ -5401,7 +5402,7 @@ if (!$authed) {
             <input type="checkbox" name="registration_open" <?= souliong_registration_open($cfg) ? 'checked' : '' ?><?= souliong_registration_available() ? '' : ' disabled' ?>>
             <span><b><?= $t('registration_open_toggle_label') ?></b><br><span class="hint"><?= $t(souliong_registration_available() ? 'registration_open_toggle_hint' : 'registration_unavailable_hint') ?></span></span>
           </label>
-          <?php $sitePackCur = souliong_site_pack($cfg); $installedPacks = souliong_pack_list($cfg); ?>
+          <?php $sitePackCur = souliong_site_pack($cfg); ?>
           <label class="setrow"><b><?= $t('site_pack_label') ?></b>
             <select name="site_pack">
               <option value=""><?= $t('empty_pack_option') ?></option>

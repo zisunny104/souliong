@@ -44,6 +44,10 @@ function store_purge_files(array $cfg, ?array $record): void {
     if (!empty($record['media'])) $paths[] = media_abs_path($cfg, (string)$record['media']);
     foreach ($paths as $abs) {
         if (!$abs) continue;
+        // 音量起伏的快取（uploadlib_audio_levels）鍵含修改時間，要在刪檔前算
+        if (!empty($record['media']) && is_file($abs)) {
+            @unlink(rtrim($cfg['state_dir'], '/\\') . '/levels/' . sha1($record['media'] . '|' . filemtime($abs)));
+        }
         @unlink($abs);
         $base = preg_replace('/\.[A-Za-z0-9]+$/', '', $abs);
         foreach (['webp', 'jpg', 'png'] as $te) @unlink($base . '_t.' . $te);

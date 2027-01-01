@@ -206,6 +206,36 @@ function uploadlib_compress_media(array $cfg, string $src, string $kind, array $
     return ['tmp' => $out, 'mime' => $mime, 'ext' => $allowed[$mime]];
 }
 
+/**
+ * 聲音的音量起伏：每秒 10 個 0 到 9 的數字，快取在 state/levels。上傳時先算好，
+ * 舊檔與匯入的檔案在第一次要求時補算。算不出來回空字串。
+ */
+function uploadlib_audio_levels(array $cfg, string $rel, string $path): string {
+    $dir = rtrim($cfg['state_dir'], '/\\') . '/levels';
+    $cache = $dir . '/' . sha1($rel . '|' . filemtime($path));
+    if (is_file($cache)) return (string)file_get_contents($cache);
+    if (!preg_match('/\.(mp3|m4a|aac|ogg|wav|weba)$/i', $path) || ($bin = uploadlib_ffmpeg_bin($cfg)) === null) return '';
+    $p = proc_open([$bin, '-v', 'quiet', '-t', '1800', '-i', $path, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', 'pipe:1'], [1 => ['pipe', 'w']], $pipes);
+    if (!is_resource($p)) return '';
+    $rms = [];
+    while (($chunk = stream_get_contents($pipes[1], 1600)) !== false && strlen($chunk) >= 2) {
+        $sum = 0;
+        $samples = unpack('v*', substr($chunk, 0, strlen($chunk) & ~1));
+        foreach ($samples as $v) { $v = $v > 32767 ? $v - 65536 : $v; $sum += $v * $v; }
+        $rms[] = sqrt($sum / count($samples));
+    }
+    fclose($pipes[1]);
+    if (proc_close($p) !== 0 || !$rms) return '';
+    $sorted = $rms;
+    sort($sorted);
+    $lo = $sorted[(int)(count($sorted) * .1)];
+    $span = max(1, $sorted[(int)(count($sorted) * .96)] - $lo);
+    $levels = '';
+    foreach ($rms as $v) $levels .= (string)(int)round(max(0, min(1, ($v - $lo) / $span)) * 9);
+    if ((is_dir($dir) || @mkdir($dir, 0775, true)) && @file_put_contents($cache . '.tmp', $levels) !== false) @rename($cache . '.tmp', $cache);
+    return $levels;
+}
+
 function uploadlib_store_file(array $cfg, string $project, array $file, string $subdir, array $mimes, int $maxBytes, ?int $tsHint = null, string $kind = ''): array {
     if ($file['size'] > $maxBytes) {
         json_out(['error' => uploadlib_too_large_message($maxBytes), 'code' => 'too_large', 'max_bytes' => $maxBytes], 413);
@@ -231,5 +261,6 @@ function uploadlib_store_file(array $cfg, string $project, array $file, string $
         if ($packed) @unlink($packed['tmp']);
         json_out(['error' => 'save failed'], 500);
     }
+    if ($kind === 'audio') uploadlib_audio_levels($cfg, $project . '/' . $fname, $destDir . '/' . $fname);
     return ['rel' => $project . '/' . $fname, 'mime' => $mime, 'fbase' => $fbase, 'compressed' => (bool)$packed];
 }
