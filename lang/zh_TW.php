@@ -326,7 +326,7 @@ return [
     'need_photo_or_comment'  => '需照片或留言',
     'uploading'              => '上傳中…',
     'submitted_locked'       => '已送出，不可更改',
-    'failed_rate_limited_retry_manually' => '失敗：請求過於頻繁，請稍後按「送出這則」重試',
+    'failed_rate_limited_retry_manually' => '失敗：請求過於頻繁，請稍後重試',
     'upload_progress'        => '送出中 {done}/{total}{failSuffix}',
     'upload_fail_suffix'     => '（{fail} 則失敗）',
     'upload_all_done'        => '全部送出完成（{ok} 則）',
@@ -667,7 +667,6 @@ return [
     'used_name_note'                 => '曾用「{name}」',
     'anon_contributor_label'        => '匿名投稿者',
     'lock_after_owner_title'        => '鎖定後此裝置無法再投稿，不影響已投稿內容',
-    'admin_pins_heading'            => '管理 PIN',
     'perm_delete_others'             => '刪別人投稿',
     'perm_edit_others'               => '編別人照片',
     'perm_edit_spots'                 => '編點位',
@@ -685,8 +684,6 @@ return [
     'add_pin_direct_label'           => '直接新增 PIN',
     'add_pin_direct_placeholder'     => '不產生連結、不設限',
     'add_pin_direct_btn'             => '直接新增',
-    'account_admins_heading'         => '帳號管理者',
-    'empty_account_admins_msg'          => '尚無帳號管理者',
     'account_admin_unknown_label'    => '（帳號已不存在）',
     'add_account_admin_label'        => '以帳號指派',
     'add_account_admin_placeholder'  => '既有帳號的 userid',
@@ -814,7 +811,6 @@ return [
     'open_layermigrate_btn'            => '圖層設定遷移',
     'layermigrate_entry_hint'          => '把還沒明確設定圖層的舊專案，凍結成目前的預設圖層，之後改預設值才不會波及它們',
     'new_project_btn'                  => '新增專案',
-    'open_newproject_btn'              => '新增專案',
     'qr_click_hint'                    => '點一下全螢幕顯示，方便給人掃描',
 
     // 以下為維護工具頁（thumbfix.php／exiffix.php）用的翻譯 key

@@ -3014,7 +3014,7 @@ window.MapApp = (() => {
   boot();
   return {
     closePanel, togglePanelSize, openLightbox, openEntryCard, closeLightbox, closePin, closeUnlock, closeAdminRedeem,
-    extLinkProceed, closeExtLinkDialog, openShortcuts, closeShortcuts,
+    extLinkProceed, closeExtLinkDialog, closeShortcuts,
     // ---- 選用插件掛勾點 API（見 souliong/docs/EXTENDING.md）----
     onHook, registerPhotoFilter, registerEntriesHint, registerEntryAction, registerScopeParam, registerShortcut,
     personTimeline, spotTitle, photoFullUrl, openPanel, openUnlock, refreshEntries: renderEntries,
@@ -3035,7 +3035,7 @@ window.MapApp = (() => {
     // 供插件（如 content-editor.js 錄音後的即時試聽）也能用同一套外觀，見 renderEntries() 內的用法。
     audioPlayerHtml, wireAudioPlayer, mediaFullUrl,
     personColor, toast, notifyError,
-    displayName, anonName: () => SESSION_ANON, submitContribution, submitNewSpot, submitSpotEdit, saveSpotContent,
+    displayName, anonName: () => SESSION_ANON, submitContribution, submitNewSpot, saveSpotContent,
     can, registerSpotContent,
     rerollAnon, identityChipClick,
     spotOptionsHtml, nearestSpot, locNote, srcTone, fmtTime,

@@ -2516,6 +2516,13 @@ if (!$authed) {
       width: calc(100% - 2.5rem)
     }
 
+    /* 進出場與地圖頁的對話框一致 */
+    @media (prefers-reduced-motion: no-preference) {
+      .metadlg { opacity: 0; translate: 0 14px; scale: .96; transition: opacity .16s ease-in, translate .16s ease-in, scale .16s ease-in, overlay .16s allow-discrete, display .16s allow-discrete }
+      .metadlg[open] { opacity: 1; translate: 0 0; scale: 1; transition: opacity .24s cubic-bezier(.2, .75, .3, 1), translate .32s cubic-bezier(.2, .75, .3, 1), scale .32s cubic-bezier(.2, .75, .3, 1), overlay .32s allow-discrete, display .32s allow-discrete }
+      @starting-style { .metadlg[open] { opacity: 0; translate: 0 14px; scale: .96 } }
+    }
+
     .metadlg::backdrop {
       background: rgba(0, 0, 0, .5)
     }
@@ -4165,7 +4172,7 @@ if (!$authed) {
         <div class="projtitle"><i class="fa-solid fa-map-location-dot"></i> <?= $esc($meta['title'] ?? $p) ?>（<?= $esc($p) ?>）<?php if (!empty($meta['hidden'])): ?> <span class="badge"><?= $t('hidden_badge') ?></span><?php endif; ?></div>
         <div class="projactions">
           <?php if (!array_filter(store_all($cfg, $p), fn($r) => ($r['kind'] ?? '') === 'spot')): ?>
-          <a class="btn" href="<?= $esc(Route::map($p)) ?>"><i class="fa-solid fa-map-pin"></i> <?= $t('first_spot_btn') ?></a>
+          <a class="btn" href="<?= $esc(Route::map($p)) ?>#new-spot"><i class="fa-solid fa-map-pin"></i> <?= $t('first_spot_btn') ?></a>
           <?php endif; ?>
           <?php if ($canMeta($p)): $isHidden = !empty($meta['hidden']); ?>
           <form method="post" style="margin:0"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="visibility"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="hidden" value="<?= $isHidden ? '' : '1' ?>">
@@ -5033,7 +5040,7 @@ if (!$authed) {
         <button type="button" class="pcards-toggle" data-target="pcards-stats-jump" aria-expanded="false" title="<?= $t('pcards_expand_btn') ?>"><i class="fa-solid fa-chevron-down"></i></button>
       </div>
     <?php endif; ?>
-    <h2><?= $t('stats_summary_heading') ?></h2>
+    <?php if ($viewProjects): ?><h2><?= $t('stats_summary_heading') ?></h2><?php endif; ?>
     <?php
       // 統計圖表：長度在 PHP 端就算好，純 CSS 畫條，不引圖表庫也不用 JS。
       // 條是裝飾（aria-hidden），每一列旁邊都有文字標籤與數值，讀螢幕的人拿到的資訊一樣。

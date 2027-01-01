@@ -27,7 +27,7 @@
       const cats = (window.MapApp.getCats() || []);
       const opts = cats.map(c => '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>').join('') +
         '<option value="">' + esc(t('newspot_cat_new')) + '</option>';
-      return '<input type="text" class="contrib-card-title" maxlength="80" placeholder="' + esc(t('newspot_title_placeholder')) + '">' +
+      return '<input type="text" class="contrib-card-title" maxlength="80" required placeholder="' + esc(t('newspot_title_placeholder')) + ' *">' +
         '<label class="contrib-card-label">' + esc(t('newspot_cat_label')) + '</label>' +
         '<div class="row"><select class="contrib-card-cat" aria-label="' + esc(t('newspot_cat_label')) + '">' + opts + '</select>' +
         '<input type="text" class="contrib-card-catlabel" maxlength="30" placeholder="' + esc(t('newspot_cat_name_placeholder')) + '" style="display:none">' +

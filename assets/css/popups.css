@@ -431,3 +431,15 @@
     min-height: 44px;
   }
 }
+
+/* 對話框進出場：進場快起慢收，退場較短；手機由下方滑入 */
+@media (prefers-reduced-motion: no-preference) {
+  .dialog { opacity: 0; transition: opacity .16s ease-in, display .16s allow-discrete }
+  .dialog.open { opacity: 1; transition: opacity .24s var(--ease-out), display .24s allow-discrete }
+  .dialog .dialog-box { translate: 0 14px; scale: .96; transition: translate .16s ease-in, scale .16s ease-in }
+  .dialog.open .dialog-box { translate: 0 0; scale: 1; transition: translate .32s var(--ease-out), scale .32s var(--ease-out) }
+  @starting-style {
+    .dialog.open { opacity: 0 }
+    .dialog.open .dialog-box { translate: 0 14px; scale: .96 }
+  }
+}

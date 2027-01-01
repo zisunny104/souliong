@@ -72,6 +72,9 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
    await page.locator('#createBtn').click();
    const spotModal=page.locator('#spotModal');
    await spotModal.waitFor({state:'visible'});
+   // 上一輪留下的草稿會跳出詢問
+   await page.waitForTimeout(500);
+   const draft=page.locator('[role=alertdialog] .dialog-confirm-cancel');if(await draft.count())await draft.click();
    assert.equal(await spotModal.locator('.contrib-modal-head input').count(),0);
    await spotModal.locator('#pickBtn').click();
    if(width===390&&theme==='light'){
@@ -146,9 +149,9 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   await page.locator('#spotModal #pickBtn').click();await page.locator('#spotQueue .contrib-card-title').fill('流程測試點位');
   const [created]=await Promise.all([page.waitForResponse(r=>r.url().includes('api=newspot')&&r.request().method()==='POST'),page.locator('#spotSubmitAll').click()]);
   assert.equal(created.status(),200,'建立點位不受投稿個人連結影響');
-  await page.waitForSelector('#spotQueue .card.done');
-  assert.equal(await page.locator('#spotSubmitAll').isDisabled(),true);
-  await page.evaluate(()=>MapApp.closeSpotModal());
+  await page.waitForSelector('#panel.open');
+  assert.equal(await page.locator('#spotModal.open').count(),0,'建點完成後收起對話框');
+  assert.ok((await page.locator('#panel').innerText()).includes('流程測試點位'),'直接打開剛建的點位');
   assert.deepEqual(errors,[]);
   for (const width of [320,1280]) {
    await page.setViewportSize({width,height:700});

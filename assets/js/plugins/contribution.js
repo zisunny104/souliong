@@ -167,6 +167,13 @@
         if (pending) { event.preventDefault(); event.returnValue = ''; }
       });
       this.mapApp.onHook('closeAll', () => this.closeModal());
+      // 後台「建立第一個點位」帶 #new-spot 進來：直接開好一張建點卡
+      if (this.scope === 'spot') this.mapApp.onHook('bootDone', () => {
+        if (location.hash !== '#new-spot' || !document.getElementById('createBtn')) return;
+        history.replaceState(null, '', location.pathname + location.search);
+        this.resetQueue(); this.openModal(null);
+        if (this.readDraft()) this.offerDraft(); else this.primaryAdd();
+      });
       if (this.scope === 'contrib') {
         this.mapApp.registerEntriesHint(spot => this.entriesUploadButton(spot));
         this.mapApp.onHook('identityUploadShortcut', () => {
@@ -767,6 +774,7 @@
       if (!ids.length) return;
       this.batchRunning = true;
       this.invalidFocused = false;
+      const before = new Set(this.mapApp.effectiveSpots().map(s => s.id));
       const submitBtn = this.$('submit');
       const prog = this.$('prog');
       const total = ids.length;
@@ -784,10 +792,13 @@
         if (success) ok++; else fail++;
         showProg();
       }
+      const createdOne = this.scope === 'spot' && ok === 1 && !fail;
       // 批次跑完後才一次重繪地圖／清單，避免每送出一筆就整層重繪造成卡頓
       this.mapApp.refreshAll();
       this.batchRunning = false;
       sharedFields.forEach(field => { field.disabled = false; });
+      // 送出中共用欄位是停用的，焦點要等解鎖後才放得上去
+      if (fail) this.$('modal').querySelector('.contrib-modal-consent [aria-invalid="true"]')?.focus();
       Object.values(this.cards).filter(state => !state.done).forEach(state => {
         const card = document.getElementById(state.id);
         card?.querySelectorAll('.contrib-card-send,.contrib-card-cancel').forEach(button => { button.disabled = !!state.preparing; });
@@ -795,6 +806,13 @@
       if (submitBtn) submitBtn.removeAttribute('aria-busy');
       if (this.notifyParent) this.notifyParent('contribSubmitted', { ok, fail });
       this.updateSubmitState();
+      // 建點全部完成就收起對話框；只建一個時直接打開它，接著加內容
+      if (this.scope === 'spot' && !fail && Object.values(this.cards).every(state => state.done)) {
+        this.closeModal();
+        const spot = createdOne && this.mapApp.effectiveSpots().find(s => !before.has(s.id));
+        if (spot) this.mapApp.openPanel(spot);
+        return;
+      }
       if (prog) {
         if (!fail) { prog.dataset.done = '1'; prog.innerHTML = '<i class="fa-solid fa-check"></i> ' + esc(t('upload_all_done', { ok: ok })); setTimeout(() => { if (prog.dataset.done === '1') { prog.textContent = ''; delete prog.dataset.done; } }, 5000); }
         else prog.textContent = t('upload_partial_done', { ok: ok, total: total, fail: fail });

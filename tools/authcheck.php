@@ -330,7 +330,7 @@ ac_guard('registry', function () use ($root, $regKeys, $projKeys) {
     ck('registry', $def['bypass_code'] === false, '新建身分 bypass_code 預設 false');
     $pp = auth_perms_primary();
     ck('registry', array_keys($pp) === $regKeys && !in_array(false, $pp, true), 'primary 權限表＝註冊表全鍵全開（含全站鍵）');
-    ck('registry', pin_default_perms() === $def && _account_default_perms() === $def && primary_perms() === $pp, '舊函式只是註冊表的薄封裝');
+    ck('registry', pin_default_perms() === $def && _account_default_perms() === $def, '舊函式只是註冊表的薄封裝');
     foreach (auth_registry() as $k => $d) {
         ck('registry', in_array($d['scope'], ['project', 'site'], true), "鍵 $k 的定義形狀");
     }
