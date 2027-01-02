@@ -1351,7 +1351,7 @@ if (!$authed) {
           $oldCode = null;
           foreach (codes_load($cfg, $p) as $candidate) if (($candidate['code'] ?? '') === $code) { $oldCode = $candidate; break; }
           if (!code_set_enabled($cfg, $p, $code, ($_POST['enabled'] ?? '') === '1')) {
-            error_page(400, '無法變更投稿碼', '請確認投稿碼仍存在，並稍後再試。', Route::manager($scopeProject, 'access'));
+            error_page(400, '無法變更投稿代碼', '請確認投稿代碼仍存在，並稍後再試。', Route::manager($scopeProject, 'access'));
           }
           if ($oldCode && ($_POST['enabled'] ?? '') !== '1' && ($oldCode['enabled'] ?? true)) contrib_history_archive_code($cfg, $p, $oldCode, 'disabled');
           audit_log($cfg, $auditWho(), 'toggle_contribution_code', $p, '');
