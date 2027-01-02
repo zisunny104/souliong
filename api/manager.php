@@ -1,9 +1,9 @@
 <?php
 // 管理頁：<base>/manager（httpOnly cookie 認證；PIN 走 POST。主 PIN 全域、各專案 PIN 僅該專案）
 // 網址一律用 api/routes.php 的 Route:: 組出來，本檔不自己黏字串——形狀改一次就好，也不會有漏改的角落。
-require __DIR__ . '/store.php';
-require __DIR__ . '/security.php';
-require __DIR__ . '/stats.php';
+require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/stats.php';
 require_once __DIR__ . '/features.php';
 require_once __DIR__ . '/packs.php';
 require_once __DIR__ . '/layers.php';     // 地圖圖層註冊表（底圖／疊圖），形狀同 packs.php
@@ -418,9 +418,6 @@ if (!$authed) {
         display: block;
         margin-bottom: var(--sp-3)
       }
-
-      /* 必填的檔案欄位收在按鈕裡，星號標在按鈕上 */
-    label.btn:has(input[type="file"][required])::after { content: "*"; color: var(--accent); }
 
     .pin-toggle-wrap input {
         margin-bottom: 0;
@@ -1354,7 +1351,7 @@ if (!$authed) {
           $oldCode = null;
           foreach (codes_load($cfg, $p) as $candidate) if (($candidate['code'] ?? '') === $code) { $oldCode = $candidate; break; }
           if (!code_set_enabled($cfg, $p, $code, ($_POST['enabled'] ?? '') === '1')) {
-            error_page(400, '無法變更投稿碼', '請確認投稿碼仍存在，並稍後再試。', Route::manager($scopeProject, 'access'));
+            error_page(400, '無法變更投稿代碼', '請確認投稿代碼仍存在，並稍後再試。', Route::manager($scopeProject, 'access'));
           }
           if ($oldCode && ($_POST['enabled'] ?? '') !== '1' && ($oldCode['enabled'] ?? true)) contrib_history_archive_code($cfg, $p, $oldCode, 'disabled');
           audit_log($cfg, $auditWho(), 'toggle_contribution_code', $p, '');
@@ -2516,6 +2513,13 @@ if (!$authed) {
       width: calc(100% - 2.5rem)
     }
 
+    /* 進出場與地圖頁的對話框一致 */
+    @media (prefers-reduced-motion: no-preference) {
+      .metadlg { opacity: 0; translate: 0 14px; scale: .96; transition: opacity .16s ease-in, translate .16s ease-in, scale .16s ease-in, overlay .16s allow-discrete, display .16s allow-discrete }
+      .metadlg[open] { opacity: 1; translate: 0 0; scale: 1; transition: opacity .24s cubic-bezier(.2, .75, .3, 1), translate .32s cubic-bezier(.2, .75, .3, 1), scale .32s cubic-bezier(.2, .75, .3, 1), overlay .32s allow-discrete, display .32s allow-discrete }
+      @starting-style { .metadlg[open] { opacity: 0; translate: 0 14px; scale: .96 } }
+    }
+
     .metadlg::backdrop {
       background: rgba(0, 0, 0, .5)
     }
@@ -2864,6 +2868,15 @@ if (!$authed) {
 
     .row input[type="number"] {
       flex: 0 1 8.75rem
+    }
+
+    /* 必填是欄位屬性：欄位有 required，標籤就帶星號 */
+    label:has(+ :required)::after,
+    label:not(.btn):has(> :required) > span:first-child::after,
+    label.btn:has(> :required)::after {
+      content: " *";
+      content: " *" / "";
+      color: var(--danger);
     }
 
     .row label.fieldlabel {
@@ -3999,7 +4012,7 @@ if (!$authed) {
           </span>
           <?php foreach ($mpins as $e): ?><span class="pinchip"><?= $esc(($e['label'] ?? '') !== '' ? $e['label'] : $t('empty_nickname_label')) ?> · <span class="mono">••••••</span>
               <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="migrate_create"><input type="hidden" name="source" value="primary"><input type="hidden" name="legacy_id" value="<?= $esc($e['id'] ?? '') ?>"><input type="hidden" name="label" value="<?= $esc($e['label'] ?? '') ?>"><button type="submit" class="chipbtn" title="<?= $t('migrate_to_account_title') ?>"><i class="fa-solid fa-right-left"></i></button></form>
-              <form method="post"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delpin"><input type="hidden" name="scope" value="primary"><input type="hidden" name="pin_id" value="<?= $esc($e['id'] ?? '') ?>"><button class="x" title="<?= $t('remove_title') ?>">×</button></form>
+              <form method="post"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delpin"><input type="hidden" name="scope" value="primary"><input type="hidden" name="pin_id" value="<?= $esc($e['id'] ?? '') ?>"><button class="x" title="<?= $t('delete') ?>">×</button></form>
             </span>
           <?php endforeach; ?>
         </div>
@@ -4165,7 +4178,7 @@ if (!$authed) {
         <div class="projtitle"><i class="fa-solid fa-map-location-dot"></i> <?= $esc($meta['title'] ?? $p) ?>（<?= $esc($p) ?>）<?php if (!empty($meta['hidden'])): ?> <span class="badge"><?= $t('hidden_badge') ?></span><?php endif; ?></div>
         <div class="projactions">
           <?php if (!array_filter(store_all($cfg, $p), fn($r) => ($r['kind'] ?? '') === 'spot')): ?>
-          <a class="btn" href="<?= $esc(Route::map($p)) ?>"><i class="fa-solid fa-map-pin"></i> <?= $t('first_spot_btn') ?></a>
+          <a class="btn" href="<?= $esc(Route::map($p)) ?>#new-spot"><i class="fa-solid fa-map-pin"></i> <?= $t('first_spot_btn') ?></a>
           <?php endif; ?>
           <?php if ($canMeta($p)): $isHidden = !empty($meta['hidden']); ?>
           <form method="post" style="margin:0"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="visibility"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="hidden" value="<?= $isHidden ? '' : '1' ?>">
@@ -4425,7 +4438,7 @@ if (!$authed) {
 
               <?php
                 // 投稿設定。現值一律走 souliong_contrib_cfg() 而不是直接讀 $meta['contrib']，
-                // 沒有 contrib 區塊的舊地圖才會顯示成它實際的行為（只有照片、不能建點），
+                // 沒有 contrib 區塊的舊地圖才會顯示成它實際的行為（只有照片、不能建立點位），
                 // 而不是全部空白——按下儲存也就不會把「看起來沒設定」變成真的關掉。
                 $ccur = souliong_contrib_cfg($meta);
                 $ckinds = souliong_kinds();
@@ -4923,7 +4936,7 @@ if (!$authed) {
                       <?php if ($pid !== ''): ?>
                       <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="migrate_create"><input type="hidden" name="source" value="project"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="legacy_id" value="<?= $esc($pid) ?>"><input type="hidden" name="label" value="<?= $esc($e['label'] ?? '') ?>"><button type="submit" class="chipbtn" title="<?= $t('migrate_to_account_title') ?>"><i class="fa-solid fa-right-left"></i></button></form>
                       <?php endif; ?>
-                      <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delpin"><input type="hidden" name="scope" value="project"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="pin_id" value="<?= $esc($pid) ?>"><button class="x" title="<?= $t('remove_title') ?>">×</button></form>
+                      <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="delpin"><input type="hidden" name="scope" value="project"><input type="hidden" name="project" value="<?= $esc($p) ?>"><input type="hidden" name="pin_id" value="<?= $esc($pid) ?>"><button class="x" title="<?= $t('delete') ?>">×</button></form>
                     </span></div>
                     <?php if ($pid !== ''): ?>
                     <div class="permrow">
@@ -4964,7 +4977,7 @@ if (!$authed) {
                 <summary class="btn"><i class="fa-solid fa-user-plus"></i> <?= $t('invite_account_btn') ?></summary>
                 <form class="row invite-account" method="post" style="flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
                   <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="invite_account"><input type="hidden" name="project" value="<?= $esc($p) ?>">
-                  <label class="fieldlabel"><span><?= $t('col_nickname') ?> <span class="req">*</span></span><input name="label" maxlength="80" autocomplete="off" required></label>
+                  <label class="fieldlabel"><span><?= $t('col_nickname') ?></span><input name="label" maxlength="80" autocomplete="off" required></label>
                   <fieldset class="invite-perms"><legend><?= $t('invite_perms_label') ?></legend>
                     <?php foreach ($permLabels as $pk => $pl): if (!Auth::can($cfg, $p, $pk)) continue; ?>
                       <label class="modrow"><input type="checkbox" name="perms[<?= $esc($pk) ?>]" value="1"<?= in_array($pk, ['edit_spots', 'edit_meta'], true) ? ' checked' : '' ?>> <span><?= $pl ?></span></label>
@@ -5033,7 +5046,7 @@ if (!$authed) {
         <button type="button" class="pcards-toggle" data-target="pcards-stats-jump" aria-expanded="false" title="<?= $t('pcards_expand_btn') ?>"><i class="fa-solid fa-chevron-down"></i></button>
       </div>
     <?php endif; ?>
-    <h2><?= $t('stats_summary_heading') ?></h2>
+    <?php if ($viewProjects): ?><h2><?= $t('stats_summary_heading') ?></h2><?php endif; ?>
     <?php
       // 統計圖表：長度在 PHP 端就算好，純 CSS 畫條，不引圖表庫也不用 JS。
       // 條是裝飾（aria-hidden），每一列旁邊都有文字標籤與數值，讀螢幕的人拿到的資訊一樣。
@@ -5336,6 +5349,7 @@ if (!$authed) {
       <div class="card section-card">
         <div class="badge"><i class="fa-solid fa-swatchbook"></i> <?= $t('packs_heading') ?></div>
         <div class="hint" style="margin-top:6px"><?= $t('packs_hint') ?></div>
+        <?php $installedPacks = souliong_pack_list($cfg); ?>
         <?php if ($installedPacks): ?>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
           <?php foreach ($installedPacks as $pid => $pinfo): ?>
@@ -5401,7 +5415,7 @@ if (!$authed) {
             <input type="checkbox" name="registration_open" <?= souliong_registration_open($cfg) ? 'checked' : '' ?><?= souliong_registration_available() ? '' : ' disabled' ?>>
             <span><b><?= $t('registration_open_toggle_label') ?></b><br><span class="hint"><?= $t(souliong_registration_available() ? 'registration_open_toggle_hint' : 'registration_unavailable_hint') ?></span></span>
           </label>
-          <?php $sitePackCur = souliong_site_pack($cfg); $installedPacks = souliong_pack_list($cfg); ?>
+          <?php $sitePackCur = souliong_site_pack($cfg); ?>
           <label class="setrow"><b><?= $t('site_pack_label') ?></b>
             <select name="site_pack">
               <option value=""><?= $t('empty_pack_option') ?></option>

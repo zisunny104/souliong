@@ -147,7 +147,7 @@ function rename_execute(array $cfg, string $old, string $new): array
     }
 }
 
-$actor = Auth::require($cfg, null, 'create_project', $_SERVER['REQUEST_METHOD'] === 'POST', '只有主管理者能改專案代號。');
+$actor = Auth::require($cfg, null, 'create_project', $_SERVER['REQUEST_METHOD'] === 'POST', '只有主要管理者能變更專案代號。');
 $projects = store_projects($cfg);
 $cleanId = fn($raw): string => (string)preg_replace('/[^a-z0-9_-]/', '', (string)$raw);
 $old = $cleanId($_POST['project'] ?? ($_GET['project'] ?? ''));
@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($step, ['preview', 'rename
     $error = '';
     if (!in_array($old, $projects, true)) $error = '找不到這張地圖。';
     elseif ($new === '' || strlen($new) > 40) $error = '新代號只能用小寫英文字母、數字、底線、減號，最多 40 字。';
-    elseif ($new === $old) $error = '新代號跟舊代號一樣。';
+    elseif ($new === $old) $error = '新代號與舊代號相同。';
     elseif (in_array($new, SOULIONG_RESERVED_SLUGS, true)) $error = '「' . $new . '」是系統保留字。';
     elseif (is_dir(project_dir($cfg, $new)) || isset(souliong_url_registry($cfg, true)['names'][$new])) $error = '「' . $new . '」已經被使用（是另一張地圖的代號或別名）。';
     if ($error !== '') error_page(400, '專案改名', $error, $self);
@@ -185,7 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($step, ['preview', 'rename
 ?><!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>專案改名 | Souliong</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#222}label{display:block;margin:.8rem 0 .2rem;font-weight:600}input,select{font:inherit;padding:.4rem .5rem;width:100%;box-sizing:border-box}button{font:inherit;padding:.5rem 1rem;margin-top:1rem;cursor:pointer}.warn{background:#fff4e0;border:1px solid #d9a441;padding:.8rem 1rem;border-radius:6px}.ok{background:#e8f6ea;border:1px solid #5aa469;padding:.8rem 1rem;border-radius:6px}table{border-collapse:collapse;margin:.6rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;text-align:left}code{background:#f1f1f1;padding:0 .25rem}</style></head><body>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#222}label:has(+ :required)::after{content:" *";content:" *" / "";color:#c0392b}label{display:block;margin:.8rem 0 .2rem;font-weight:600}input,select{font:inherit;padding:.4rem .5rem;width:100%;box-sizing:border-box}button{font:inherit;padding:.5rem 1rem;margin-top:1rem;cursor:pointer}.warn{background:#fff4e0;border:1px solid #d9a441;padding:.8rem 1rem;border-radius:6px}.ok{background:#e8f6ea;border:1px solid #5aa469;padding:.8rem 1rem;border-radius:6px}table{border-collapse:collapse;margin:.6rem 0}td,th{border:1px solid #ccc;padding:.3rem .6rem;text-align:left}code{background:#f1f1f1;padding:0 .25rem}</style></head><body>
 <h1>專案改名</h1>
 <p><a href="<?= $esc(Route::manager()) ?>">← 回後台</a></p>
 <div class="warn">

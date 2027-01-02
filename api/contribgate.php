@@ -41,7 +41,7 @@ final class Contributor {
 function contrib_gate(array $cfg, string $project, string $what = '上傳'): Contributor {
     $who = Contributor::fromRequest();
     if (is_blocked($cfg, $project, $who->ownerHash(), $who->contribId())) {
-        json_out(['error' => '此身分已被主辦者停權，無法繼續投稿'], 403);
+        json_out(['error' => '此身分已被鎖定，無法繼續投稿'], 403);
     }
     if (contrib_free_open($cfg, $project)) return $who;
     if (Auth::can($cfg, $project, 'bypass_code')) {
@@ -52,7 +52,7 @@ function contrib_gate(array $cfg, string $project, string $what = '上傳'): Con
         json_out(['error' => '這張地圖目前未開放投稿'], 403);
     }
     // 需碼投稿在這裡驗證投稿代碼（codes.json，各自可設到期／次數）：有效碼一組都沒有＝未開放；有碼就一定要附碼，
-    // 這裡順便計一次使用（建點跟上傳是等價的寫入行為，限次的碼不能無限用）。
+    // 這裡順便計一次使用（建立點位跟上傳是等價的寫入行為，限次的碼不能無限用）。
     $given = preg_replace('/\D/', '', (string)($_POST['code'] ?? ''));
     if (!code_check($cfg, $project, $given, true)) {
         json_out(['error' => '需要正確的投稿代碼才能' . $what . '（碼可能已到期或用完次數）'], 403);

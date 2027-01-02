@@ -281,7 +281,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   // 各型別共用操作列：編輯與分享、引用相鄰，授權文字接在後面。
   meta.features={...meta.features,contentEdit:true,share:true};meta.contrib.kinds=['photo','audio','video','text'];
   fs.writeFileSync(tmp+'/projects/test/meta.json',JSON.stringify(meta));
-  await open();await page.locator('#shareBtn').click();
+  await open();await page.locator('#shareBtn').click();await page.waitForTimeout(450);
   assert.deepEqual(await page.locator('#shareCopyBtn').evaluate(el=>[el.getBoundingClientRect().width,el.getBoundingClientRect().height]),[32,32]);
   await page.locator('.share-close').click();
   const actionEntries=['photo','audio','video','text'].map((kind,i)=>({...entry,id:'action-'+kind,kind,comment:'操作測試 '+kind,...(kind==='photo'?{photo:'test.jpg'}:kind==='text'?{}:{media:'test.'+(kind==='audio'?'m4a':'mp4')})}));

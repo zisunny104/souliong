@@ -155,6 +155,7 @@ $ccur = souliong_contrib_cfg(null);
       --card: #fff;
       --accent: #b5482e;
       --accent-fg: #fff;
+      --danger: #c0392b;
       --sp-1: 0.25rem;
       --sp-2: 0.5rem;
       --sp-3: 0.75rem;
@@ -171,7 +172,8 @@ $ccur = souliong_contrib_cfg(null);
         --line: #322c22;
         --card: #211c15;
         --accent: #e0663f;
-        --accent-fg: #1c1a17
+        --accent-fg: #1c1a17;
+        --danger: #ff6b6b
       }
     }
 
@@ -256,8 +258,13 @@ $ccur = souliong_contrib_cfg(null);
       color: var(--fg)
     }
 
-    .req {
-      color: var(--accent)
+    /* 必填是欄位屬性：欄位有 required，標籤就帶星號 */
+    label:has(+ :required)::after,
+    label:not(.btn):has(> :required) > span:first-child::after,
+    label.btn:has(> :required)::after {
+      content: " *";
+      content: " *" / "";
+      color: var(--danger);
     }
 
     select,
@@ -446,12 +453,12 @@ $ccur = souliong_contrib_cfg(null);
     <form id="npform">
       <div class="card">
         <h2><i class="fa-solid fa-1"></i> <?= $t('newproject_basic_heading') ?></h2>
-        <label for="idInput"><span><?= $t('newproject_id_label') ?></span> <span class="req">*</span></label>
+        <label for="idInput"><span><?= $t('newproject_id_label') ?></span></label>
         <input type="text" id="idInput" name="id" autocomplete="off" spellcheck="false" required>
         <div class="hint" id="idHint"></div>
         <div class="hint" style="margin-bottom:var(--sp-3)"><?= $t('newproject_id_hint') ?></div>
 
-        <label for="titleInput"><span><?= $t('field_title_label') ?></span> <span class="req">*</span></label>
+        <label for="titleInput"><span><?= $t('field_title_label') ?></span></label>
         <input type="text" id="titleInput" name="title" maxlength="300" placeholder="<?= $t('map_title_placeholder') ?>" required>
 
         <label for="subtitleInput"><?= $t('field_subtitle_label') ?></label>

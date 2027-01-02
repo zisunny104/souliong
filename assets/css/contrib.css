@@ -469,3 +469,23 @@
     min-height: 44px;
   }
 }
+
+/* 對話框進出場：進場快起慢收，退場較短；手機由下方滑入 */
+@media (prefers-reduced-motion: no-preference) {
+  #contribModal, #spotModal { opacity: 0; transition: opacity .16s ease-in, display .16s allow-discrete }
+  #contribModal.open, #spotModal.open { opacity: 1; transition: opacity .24s var(--ease-out), display .24s allow-discrete }
+  .contrib-modal .contrib-modal-box { translate: 0 14px; scale: .96; transition: translate .16s ease-in, scale .16s ease-in }
+  .contrib-modal.open .contrib-modal-box { translate: 0 0; scale: 1; transition: translate .32s var(--ease-out), scale .32s var(--ease-out) }
+  @starting-style {
+    #contribModal.open, #spotModal.open { opacity: 0 }
+    .contrib-modal.open .contrib-modal-box { translate: 0 14px; scale: .96 }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
+  .contrib-modal .contrib-modal-box { translate: 0 100%; scale: 1 }
+  .contrib-modal.open .contrib-modal-box { translate: 0 0 }
+  @starting-style { .contrib-modal.open .contrib-modal-box { translate: 0 100% } }
+}
+
+/* 只有一則時，底部的送出鈕就是它的送出鈕 */
+.contrib-modal-body > .card:only-child .contrib-card-send { display: none }

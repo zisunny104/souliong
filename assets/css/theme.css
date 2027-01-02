@@ -11,6 +11,7 @@
   --line: #e7e7ea;
   --panel: #ffffff;
   --accent: #1b1b1d;
+  --danger: #c0392b;
   --glass: rgba(255, 255, 255, .78);
   /* hover 疊色一律用半透明、不用不透明色號：這兩個值會疊在各種底上（主題底色、按鈕自己的
      不透明底色、主題包材質底圖），半透明才會「把底下的顏色壓深／提亮一點」，換成不透明色號
@@ -51,6 +52,7 @@
     --line: #323236;
     --panel: #1e1e21;
     --accent: #f1f1f3;
+    --danger: #ff6b6b;
     --glass: rgba(30, 30, 33, .8);
     --hover: rgba(255, 255, 255, .08);
     --hover-strong: rgba(255, 255, 255, .18);
@@ -69,6 +71,7 @@
   --line: #323236;
   --panel: #1e1e21;
   --accent: #f1f1f3;
+  --danger: #ff6b6b;
   --glass: rgba(30, 30, 33, .8);
   --hover: rgba(255, 255, 255, .08);
   --hover-strong: rgba(255, 255, 255, .18);
@@ -269,4 +272,13 @@ textarea:focus {
    用 :where 讓優先權為零，不會蓋掉把手、進度條等自己設的 touch-action: none */
 :where(a, button, [role="button"], summary, select, input, label) {
   touch-action: manipulation;
+}
+
+/* 必填是欄位屬性：欄位有 required，標籤就帶星號 */
+label:has(+ :required)::after,
+label:not(.btn):has(> :required) > span:first-child::after,
+label.btn:has(> :required)::after {
+  content: " *";
+  content: " *" / "";
+  color: var(--danger);
 }

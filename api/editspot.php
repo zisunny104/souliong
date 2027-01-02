@@ -46,14 +46,14 @@ try {
     }
     if (isset($_POST['title'])) {
         $title = clean_str($_POST['title'], 80);
-        if ($title === null) json_out(['error' => '請給這個點位一個名稱'], 400);
+        if ($title === null) json_out(['error' => '請輸入點位名稱'], 400);
         $changes['title'] = $title;
         // 名稱優先讀 theme（早期匯入的資料），有這欄的點位要一起改才看得到
         if (isset($eff['theme'])) $changes['theme'] = $title;
     }
     if (isset($_POST['cat'])) {
         $changes += spot_resolve_category($cfg, $project, $_POST['cat'], $_POST['cat_label'] ?? null, $_POST['color'] ?? '');
-        if ($changes['cat'] === '' || $changes['cat_label'] === null) json_out(['error' => '請給分類一個名稱'], 400);
+        if ($changes['cat'] === '' || $changes['cat_label'] === null) json_out(['error' => '請輸入分類名稱'], 400);
         $changes['color'] ??= '#7a7f87';
     }
     $name   = clean_str($_POST['name'] ?? null, $cfg['name_max']) ?? '管理者';

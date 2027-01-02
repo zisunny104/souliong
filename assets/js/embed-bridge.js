@@ -213,6 +213,11 @@
       if (typeof msg.easing !== 'string' || !Object.prototype.hasOwnProperty.call(EASINGS, msg.easing)) throw bad('easing must be linear|ease|easeInOut');
       return EASINGS[msg.easing];
     }
+    // 沒指定就不能帶 easing 鍵：undefined 會蓋掉引擎預設，動畫中途丟錯
+    withEasing(o, msg) {
+      const e = this.easing(msg);
+      return e ? Object.assign(o, { easing: e }) : o;
+    }
     offsetPx(msg) {
       if (msg.offset == null) return undefined;
       const o = msg.offset;
@@ -434,7 +439,7 @@
     resetView(job, msg) {
       const dur = this.duration(msg, 800);
       const h = this.home || this.cameraInfo();
-      return this.animate(job, dur, () => this.map.easeTo({ center: [h.center[1], h.center[0]], zoom: h.zoom, bearing: 0, pitch: 0, duration: dur, easing: this.easing(msg), essential: true }));
+      return this.animate(job, dur, () => this.map.easeTo(this.withEasing({ center: [h.center[1], h.center[0]], zoom: h.zoom, bearing: 0, pitch: 0, duration: dur, essential: true }, msg)));
     }
 
     setView(job, msg) {
@@ -445,7 +450,7 @@
       if (msg.bearing != null) { if (!isNum(msg.bearing)) throw bad('bearing must be a number'); o.bearing = clamp(msg.bearing, -180, 180); }
       if (msg.pitch != null) { if (!isNum(msg.pitch)) throw bad('pitch must be a number'); o.pitch = clamp(msg.pitch, 0, 60); }
       o.duration = this.duration(msg, 800);
-      o.easing = this.easing(msg);
+      this.withEasing(o, msg);
       return this.animate(job, o.duration, () => this.map.easeTo(o));
     }
 
@@ -468,7 +473,7 @@
       if (msg.to != null) zoom = this.zoomOf(msg.to, 'to');
       else if (msg.by != null) { if (!isNum(msg.by)) throw bad('by must be a number'); zoom = this.zoomOf(m.getZoom() + msg.by, 'by'); }
       else throw bad('by or to required');
-      const o = { zoom, essential: true, duration: this.duration(msg, 600), easing: this.easing(msg) };
+      const o = this.withEasing({ zoom, essential: true, duration: this.duration(msg, 600) }, msg);
       const a = msg.anchor;
       if (a != null && a !== 'view-center') {
         if (typeof a !== 'object' || !isNum(a.x) || !isNum(a.y)) throw bad('anchor must be "view-center" or {x,y}');

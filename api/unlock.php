@@ -17,13 +17,13 @@ if (!contrib_open($cfg, $project)) { json_out(['error' => '這張地圖目前未
 $given = preg_replace('/\D/', '', (string)($_POST['code'] ?? ''));   // 純數字碼：容忍空白/貼上
 // 只驗證不計次（次數在實際上傳時才扣，見 upload.php）
 if (!code_check($cfg, $project, $given, false)) {
-    json_out(['error' => '投稿代碼不正確（或已到期、用完次數）'], 403);
+    json_out(['error' => '投稿代碼不正確、已到期或已達使用次數上限'], 403);
 }
 
 // 可選：以投稿者 PIN 建立跨裝置身分（cpin），並可帶暱稱（cname）。匿名則不帶。
 $cpin = trim((string)($_POST['cpin'] ?? ''));
 if ($cpin !== '') {
-    if (!pin_length_ok($cpin)) { json_out(['error' => '身分 PIN 至少 ' . PIN_MIN_LEN . ' 位'], 400); }
+    if (!pin_length_ok($cpin)) { json_out(['error' => '投稿者 PIN 至少 ' . PIN_MIN_LEN . ' 碼'], 400); }
     $token = contrib_token($cfg, $project, $cpin);
     [$cid, $label] = contrib_register($cfg, $project, $token, $_POST['cname'] ?? null);
     json_out(['ok' => true, 'contrib' => ['token' => $token, 'id' => $cid, 'label' => $label]]);

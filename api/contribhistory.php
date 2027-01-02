@@ -19,7 +19,7 @@ function contrib_history_archive_access(array &$meta, array $next, ?int $now = n
 function contrib_history_archive_code(array $cfg, string $project, array $code, string $reason): void {
     $file = project_dir($cfg, $project) . '/meta.json';
     $meta = json_decode((string)@file_get_contents($file), true);
-    if (!is_array($meta)) error_page(500, '儲存失敗', '無法保留投稿碼期間，請稍後再試。');
+    if (!is_array($meta)) error_page(500, '儲存失敗', '無法保留投稿代碼期間，請稍後再試。');
     $history = is_array($meta['contributionCodeHistory'] ?? null) ? $meta['contributionCodeHistory'] : [];
     $history[] = ['created' => $code['created'] ?? null, 'starts_at' => $code['starts_at'] ?? null,
         'expires_at' => $code['expires_at'] ?? null, 'changed_at' => gmdate('c'),
@@ -28,7 +28,7 @@ function contrib_history_archive_code(array $cfg, string $project, array $code, 
         'reference' => substr(hash('sha256', $project . ':' . ($code['created'] ?? '') . ':' . ($code['code'] ?? '')), 0, 12)];
     $meta['contributionCodeHistory'] = array_slice($history, -100);
     if (file_put_contents($file, json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n", LOCK_EX) === false) {
-        error_page(500, '儲存失敗', '無法保留投稿碼期間，請稍後再試。');
+        error_page(500, '儲存失敗', '無法保留投稿代碼期間，請稍後再試。');
     }
 }
 

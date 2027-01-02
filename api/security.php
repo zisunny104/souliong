@@ -119,8 +119,6 @@ function pin_current_id(array $cfg, string $project): ?string {
     if ($pinId === '' || !hash_equals(pin_derived($cfg, $project, $pinId), $sig)) return null;
     return $pinId;
 }
-/** primary 的權限表；鍵由 api/auth.php 的註冊表產生。 */
-function primary_perms(): array { return auth_perms_primary(); }
 function _cookie_opts(): array { return ['expires' => time() + 7 * 86400, 'path' => '/', 'httponly' => true, 'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'), 'samesite' => 'Lax']; }
 function primary_set_cookie(array $cfg, string $via): void { setcookie(PRIMARY_COOKIE, primary_session_issue($cfg, $via), _cookie_opts()); }
 function pin_set_cookie(array $cfg, string $project, string $pinId): void { setcookie(pin_cookie_name($project), $pinId . '.' . pin_derived($cfg, $project, $pinId), _cookie_opts()); }

@@ -44,6 +44,10 @@ function store_purge_files(array $cfg, ?array $record): void {
     if (!empty($record['media'])) $paths[] = media_abs_path($cfg, (string)$record['media']);
     foreach ($paths as $abs) {
         if (!$abs) continue;
+        // 音量起伏的快取（uploadlib_audio_levels）鍵含修改時間，要在刪檔前算
+        if (!empty($record['media']) && is_file($abs)) {
+            @unlink(rtrim($cfg['state_dir'], '/\\') . '/levels/' . sha1($record['media'] . '|' . filemtime($abs)));
+        }
         @unlink($abs);
         $base = preg_replace('/\.[A-Za-z0-9]+$/', '', $abs);
         foreach (['webp', 'jpg', 'png'] as $te) @unlink($base . '_t.' . $te);
@@ -90,7 +94,7 @@ function store_append(array $cfg, string $project, array $record): array {
 /**
  * 「要先看過現有資料才能決定寫什麼」的附加（例如建立點位要配一個沒被用過的 num）。
  *
- * 不能用 store_all() + store_append() 兜出來：那是兩段各自上鎖的區間，兩個人同時建點會
+ * 不能用 store_all() + store_append() 兜出來：那是兩段各自上鎖的區間，兩個人同時建立點位會
  * 各自讀到同一個 max num、配出重複號碼。這裡把讀與寫包在同一個 LOCK_EX 區間裡，
  * 後到的那個一定看得到先到的那筆。
  *
