@@ -65,7 +65,7 @@ if ($lat === null || $lon === null || $lat < -90 || $lat > 90 || $lon < -180 || 
 }
 $title = clean_str($_POST['title'] ?? null, 80);
 if ($title === null) {
-    json_out(['error' => '請給這個點位一個名稱'], 400);
+    json_out(['error' => '請輸入點位名稱'], 400);
 }
 $description = clean_str($_POST['description'] ?? null, $cfg['comment_max']);
 $by    = clean_str($_POST['name'] ?? null, $cfg['name_max']) ?? '匿名';

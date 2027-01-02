@@ -147,7 +147,7 @@ function rename_execute(array $cfg, string $old, string $new): array
     }
 }
 
-$actor = Auth::require($cfg, null, 'create_project', $_SERVER['REQUEST_METHOD'] === 'POST', '只有主管理者能改專案代號。');
+$actor = Auth::require($cfg, null, 'create_project', $_SERVER['REQUEST_METHOD'] === 'POST', '只有主要管理者能變更專案代號。');
 $projects = store_projects($cfg);
 $cleanId = fn($raw): string => (string)preg_replace('/[^a-z0-9_-]/', '', (string)$raw);
 $old = $cleanId($_POST['project'] ?? ($_GET['project'] ?? ''));
@@ -189,8 +189,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($step, ['preview', 'rename
 <h1>專案改名</h1>
 <p><a href="<?= $esc(Route::manager()) ?>">← 回後台</a></p>
 <div class="warn">
-  <p>僅需調整網址時，請使用各地圖的「網址設定」，不變更資料且可隨時改回。本頁會變更資料夾名稱與資料內的代號。</p>
-  <p><strong>請先做後台的「全站備份」。</strong>改名後，專案 PIN 與投稿代碼須重新輸入。舊代號自動成為別名，舊網址與 QR 仍可使用。</p>
+  <p>只想修正網址拼字，請用後台每張地圖的「網址設定」（公開代號＋別名），不動資料、隨時能改回。這裡是真的把資料夾與資料裡的代號全部改掉。</p>
+  <p><strong>請先做後台的「全站備份」。</strong>改名後專案 PIN 的登入狀態與訪客的投稿代碼解鎖狀態會失效，需要重新登入／重新輸入。舊代號會自動變成別名，舊網址與印出去的 QR 仍會導向新網址。</p>
 </div>
 <?php if ($notice !== ''): ?><p class="ok"><?= $esc($notice) ?></p><?php endif; ?>
 <?php if ($plan === null): ?>
@@ -200,7 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($step, ['preview', 'rename
   <select id="project" name="project"><?php foreach ($projects as $p): ?><option value="<?= $esc($p) ?>"<?= $p === $old ? ' selected' : '' ?>><?= $esc($p) ?></option><?php endforeach; ?></select>
   <label for="new_id">新代號（小寫英文字母、數字、底線、減號，最多 40 字）</label>
   <input id="new_id" name="new_id" maxlength="40" pattern="[a-z0-9_\-]+" required value="<?= $esc($new) ?>">
-  <button>預覽變更</button>
+  <button>預覽會改哪些東西</button>
 </form>
 <?php else: ?>
 <h2>預覽：<code><?= $esc($old) ?></code> → <code><?= $esc($new) ?></code></h2>
@@ -214,7 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($step, ['preview', 'rename
 <form method="post">
   <input type="hidden" name="csrf" value="<?= $esc($csrf) ?>"><input type="hidden" name="step" value="rename">
   <input type="hidden" name="project" value="<?= $esc($old) ?>"><input type="hidden" name="new_id" value="<?= $esc($new) ?>">
-  <label><input type="checkbox" name="backed_up" value="1" style="width:auto"> 已完成全站備份</label>
+  <label><input type="checkbox" name="backed_up" value="1" style="width:auto"> 我已經做過全站備份</label>
   <label for="confirm_text">輸入新代號 <code><?= $esc($new) ?></code> 確認</label>
   <input id="confirm_text" name="confirm_text" autocomplete="off" required>
   <button>確定改名</button>

@@ -41,7 +41,7 @@ final class Contributor {
 function contrib_gate(array $cfg, string $project, string $what = '上傳'): Contributor {
     $who = Contributor::fromRequest();
     if (is_blocked($cfg, $project, $who->ownerHash(), $who->contribId())) {
-        json_out(['error' => '此身分已被主辦者停權，無法繼續投稿'], 403);
+        json_out(['error' => '此身分已被鎖定，無法繼續投稿'], 403);
     }
     if (contrib_free_open($cfg, $project)) return $who;
     if (Auth::can($cfg, $project, 'bypass_code')) {

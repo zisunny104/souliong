@@ -304,7 +304,7 @@ function ac_classify(string $out): string {
         $m === 'DENY_PERM' => 'deny_perm',
         str_contains($m, '憑證失效') => 'deny_csrf',
         str_contains($m, '沒有權限'), str_contains($m, '只有管理者') => 'noperm',
-        str_contains($m, '停權') => 'blocked',
+        str_contains($m, '此身分已被鎖定') => 'blocked',
         str_contains($m, '需要正確的投稿代碼') => 'nocode',
         str_contains($m, '未開放投稿') => 'closed',
         str_contains($m, '沒有開放建立點位') => 'noflag',

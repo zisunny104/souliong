@@ -176,7 +176,7 @@ ck($c === 200, 'code-free photo follows existing caption-only behavior');
 ck($c === 200, 'code-free access accepts project-enabled text');
 cc_write("$sb/projects/$P/blocked.json", ['owners' => [hash('sha256', 'test-device')], 'contribs' => []]);
 [$c, $r] = cc_post($url, $fields, ['photo' => ['test.png', $png]], null);
-ck($c === 403 && str_contains($r['error'] ?? '', '停權'), 'block list precedes public permission');
+ck($c === 403 && str_contains($r['error'] ?? '', '此身分已被鎖定'), 'block list precedes public permission');
 cc_write("$sb/projects/$P/blocked.json", []);
 foreach ([policy(time() + 60, time() + 3600), policy(time() - 3600, time()), []] as $i => $closed) {
     cc_write($metaPath, $closed);
