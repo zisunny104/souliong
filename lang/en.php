@@ -301,7 +301,7 @@ return [
     'media_read_failed'      => 'Could not read this file',
     'need_file_for_kind'     => 'Please choose a file first',
     'need_text_content'      => 'Write something before submitting',
-    'newspot_title_placeholder' => 'What is this place called?',
+    'newspot_title_label' => 'Name',
     'newspot_story_placeholder' => 'The story of this place…',
     'newspot_cat_label'      => 'Category',
     'newspot_cat_new'        => '+ New category…',

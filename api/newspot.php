@@ -36,21 +36,21 @@ $contrib = souliong_contrib_cfg($meta);
 $who     = $contrib['newSpot'];
 
 if (!souliong_module_on($meta, 'upload')) {
-    // 整張地圖唯讀時，建點也一併關掉（比照 upload.php 由 view.php 不渲染投稿介面來擋，
+    // 整張地圖唯讀時，建立點位也一併關掉（比照 upload.php 由 view.php 不渲染投稿介面來擋，
     // 但端點自己還是要擋一次——前端沒渲染不等於別人不能直接打這支）
     json_out(['error' => '這張地圖目前唯讀'], 403);
 }
 
-// newSpot 只決定訪客能不能建點；有 edit_spots 權限的管理者一律可以
+// newSpot 只決定訪客能不能建立點位；有 edit_spots 權限的管理者一律可以
 if ($who !== 'contributor') {
-    // 管理者建點是點位軸：edit_spots＋CSRF 同一道關卡（api/auth.php），身分為 Auth 解析出的 Actor。
+    // 管理者建立點位走點位軸：edit_spots＋CSRF 同一道關卡（api/auth.php），身分為 Auth 解析出的 Actor。
     Auth::require($cfg, $project, 'edit_spots', true, auth_msg('deny_create_spot'));
     $contributor = Contributor::fromRequest();
 } else {
-    // contributor：訪客建點走投稿軸同一道關卡（停權名單 → bypass_code → 投稿代碼並計一次使用），
-    // 跟 upload.php 共用 contrib_gate()——建點跟投稿是等價的寫入行為，限次的碼不能無限建點。
+    // contributor：訪客建立點位走投稿軸同一道關卡（停權名單 → bypass_code → 投稿代碼並計一次使用），
+    // 跟 upload.php 共用 contrib_gate()——建立點位跟投稿是等價的寫入行為，限次的投稿代碼不能拿來無限次建立點位。
     // 點位軸（建立點位）與投稿軸本應分開計算，這裡把兩者
-    // 接在一起只是現況尚未拆開（newSpot 全站目前皆為 off，等於沒在跑），之後處理訪客建點權限模型時再釐清。
+    // 接在一起只是現況尚未拆開（newSpot 全站目前皆為 off，等於沒在跑），之後調整訪客建立點位的權限設計時再釐清。
     $contributor = contrib_gate($cfg, $project, '建立點位');
 }
 // 建立者身分：跟投稿紀錄用同一組欄位，主辦者才能在後台認出「這個點位是誰建的」，
@@ -83,7 +83,7 @@ if ($color === null) $color = '#7a7f87';
 
 try {
     // 配號要在鎖裡做：num 是從「現有 spot 起點」取 max+1，用 store_all() 讀完再
-    // store_append() 是兩段各自的鎖，兩個人同時建點會撞號。
+    // store_append() 是兩段各自的鎖，兩個人同時建立點位會撞號。
     $record = store_append_locked($cfg, $project, function (array $records) use ($cfg, $project, $title, $cat, $cat_label, $color, $description, $lat, $lon, $by, $ownerHash, $contribId) {
         // 刪掉的點位可能還留著投稿（靠 item_num 掛接），編號要避開，舊投稿才不會掛到新點上
         $max = 0;

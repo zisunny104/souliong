@@ -159,9 +159,9 @@ license, owner_hash, src_hash, contrib_id, contrib_hash, edit_of, created_at
 - **歷史還原**：每次儲存都是 `edit_of` 鏈上的一筆版本，歷史檢視列得出每一版的完整區塊。還原不是伺服器動作：前端把舊版區塊載成草稿（已不存在的聲音／照片先抓回檔案當新區塊），使用者檢查後按儲存，走一般的 `op=save`，因此也會產生一筆新版本並受 `content_rev` 保護。
 - **聲音區塊分享連結** `<base>/<project>?spot=<spotId>&block=<id>`（舊連結的 `num` 仍可開啟）：進站時展開該點位、捲到該區塊並邀請點擊播放；`?spot=` 單獨使用時只開啟點位卡片，社群預覽卡（OG）也吃同一個參數。
 
-有 `edit_spots` 權限的管理者一律可以建點，訪客由該地圖的 `contrib.newSpot` 決定：`off`／`admin`（兩者皆不開放訪客，比照 `editspot.php` 驗證）／
+有 `edit_spots` 權限的管理者一律可以建立點位，訪客由該地圖的 `contrib.newSpot` 決定：`off`／`admin`（兩者皆不開放訪客，比照 `editspot.php` 驗證）／
 `contributor`（比照 `upload.php` 的停權與投稿代碼把關）。配號在 `store_append_locked()` 的 `LOCK_EX` 內完成，
-避免兩人同時建點撞號。`spot` 紀錄不可透過 `upload.php` 直接 POST（`postable:false`，見 3.1 節），
+避免兩人同時建立點位撞號。`spot` 紀錄不可透過 `upload.php` 直接 POST（`postable:false`，見 3.1 節），
 也不能被一般刪除動作清掉：`delete.php` 直接拒絕自刪 `kind==='spot'` 的紀錄，`manager.php` 的刪除動作
 需要額外具備 `edit_spots` 權限才能刪點位。
 

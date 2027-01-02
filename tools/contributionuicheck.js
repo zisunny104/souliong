@@ -150,7 +150,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'pl
   const [created]=await Promise.all([page.waitForResponse(r=>r.url().includes('api=newspot')&&r.request().method()==='POST'),page.locator('#spotSubmitAll').click()]);
   assert.equal(created.status(),200,'建立點位不受投稿個人連結影響');
   await page.waitForSelector('#panel.open');
-  assert.equal(await page.locator('#spotModal.open').count(),0,'建點完成後收起對話框');
+  assert.equal(await page.locator('#spotModal.open').count(),0,'點位建立完成後收起對話框');
   assert.ok((await page.locator('#panel').innerText()).includes('流程測試點位'),'直接打開剛建的點位');
   assert.deepEqual(errors,[]);
   for (const width of [320,1280]) {

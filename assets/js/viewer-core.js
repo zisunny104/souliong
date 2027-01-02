@@ -52,7 +52,7 @@ window.MapApp = (() => {
   const catOrder = ['green', 'pink', 'blue'];
 
   // 這張地圖的投稿設定（由 view.php 依 souliong_contrib_cfg() 算好塞進 APP.contrib）。
-  // 舊部署或獨立部署可能沒有這個欄位，退回「只有照片、不能建點」。
+  // 舊部署或獨立部署可能沒有這個欄位，退回「只有照片、不能建立點位」。
   const CONTRIB_CFG = Object.assign({ kinds: ['photo'], tabs: ['media'], default: 'media', newSpot: 'off' }, APP.contrib || {});
 
   // 投稿型別在**呈現端**的中繼資料。刻意跟 api/features.php 的註冊表分開：那份管的是
@@ -198,7 +198,7 @@ window.MapApp = (() => {
   }
 
   // 建立新點位：身分欄位比照 submitContribution 統一在這裡補齊，但打的是 api/newspot.php——
-  // 建點的權限是每張地圖自己設定的（meta.json 的 contrib.newSpot），由那支端點把關，
+  // 建立點位的權限是每張地圖自己設定的（meta.json 的 contrib.newSpot），由那支端點把關，
   // 所以有 csrf 的身分（admin 分支）要一併帶上（見 api/newspot.php）。
   async function submitNewSpot(fields) {
     const fd = new FormData();
@@ -1636,7 +1636,7 @@ window.MapApp = (() => {
     const c = current;
     const lat0 = c.lat, lon0 = c.lon;
     el.innerHTML =
-      '<label class="spot-editor-field"><span>' + esc(t('spot_name_label')) + ' <span class="req">*</span></span><input type="text" class="spot-editor-name" maxlength="80" required value="' + esc(spotName(c)) + '"></label>' +
+      '<label class="spot-editor-field"><span>' + esc(t('spot_name_label')) + '</span><input type="text" class="spot-editor-name" maxlength="80" required value="' + esc(spotName(c)) + '"></label>' +
       '<label class="spot-editor-field">' + esc(t('newspot_cat_label')) + '<select class="spot-editor-cat">' +
       CATS.map(x => '<option value="' + esc(x.key) + '">' + esc(x.label) + '</option>').join('') + '<option value="">' + esc(t('newspot_cat_new')) + '</option></select></label>' +
       '<div class="row spot-editor-newcat" hidden><input type="text" class="spot-editor-catlabel" maxlength="30" aria-label="' + esc(t('newspot_cat_name_placeholder')) + '" placeholder="' + esc(t('newspot_cat_name_placeholder')) + '">' +

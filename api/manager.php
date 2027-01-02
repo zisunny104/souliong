@@ -419,9 +419,6 @@ if (!$authed) {
         margin-bottom: var(--sp-3)
       }
 
-      /* 必填的檔案欄位收在按鈕裡，星號標在按鈕上 */
-    label.btn:has(input[type="file"][required])::after { content: "*"; color: var(--accent); }
-
     .pin-toggle-wrap input {
         margin-bottom: 0;
         padding-right: 2.5rem
@@ -2873,6 +2870,15 @@ if (!$authed) {
       flex: 0 1 8.75rem
     }
 
+    /* 必填是欄位屬性：欄位有 required，標籤就帶星號 */
+    label:has(+ :required)::after,
+    label:not(.btn):has(> :required) > span:first-child::after,
+    label.btn:has(> :required)::after {
+      content: " *";
+      content: " *" / "";
+      color: var(--danger);
+    }
+
     .row label.fieldlabel {
       display: flex;
       flex-direction: column;
@@ -4432,7 +4438,7 @@ if (!$authed) {
 
               <?php
                 // 投稿設定。現值一律走 souliong_contrib_cfg() 而不是直接讀 $meta['contrib']，
-                // 沒有 contrib 區塊的舊地圖才會顯示成它實際的行為（只有照片、不能建點），
+                // 沒有 contrib 區塊的舊地圖才會顯示成它實際的行為（只有照片、不能建立點位），
                 // 而不是全部空白——按下儲存也就不會把「看起來沒設定」變成真的關掉。
                 $ccur = souliong_contrib_cfg($meta);
                 $ckinds = souliong_kinds();
@@ -4971,7 +4977,7 @@ if (!$authed) {
                 <summary class="btn"><i class="fa-solid fa-user-plus"></i> <?= $t('invite_account_btn') ?></summary>
                 <form class="row invite-account" method="post" style="flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
                   <input type="hidden" name="csrf" value="<?= $esc_csrf ?>"><input type="hidden" name="action" value="invite_account"><input type="hidden" name="project" value="<?= $esc($p) ?>">
-                  <label class="fieldlabel"><span><?= $t('col_nickname') ?> <span class="req">*</span></span><input name="label" maxlength="80" autocomplete="off" required></label>
+                  <label class="fieldlabel"><span><?= $t('col_nickname') ?></span><input name="label" maxlength="80" autocomplete="off" required></label>
                   <fieldset class="invite-perms"><legend><?= $t('invite_perms_label') ?></legend>
                     <?php foreach ($permLabels as $pk => $pl): if (!Auth::can($cfg, $p, $pk)) continue; ?>
                       <label class="modrow"><input type="checkbox" name="perms[<?= $esc($pk) ?>]" value="1"<?= in_array($pk, ['edit_spots', 'edit_meta'], true) ? ' checked' : '' ?>> <span><?= $pl ?></span></label>

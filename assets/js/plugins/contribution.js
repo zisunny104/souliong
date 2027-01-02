@@ -167,7 +167,7 @@
         if (pending) { event.preventDefault(); event.returnValue = ''; }
       });
       this.mapApp.onHook('closeAll', () => this.closeModal());
-      // 後台「建立第一個點位」帶 #new-spot 進來：直接開好一張建點卡
+      // 後台「建立第一個點位」帶 #new-spot 進來：直接開好一張新點位的投稿卡片
       if (this.scope === 'spot') this.mapApp.onHook('bootDone', () => {
         if (location.hash !== '#new-spot' || !document.getElementById('createBtn')) return;
         history.replaceState(null, '', location.pathname + location.search);
@@ -806,7 +806,7 @@
       if (submitBtn) submitBtn.removeAttribute('aria-busy');
       if (this.notifyParent) this.notifyParent('contribSubmitted', { ok, fail });
       this.updateSubmitState();
-      // 建點全部完成就收起對話框；只建一個時直接打開它，接著加內容
+      // 點位全部建立完成就收起對話框；只建立一個時直接打開它，接著加內容
       if (this.scope === 'spot' && !fail && Object.values(this.cards).every(state => state.done)) {
         this.closeModal();
         const spot = createdOne && this.mapApp.effectiveSpots().find(s => !before.has(s.id));

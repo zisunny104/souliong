@@ -489,11 +489,11 @@ $gate = [
     ['upload', 'alpha', 'pin_invite',        $bogus,                                              'nocode',  '邀請型 PIN 不是身分'],
     ['upload', 'delta', 'anon',              $bogus,                                              'closed',  '沒有有效碼的地圖未開放投稿'],
     ['upload', 'delta', 'primary_cookie',    $bogus,                                              'passed',  'primary 在未開放的地圖也可投稿（bypass_code 先於開放判斷）'],
-    ['newspot', 'gamma', 'anon',             [],                                                  'nocode',  '訪客建點無碼'],
-    ['newspot', 'gamma', 'anon',             ['code' => '333333'],                                'passed',  '訪客建點有效碼'],
+    ['newspot', 'gamma', 'anon',             [],                                                  'nocode',  '訪客建立點位：未帶投稿代碼'],
+    ['newspot', 'gamma', 'anon',             ['code' => '333333'],                                'passed',  '訪客建立點位：投稿代碼有效'],
     ['newspot', 'gamma', 'primary_cookie',   [],                                                  'passed',  'contributor 模式 primary 免碼'],
-    ['newspot', 'delta', 'anon',             [],                                                  'noperm',  '未開放訪客建點'],
-    ['newspot', 'delta', 'primary_cookie',   [],                                                  'passed',  '未開放訪客建點時管理者仍可建'],
+    ['newspot', 'delta', 'anon',             [],                                                  'noperm',  '未開放訪客建立點位'],
+    ['newspot', 'delta', 'primary_cookie',   [],                                                  'passed',  '未開放訪客建立點位時管理者仍可建立'],
 ];
 foreach ($gate as $i => [$file, $proj, $scn, $post, $want, $label]) {
     $res = ac_jobs_run(['g' => $ep("$file.php", $scn, $proj, $post, 'right')]);
